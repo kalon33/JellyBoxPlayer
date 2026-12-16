@@ -1,0 +1,360 @@
+name: Build test artifacts
+
+# One workflow that builds every platform without any secret, for testing a
+# fork: Android APKs, Linux (.deb, .rpm, .AppImage, .tar.gz; x64 and arm64),
+# Windows (installer .exe and portable .zip), macOS (.dmg, unsigned) and iOS
+# (unsigned .ipa). Everything is uploaded as workflow artifacts. Pushing a tag
+# `test-*` (or running it by hand with "prerelease" ticked) also attaches the
+# files to a GitHub pre-release, which is handy for downloading on a phone.
+#
+# Optional secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (a stable APK signature) and
+# OPTIONAL_FEATURES_DEPLOY_KEY (the private package). Without them the APK is
+# debug-signed and the in-repo optional_features stub is used.
+
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Also publish the files as a GitHub pre-release
+        type: boolean
+        default: false
+      platforms:
+        description: 'Space separated: android linux windows macos ios'
+        type: string
+        default: 'android linux windows macos ios'
+  push:
+    tags: ['test-*']
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: 3.47.9
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build_number: ${{ steps.v.outputs.build_number }}
+      platforms: ${{ steps.v.outputs.platforms }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          IN_PLATFORMS: ${{ inputs.platforms }}
+          IN_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          SRC="$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')"
+          echo "version=${SRC%+*}" >> "$GITHUB_OUTPUT"
+          echo "build_number=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "platforms=${IN_PLATFORMS:-android linux windows macos ios}" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] || [ "$IN_PRERELEASE" = true ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ---------------------------------------------------------------- Android
+  android:
+    needs: version
+    if: contains(needs.version.outputs.platforms, 'android')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - name: Private package
+        uses: ./.github/actions/optional-features
+        with:
+          deploy-key: ${{ secrets.OPTIONAL_FEATURES_DEPLOY_KEY }}
+
+      # Without a keystore, build.gradle signs the release build with the debug
+      # key: fine for testing, but updates over a build signed otherwise fail.
+      - name: Signing key (optional)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS" ]; then echo "No keystore: debug signature"; exit 0; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KS_PASS"
+            echo "keyAlias=$KS_ALIAS"
+            echo "keyPassword=${KS_KEY_PASS:-$KS_PASS}"
+          } > android/key.properties
+
+      - name: Build APKs
+        run: |
+          flutter pub get
+          ARGS="--release --dart-define=JELLYBOX_SIDELOAD=true --build-name=${{ needs.version.outputs.version }} --build-number=${{ needs.version.outputs.build_number }}"
+          flutter build apk $ARGS
+          cp build/app/outputs/flutter-apk/app-release.apk jellybox-android-universal.apk
+          flutter build apk $ARGS --split-per-abi
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            f=build/app/outputs/flutter-apk/app-$abi-release.apk
+            [ -f "$f" ] && cp "$f" "jellybox-android-$abi.apk"
+          done
+          ls -lh jellybox-android-*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellybox-android
+          path: jellybox-android-*.apk
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ Linux
+  linux:
+    needs: version
+    if: contains(needs.version.outputs.platforms, 'linux')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Oldest LTS on purpose: bundle-libs.sh copies the host's GTK/glib,
+          # so building on 22.04 keeps the package usable on glibc >= 2.35.
+          - { runner: ubuntu-22.04, arch: x64, appimage_arch: x86_64, deb_arch: amd64, rpm_arch: x86_64 }
+          - { runner: ubuntu-22.04-arm, arch: arm64, appimage_arch: aarch64, deb_arch: arm64, rpm_arch: aarch64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        if: matrix.arch == 'x64'
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      # No Flutter arm64 Linux tarball exists: clone the pinned tag instead.
+      - name: Flutter SDK (arm64)
+        if: matrix.arch == 'arm64'
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Private package
+        uses: ./.github/actions/optional-features
+        with:
+          deploy-key: ${{ secrets.OPTIONAL_FEATURES_DEPLOY_KEY }}
+      - name: System dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev \
+            liblzma-dev libstdc++-12-dev libmpv-dev mpv libasound2-dev \
+            libsecret-1-dev libjsoncpp-dev libsqlite3-dev libcurl4-openssl-dev \
+            libdbus-1-dev libayatana-appindicator3-dev patchelf rpm ruby ruby-dev \
+            rubygems build-essential
+          sudo gem install --no-document fpm
+      - name: Build
+        run: |
+          flutter precache --linux
+          flutter pub get
+          flutter build linux --release \
+            --dart-define=JELLYBOX_SIDELOAD=true \
+            --build-name=${{ needs.version.outputs.version }} \
+            --build-number=${{ needs.version.outputs.build_number }}
+      - name: Bundle libraries
+        run: ./linux/packaging/bundle-libs.sh build/linux/${{ matrix.arch }}/release/bundle
+      - name: Packages
+        run: |
+          B=build/linux/${{ matrix.arch }}/release/bundle
+          V=${{ needs.version.outputs.version }}
+          N=${{ needs.version.outputs.build_number }}
+          (cd "$B" && tar czf "$GITHUB_WORKSPACE/jellybox-linux-${{ matrix.arch }}.tar.gz" .)
+          ./linux/packaging/make-appimage.sh "$B" "$GITHUB_WORKSPACE/JellyBox-${{ matrix.appimage_arch }}.AppImage" "$V"
+          ./linux/packaging/make-deb.sh "$B" "$GITHUB_WORKSPACE/jellybox-linux-${{ matrix.deb_arch }}.deb" "$V" "$N"
+          ./linux/packaging/make-rpm.sh "$B" "$GITHUB_WORKSPACE/jellybox-linux-${{ matrix.rpm_arch }}.rpm" "$V" "$N"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellybox-linux-${{ matrix.arch }}
+          path: |
+            jellybox-linux-${{ matrix.arch }}.tar.gz
+            JellyBox-${{ matrix.appimage_arch }}.AppImage
+            jellybox-linux-${{ matrix.deb_arch }}.deb
+            jellybox-linux-${{ matrix.rpm_arch }}.rpm
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- Windows
+  windows:
+    needs: version
+    if: contains(needs.version.outputs.platforms, 'windows')
+    runs-on: windows-latest
+    env:
+      # jellybox.iss needs Inno Setup 7 (SetupArchitecture directive).
+      INNO_VERSION: '7.0.2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Private package
+        uses: ./.github/actions/optional-features
+        with:
+          deploy-key: ${{ secrets.OPTIONAL_FEATURES_DEPLOY_KEY }}
+      # smtc_windows builds a Rust crate through cargokit.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Build
+        run: |
+          flutter pub get
+          flutter build windows --release `
+            --dart-define=JELLYBOX_SIDELOAD=true `
+            --build-name=${{ needs.version.outputs.version }} `
+            --build-number=${{ needs.version.outputs.build_number }}
+      - name: Stage, zip and build the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $release = 'build\windows\x64\runner\Release'
+          if (-not (Test-Path "$release\jellybox.exe")) { Get-ChildItem $release; throw 'jellybox.exe missing' }
+          $staging = Join-Path $env:RUNNER_TEMP 'jellybox-win-x64'
+          Copy-Item $release $staging -Recurse
+          Get-ChildItem $staging -Include '*.lib','*.exp' -Recurse | Remove-Item -Force
+
+          # '/' separators in entry names, as the ZIP spec requires.
+          Add-Type -AssemblyName System.IO.Compression
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = Join-Path $PWD 'jellybox-windows-portable.zip'
+          $root = (Resolve-Path $staging).Path.TrimEnd('\') + '\'
+          $a = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
+          try {
+            foreach ($f in Get-ChildItem -LiteralPath $staging -Recurse -File) {
+              [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($a, $f.FullName, $f.FullName.Substring($root.Length).Replace('\','/'), 'Optimal')
+            }
+          } finally { $a.Dispose() }
+
+          function Resolve-Iscc {
+            @("$env:ProgramFiles\Inno Setup 7\ISCC.exe","${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe","$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe") |
+              Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          $iscc = Resolve-Iscc
+          if (-not $iscc) {
+            $v = $env:INNO_VERSION
+            $dl = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+            Invoke-WebRequest -Uri "https://github.com/jrsoftware/issrc/releases/download/is-$($v -replace '\.','_')/innosetup-$v-x64.exe" -OutFile $dl
+            Start-Process $dl -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait -NoNewWindow
+            $iscc = Resolve-Iscc
+          }
+          if (-not $iscc) { throw 'ISCC.exe not found' }
+          $out = Join-Path $PWD 'installer-out'
+          & $iscc "/DMyAppVersion=${{ needs.version.outputs.version }}" "/DAppSourceDir=$staging" "/DAppOutputDir=$out" 'windows\installer\jellybox.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC exited with $LASTEXITCODE" }
+          Move-Item "$out\windows-setup.exe" 'jellybox-windows-setup.exe'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellybox-windows-x64
+          path: |
+            jellybox-windows-portable.zip
+            jellybox-windows-setup.exe
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ macOS
+  macos:
+    needs: version
+    if: contains(needs.version.outputs.platforms, 'macos')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Private package
+        uses: ./.github/actions/optional-features
+        with:
+          deploy-key: ${{ secrets.OPTIONAL_FEATURES_DEPLOY_KEY }}
+      - name: Build (unsigned)
+        run: |
+          flutter pub get
+          flutter build macos --release \
+            --dart-define=JELLYBOX_DIRECT_DOWNLOAD=true \
+            --dart-define=JELLYBOX_SIDELOAD=true \
+            --build-name=${{ needs.version.outputs.version }} \
+            --build-number=${{ needs.version.outputs.build_number }}
+      # Ad-hoc signature only: Apple Silicon refuses fully unsigned code.
+      # On first launch: right-click the app > Open, or
+      # `xattr -dr com.apple.quarantine /Applications/JellyBox.app`.
+      - name: Ad-hoc sign and create DMG
+        run: |
+          APP="$(ls -d build/macos/Build/Products/Release/*.app | head -1)"
+          codesign --force --deep -s - "$APP"
+          brew untap aws/tap || true
+          brew install create-dmg
+          STAGING="$(mktemp -d)"; cp -R "$APP" "$STAGING/"
+          create-dmg --volname "JellyBox" --window-size 660 420 --icon-size 120 \
+            --icon "$(basename "$APP")" 165 250 --app-drop-link 495 250 \
+            jellybox-macos.dmg "$STAGING" || true
+          test -f jellybox-macos.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellybox-macos
+          path: jellybox-macos.dmg
+          if-no-files-found: error
+
+  # -------------------------------------------------------------------- iOS
+  ios:
+    needs: version
+    if: contains(needs.version.outputs.platforms, 'ios')
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Private package
+        uses: ./.github/actions/optional-features
+        with:
+          deploy-key: ${{ secrets.OPTIONAL_FEATURES_DEPLOY_KEY }}
+      # Unsigned: install by re-signing with your own certificate (AltStore,
+      # Sideloadly, TrollStore...). The App Store/TestFlight needs the original
+      # workflows and Apple credentials.
+      - name: Build unsigned IPA
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign \
+            --dart-define=JELLYBOX_SIDELOAD=true \
+            --build-name=${{ needs.version.outputs.version }} \
+            --build-number=${{ needs.version.outputs.build_number }}
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr jellybox-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jellybox-ios
+          path: jellybox-ios-unsigned.ipa
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- Publish
+  publish:
+    needs: [version, android, linux, windows, macos, ios]
+    if: ${{ always() && needs.version.outputs.publish == 'true' && !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jellybox-*
+          merge-multiple: true
+          path: dist
+      - name: Pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -lh dist
+          if [ "$GITHUB_REF_TYPE" = tag ]; then TAG="$GITHUB_REF_NAME"; else TAG="test-${{ needs.version.outputs.version }}-${{ needs.version.outputs.build_number }}"; fi
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Test build $TAG" \
+              --notes "Unsigned test builds (run ${{ github.run_id }})."
+          gh release upload "$TAG" dist/* --clobber
