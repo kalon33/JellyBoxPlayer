@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/shell/item_actions.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
@@ -508,7 +509,7 @@ class ContextMenuButton extends StatelessWidget {
     if (!isDesktop) {
       return HoverIconButton(
         icon: Icon(icon),
-        tooltip: 'More',
+        tooltip: context.tr('More'),
         style: style,
         hoverColor: hoverColor,
         mutedHover: true,
@@ -520,7 +521,7 @@ class ContextMenuButton extends StatelessWidget {
       actions: actionsBuilder(context),
       builder: (context, controller, _) => HoverIconButton(
         icon: Icon(icon),
-        tooltip: 'More',
+        tooltip: context.tr('More'),
         style: style,
         hoverColor: hoverColor,
         mutedHover: true,

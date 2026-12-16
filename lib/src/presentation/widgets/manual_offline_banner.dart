@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class ManualOfflineBanner extends ConsumerWidget {
   const ManualOfflineBanner({super.key});
@@ -27,10 +28,13 @@ class ManualOfflineBanner extends ConsumerWidget {
                 Icon(Icons.wifi_off, size: 16, color: foreground),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text("You're in manual offline mode", style: style),
+                  child: Text(
+                    context.tr("You're in manual offline mode"),
+                    style: style,
+                  ),
                 ),
                 Text(
-                  'Turn off',
+                  context.tr('Turn off'),
                   style: style.copyWith(fontWeight: FontWeight.w600),
                 ),
               ],

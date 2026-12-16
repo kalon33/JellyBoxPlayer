@@ -41,10 +41,7 @@ class LabeledTextField extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (label != null) ...[
-          _labelText(label!),
-          const SizedBox(height: 4),
-        ],
+        if (label != null) ...[_labelText(label!), const SizedBox(height: 4)],
         _textField(context),
       ],
     );
@@ -52,10 +49,7 @@ class LabeledTextField extends StatelessWidget {
 
   Widget _labelText(String value) => Text(
     value,
-    style: const TextStyle(
-      fontFamily: FontFamily.inter,
-      fontSize: 12,
-    ),
+    style: const TextStyle(fontFamily: FontFamily.inter, fontSize: 12),
   );
 
   Widget _textField(BuildContext context) => TextField(
@@ -67,10 +61,7 @@ class LabeledTextField extends StatelessWidget {
     onChanged: onChanged,
     maxLength: maxLength,
     inputFormatters: inputFormatters,
-    style: TextStyle(
-      color: AppColors.onFieldFill,
-      fontSize: dense ? 14 : null,
-    ),
+    style: TextStyle(color: AppColors.onFieldFill, fontSize: dense ? 14 : null),
     decoration: InputDecoration(
       isDense: dense,
       filled: true,
@@ -88,10 +79,7 @@ class LabeledTextField extends StatelessWidget {
           : const EdgeInsets.symmetric(horizontal: 12),
       hintText: placeholder,
       counterText: maxLength == null ? null : '',
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: AppColors.onFieldHint,
-      ),
+      hintStyle: const TextStyle(fontSize: 16, color: AppColors.onFieldHint),
     ),
     autofocus: autofocus,
   );

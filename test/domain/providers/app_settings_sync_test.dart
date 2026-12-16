@@ -32,9 +32,7 @@ void main() {
 
     notifier.setEnabled(AppSetting.letterRuler, value: false);
 
-    expect(notifier.syncStamps, {
-      'letter_ruler': now.millisecondsSinceEpoch,
-    });
+    expect(notifier.syncStamps, {'letter_ruler': now.millisecondsSinceEpoch});
     expect(notifier.syncedValues, {'letter_ruler': false});
   });
 

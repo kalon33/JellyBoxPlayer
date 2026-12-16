@@ -40,9 +40,7 @@ void main() {
     });
 
     test('a failing search reads as not in the library', () async {
-      when(
-        () => client.searchArtists(any()),
-      ).thenThrow(Exception('offline'));
+      when(() => client.searchArtists(any())).thenThrow(Exception('offline'));
 
       expect(await libraryArtistNamed(client, 'Radiohead'), isNull);
     });
@@ -63,10 +61,11 @@ void main() {
     });
 
     test('keeps one namesake and skips unnamed hits', () {
-      final result = catalogArtistsOutsideLibrary(
-        [found('1', 'Nirvana'), found('2', 'NIRVANA'), found('3', '  ')],
-        const [],
-      );
+      final result = catalogArtistsOutsideLibrary([
+        found('1', 'Nirvana'),
+        found('2', 'NIRVANA'),
+        found('3', '  '),
+      ], const []);
 
       expect(result.map((entry) => entry.artist.id), ['1']);
     });
@@ -108,17 +107,14 @@ void main() {
     });
 
     test('keeps only albums and EPs, one per title, newest first', () {
-      final missing = missingAlbums(
-        [
-          album('1', 'Creep', type: CatalogReleaseType.single, year: 1992),
-          album('2', 'Pablo Honey', year: 1993),
-          album('3', 'Pablo Honey (Japan Edition)', year: 1994),
-          album('4', 'Drill', type: CatalogReleaseType.ep, year: 1992),
-          album('5', 'Best Of', type: CatalogReleaseType.compilation),
-          album('6', 'Undated'),
-        ],
-        ownedTitles: const [],
-      );
+      final missing = missingAlbums([
+        album('1', 'Creep', type: CatalogReleaseType.single, year: 1992),
+        album('2', 'Pablo Honey', year: 1993),
+        album('3', 'Pablo Honey (Japan Edition)', year: 1994),
+        album('4', 'Drill', type: CatalogReleaseType.ep, year: 1992),
+        album('5', 'Best Of', type: CatalogReleaseType.compilation),
+        album('6', 'Undated'),
+      ], ownedTitles: const []);
 
       expect(missing.map((a) => a.id), ['2', '4', '6']);
     });

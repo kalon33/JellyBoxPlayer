@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
@@ -21,7 +22,7 @@ class SettingsGroupHeader extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(left: 12, top: 20, bottom: 4),
     child: Text(
-      title,
+      context.tr(title),
       style: const TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w600,
@@ -40,7 +41,7 @@ class SettingNote extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(left: 12, top: 2, right: 12),
     child: Text(
-      text,
+      context.tr(text),
       style: TextStyle(
         fontSize: 12,
         height: 1.3,
@@ -68,7 +69,7 @@ class SettingCheckbox extends ConsumerWidget {
     return AppCheckbox(
       padding: const EdgeInsets.fromLTRB(9, 8, 12, 8),
       value: enabled,
-      label: Text(label),
+      label: Text(context.tr(label)),
       onChanged: (enabled) {
         ref
             .read(appSettingsProvider.notifier)
@@ -104,7 +105,7 @@ class SettingDropdown<T> extends StatelessWidget {
       MediaQuery.sizeOf(context),
     ).isMobile;
     final text = Text(
-      label,
+      context.tr(label),
       style: TextStyle(
         fontSize: 14,
         height: 1.2,
@@ -158,7 +159,7 @@ class SettingDropdown<T> extends StatelessWidget {
                     DropdownMenuItem<T>(
                       value: entry.key,
                       child: Text(
-                        entry.value,
+                        context.tr(entry.value),
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.2,
@@ -176,10 +177,7 @@ class SettingDropdown<T> extends StatelessWidget {
               ),
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 4),
-            trailing!,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 4), trailing!],
         ],
       ),
     );
@@ -250,7 +248,7 @@ class ColorThemePicker extends ConsumerWidget {
       for (final option in ColorTheme.values)
         _ColorThemeSwatch(
           colors: AppColors.of(option),
-          label: labels[option]!,
+          label: context.tr(labels[option]!),
           selected: option == selected,
           onTap: () => ref
               .read(appSettingsProvider.notifier)
@@ -269,7 +267,7 @@ class ColorThemePicker extends ConsumerWidget {
         spacing: 8,
         children: [
           Text(
-            label,
+            context.tr(label),
             style: TextStyle(
               fontSize: 14,
               height: 1.2,
@@ -328,9 +326,9 @@ class _ColorThemeSwatch extends StatelessWidget {
             border: Border.all(
               color: selected
                   ? Theme.of(context).colorScheme.onPrimary
-                  : Theme.of(context).colorScheme.onPrimary.withValues(
-                      alpha: 0.24,
-                    ),
+                  : Theme.of(
+                      context,
+                    ).colorScheme.onPrimary.withValues(alpha: 0.24),
               width: selected ? 2 : 1,
             ),
           ),
@@ -388,7 +386,7 @@ class SettingSlider extends ConsumerWidget {
           SizedBox(
             width: 170,
             child: Text(
-              label,
+              context.tr(label),
               style: TextStyle(
                 fontSize: 14,
                 height: 1.2,
@@ -403,9 +401,7 @@ class SettingSlider extends ConsumerWidget {
               data: SliderTheme.of(context).copyWith(
                 trackHeight: 3,
                 overlayShape: SliderComponentShape.noOverlay,
-                thumbShape: const RoundSliderThumbShape(
-                  enabledThumbRadius: 7,
-                ),
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
               ),
               child: Slider(
                 value: current.clamp(min, max),

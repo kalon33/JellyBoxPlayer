@@ -1,7 +1,1 @@
-enum NetworkExceptionType {
-  badResponse,
-  cancel,
-  connection,
-  timeout,
-  other,
-}
+enum NetworkExceptionType { badResponse, cancel, connection, timeout, other }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 typedef HorizontalScrollBuilder =
-    Widget Function(BuildContext context, ScrollController controller);
+    Widget Function(
+      BuildContext context,
+      ScrollController controller,
+    );
 
 class HorizontalScrollRegion extends StatefulWidget {
   const HorizontalScrollRegion({

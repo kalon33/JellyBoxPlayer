@@ -61,10 +61,7 @@ void main() {
         SeasonalEffects.on(DateTime(2026, 12, 24, 23, 59)).occasion,
         SeasonalOccasion.christmasEve,
       );
-      expect(
-        SeasonalEffects.on(DateTime(2026, 12, 25, 0, 1)).occasion,
-        isNull,
-      );
+      expect(SeasonalEffects.on(DateTime(2026, 12, 25, 0, 1)).occasion, isNull);
     });
   });
 

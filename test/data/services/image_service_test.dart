@@ -239,10 +239,7 @@ void main() {
     test('- loads a single image when no size is asked for', () {
       stubImageUri(Uri.parse('http://server.local/art?fillWidth=420'));
 
-      expect(
-        imageService.itemImage(song),
-        isA<CachedNetworkImageProvider>(),
-      );
+      expect(imageService.itemImage(song), isA<CachedNetworkImageProvider>());
     });
   });
 

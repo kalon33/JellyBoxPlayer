@@ -11,16 +11,17 @@ import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 import 'package:jplayer/src/presentation/widgets/play_button.dart';
 import 'package:jplayer/src/presentation/widgets/sort_menu_button.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 Map<PlaylistSongSort, String> playlistSortOptions(
   String defaultLabel, {
   bool ratings = false,
 }) => {
   PlaylistSongSort.playlistOrder: defaultLabel,
-  PlaylistSongSort.title: 'Title',
-  PlaylistSongSort.artist: 'Artist',
-  PlaylistSongSort.album: 'Album',
-  if (ratings) PlaylistSongSort.rating: 'Rating',
+  PlaylistSongSort.title: tr('Title'),
+  PlaylistSongSort.artist: tr('Artist'),
+  PlaylistSongSort.album: tr('Album'),
+  if (ratings) PlaylistSongSort.rating: tr('Rating'),
 };
 
 class PlaylistControls extends StatefulWidget {
@@ -148,7 +149,7 @@ class _PlaylistControlsState extends State<PlaylistControls>
             iconSize: 20,
             icon: const Icon(JPlayer.mix),
             color: Theme.of(context).colorScheme.onPrimary,
-            tooltip: 'Shuffle play',
+            tooltip: context.tr('Shuffle play'),
             onPressed: widget.isPlayLoading ? null : widget.onShuffle,
           ),
           ?widget.resume,
@@ -218,7 +219,7 @@ class _PlaylistControlsState extends State<PlaylistControls>
     key: _searchButtonKey,
     icon: const Icon(JPlayer.search),
     color: Theme.of(context).colorScheme.onPrimary,
-    tooltip: 'Search',
+    tooltip: context.tr('Search'),
     onPressed: _openSearch,
   );
 
@@ -279,7 +280,7 @@ class _PlaylistControlsState extends State<PlaylistControls>
         width: 34,
         height: 34,
       ),
-      hintText: 'Search',
+      hintText: context.tr('Search'),
       hintStyle: const TextStyle(fontSize: 14, height: 1.2),
     ),
   );
@@ -301,7 +302,7 @@ class PlaylistSortButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) =>
       SortMenuButton<PlaylistSongSort>(
         options: playlistSortOptions(
-          defaultLabel,
+          context.tr(defaultLabel),
           ratings: ref.watch(ratingsEnabledProvider),
         ),
         selected: order.sort,

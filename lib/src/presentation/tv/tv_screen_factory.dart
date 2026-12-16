@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/favourites_provider.dart';
+import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/on_repeat_provider.dart';
 import 'package:jplayer/src/presentation/screen_factory.dart';
 import 'package:jplayer/src/presentation/shell/home_auto_refresh.dart';
@@ -18,6 +19,9 @@ import 'package:jplayer/src/presentation/tv/pages/tv_library_page.dart';
 import 'package:jplayer/src/presentation/tv/pages/tv_main_page.dart';
 import 'package:jplayer/src/presentation/tv/pages/tv_now_playing_page.dart';
 import 'package:jplayer/src/presentation/tv/pages/tv_playlist_page.dart';
+import 'package:jplayer/src/presentation/tv/pages/tv_podcast_channel_page.dart';
+import 'package:jplayer/src/presentation/tv/pages/tv_podcast_stats_page.dart';
+import 'package:jplayer/src/presentation/tv/pages/tv_podcasts_page.dart';
 import 'package:jplayer/src/presentation/tv/pages/tv_profiles_page.dart';
 import 'package:jplayer/src/presentation/tv/pages/tv_settings_page.dart';
 
@@ -52,9 +56,7 @@ class TvScreenFactory extends ScreenFactory {
 
   @override
   Page<void> homePage(BuildContext context, GoRouterState router) =>
-      const NoTransitionPage(
-        child: HomeAutoRefresh(child: TvHomePage()),
-      );
+      const NoTransitionPage(child: HomeAutoRefresh(child: TvHomePage()));
 
   @override
   Page<void> settingsPage(BuildContext context, GoRouterState router) =>
@@ -67,6 +69,24 @@ class TvScreenFactory extends ScreenFactory {
   @override
   Page<void> browsePage(BuildContext context, GoRouterState router) =>
       const NoTransitionPage(child: TvBrowsePage());
+
+  @override
+  Page<void> podcastsPage(BuildContext context, GoRouterState router) =>
+      const NoTransitionPage(child: TvPodcastsPage());
+
+  @override
+  Page<void> podcastChannelPage(BuildContext context, GoRouterState router) {
+    final params = router.extra! as Map<String, dynamic>;
+    return CupertinoPage(
+      child: TvPodcastChannelPage(
+        channel: params['channel']! as PodcastChannel,
+      ),
+    );
+  }
+
+  @override
+  Page<void> podcastStatsPage(BuildContext context, GoRouterState router) =>
+      const CupertinoPage(child: TvPodcastStatsPage());
 
   @override
   Page<void> albumPage(BuildContext context, GoRouterState router) =>

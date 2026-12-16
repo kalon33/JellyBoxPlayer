@@ -21,9 +21,6 @@ class CustomScrollbar extends StatelessWidget {
             Platform.isWindows ||
             Platform.isLinux)
         ? child // Desktop platforms have scrollbars by default
-        : Scrollbar(
-            controller: controller,
-            child: child,
-          );
+        : Scrollbar(controller: controller, child: child);
   }
 }

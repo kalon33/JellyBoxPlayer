@@ -84,9 +84,9 @@ void main() {
     Duration position = Duration.zero,
     String? trackUri,
   }) {
-    when(transport.transportInfo).thenAnswer(
-      (_) async => AvTransportInfo(state: state, status: 'OK'),
-    );
+    when(
+      transport.transportInfo,
+    ).thenAnswer((_) async => AvTransportInfo(state: state, status: 'OK'));
     when(transport.positionInfo).thenAnswer(
       (_) async => AvPositionInfo(
         position: position,
@@ -245,10 +245,7 @@ void main() {
       expect(target.kind, PlaybackTargetKind.upnp);
       expect(target.supportsLocalFiles, isFalse);
       expect(target.streamProfile.supportsHls, isFalse);
-      expect(
-        target.streamProfile.canDirectPlay(container: 'flac'),
-        isTrue,
-      );
+      expect(target.streamProfile.canDirectPlay(container: 'flac'), isTrue);
       expect(
         target.streamProfile.transcodeFor(isLossless: false).container,
         'mp3',
@@ -702,9 +699,8 @@ void main() {
   group('manufacturer quirks', () {
     test('- never prefetches when a rule turns it off', () async {
       await useTarget(
-        () => quirkyTargetWith(
-          quirks: const DeviceQuirks(queueNextTrack: false),
-        ),
+        () =>
+            quirkyTargetWith(quirks: const DeviceQuirks(queueNextTrack: false)),
       );
 
       await start([track(1), track(2)]);
@@ -718,9 +714,8 @@ void main() {
 
     test('- skips every seek inside a transcode when a rule says so', () async {
       await useTarget(
-        () => quirkyTargetWith(
-          quirks: const DeviceQuirks(seekTranscodes: false),
-        ),
+        () =>
+            quirkyTargetWith(quirks: const DeviceQuirks(seekTranscodes: false)),
       );
       final transcoded = TargetTrack(
         itemId: 'song-9',
@@ -860,9 +855,8 @@ void main() {
 
     test('- still seeks a direct stream under the same rule', () async {
       await useTarget(
-        () => quirkyTargetWith(
-          quirks: const DeviceQuirks(seekTranscodes: false),
-        ),
+        () =>
+            quirkyTargetWith(quirks: const DeviceQuirks(seekTranscodes: false)),
       );
 
       await start([track(1)], at: const Duration(seconds: 30));
@@ -1007,9 +1001,8 @@ void main() {
       '- keeps waiting on a slow start instead of dropping the cast',
       () async {
         await useTarget(
-          () => queueDrivenTarget(
-            startTimeout: const Duration(milliseconds: 30),
-          ),
+          () =>
+              queueDrivenTarget(startTimeout: const Duration(milliseconds: 30)),
         );
         deviceReports(AvTransportState.transitioning);
 
@@ -1387,18 +1380,9 @@ void main() {
       await expectLater(target.seek(const Duration(seconds: 5)), completes);
       await expectLater(target.setVolume(0.3), completes);
 
-      expect(
-        capturedFor('play'),
-        hasLength(1),
-      );
-      expect(
-        capturedFor('seek'),
-        hasLength(1),
-      );
-      expect(
-        capturedFor('setVolume'),
-        hasLength(1),
-      );
+      expect(capturedFor('play'), hasLength(1));
+      expect(capturedFor('seek'), hasLength(1));
+      expect(capturedFor('setVolume'), hasLength(1));
     });
   });
 

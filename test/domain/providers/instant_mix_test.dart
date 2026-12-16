@@ -507,9 +507,7 @@ void main() {
       final byId = {for (final song in songs) song.id: song};
       when(() => client.getItemsByIds(any())).thenAnswer((invocation) async {
         final ids = invocation.positionalArguments.first as List<String>;
-        return [
-          for (final id in ids) ?byId[id],
-        ];
+        return [for (final id in ids) ?byId[id]];
       });
     }
 
@@ -568,9 +566,9 @@ void main() {
       final session = await signedIn('user-1');
       await createMixes(session, ['s1']);
       serverHas([
-        _song('s1').copyWith(
-          userData: const PlaybackUserData(isFavorite: true),
-        ),
+        _song(
+          's1',
+        ).copyWith(userData: const PlaybackUserData(isFavorite: true)),
       ]);
 
       final restartedSession = await signedIn('user-1');
@@ -619,17 +617,16 @@ void main() {
         final notifier = restartedSession.read(instantMixesProvider.notifier);
         await notifier.refresh(mixId('s1'));
 
-        expect(
-          _ids(restartedSession.read(instantMixesProvider).single.songs),
-          ['s1', 's1-x'],
-        );
+        expect(_ids(restartedSession.read(instantMixesProvider).single.songs), [
+          's1',
+          's1-x',
+        ]);
 
         serverHas([_song('s1')]);
         await notifier.refresh(mixId('s1'));
-        expect(
-          _ids(restartedSession.read(instantMixesProvider).single.songs),
-          ['s1'],
-        );
+        expect(_ids(restartedSession.read(instantMixesProvider).single.songs), [
+          's1',
+        ]);
       },
     );
 

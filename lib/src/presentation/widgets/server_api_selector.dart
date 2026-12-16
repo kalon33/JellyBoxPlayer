@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:jplayer/resources/resources.dart';
@@ -26,7 +27,7 @@ class ServerApiSelector extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        label,
+        context.tr(label),
         style: TextStyle(
           fontFamily: FontFamily.inter,
           fontSize: 12,
@@ -83,7 +84,7 @@ class ServerApiSelector extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '${choice.serverType.label} API',
+                  context.tr('{type} API', {'type': choice.serverType.label}),
                   style: TextStyle(
                     fontFamily: FontFamily.inter,
                     fontSize: 13,
@@ -96,7 +97,7 @@ class ServerApiSelector extends StatelessWidget {
                 if (experimental) ...[
                   const SizedBox(width: 6),
                   Text(
-                    experimentalLabel,
+                    context.tr(experimentalLabel),
                     style: TextStyle(
                       fontFamily: FontFamily.inter,
                       fontSize: 11,

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/providers/companion_import_provider.dart';
 import 'package:jplayer/src/domain/providers/companion_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/companion_import_panel.dart';
 import 'package:jplayer/src/presentation/widgets/companion_settings.dart';
 
@@ -129,9 +130,7 @@ class _CompanionDropTargetState extends ConsumerState<CompanionDropTarget> {
         children: [
           widget.child,
           if (overlay)
-            const Positioned.fill(
-              child: IgnorePointer(child: _DropOverlay()),
-            ),
+            const Positioned.fill(child: IgnorePointer(child: _DropOverlay())),
         ],
       ),
     );
@@ -164,7 +163,7 @@ class _DropOverlay extends StatelessWidget {
                 color: theme.colorScheme.primary,
               ),
               Text(
-                'Drop to add to your library',
+                context.tr('Drop to add to your library'),
                 style: theme.textTheme.titleMedium?.copyWith(
                   color: theme.colorScheme.onPrimary,
                 ),

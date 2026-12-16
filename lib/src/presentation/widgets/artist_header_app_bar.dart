@@ -142,10 +142,7 @@ class ArtistFloatingBar extends StatelessWidget implements PreferredSizeWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10),
     child: Row(
       children: [
-        SizedBox(
-          width: 36,
-          child: PageBackButton.ifCanPop(context),
-        ),
+        SizedBox(width: 36, child: PageBackButton.ifCanPop(context)),
         Expanded(
           child: Center(
             child: FadingNavTitle(

@@ -12,9 +12,7 @@ void main() {
     SharedPreferences.setMockInitialValues(values);
     final prefs = await SharedPreferences.getInstance();
     return ProviderContainer(
-      overrides: [
-        sharedPreferencesProvider.overrideWith((ref) => prefs),
-      ],
+      overrides: [sharedPreferencesProvider.overrideWith((ref) => prefs)],
     );
   }
 

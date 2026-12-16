@@ -212,10 +212,8 @@ void main() {
     return container;
   }
 
-  ResumePointDatabase stored() => ResumePointDatabase(
-    DownloadDatabase(serverId: 'srv'),
-    userId: 'user-1',
-  );
+  ResumePointDatabase stored() =>
+      ResumePointDatabase(DownloadDatabase(serverId: 'srv'), userId: 'user-1');
 
   Future<ResumePoint?> settled(ProviderContainer container) async {
     await pumpEventQueue();

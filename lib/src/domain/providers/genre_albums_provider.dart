@@ -71,6 +71,4 @@ final genreAlbumsProvider =
       GenreAlbumsNotifier,
       ItemsPage,
       String
-    >(
-      GenreAlbumsNotifier.new,
-    );
+    >(GenreAlbumsNotifier.new);

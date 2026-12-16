@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/settings/support_settings.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
@@ -21,7 +22,7 @@ class SupportPage extends StatelessWidget {
         child: Row(
           children: [
             Text(
-              'Support',
+              context.tr('Support'),
               style: TextStyle(
                 fontSize: device.isMobile ? 22 : 26,
                 fontWeight: FontWeight.w600,
@@ -38,10 +39,7 @@ class SupportPage extends StatelessWidget {
       ),
       slivers: const [
         SliverToBoxAdapter(
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: SupportSettings(),
-          ),
+          child: Align(alignment: Alignment.topLeft, child: SupportSettings()),
         ),
       ],
     );

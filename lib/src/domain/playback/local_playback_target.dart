@@ -11,6 +11,7 @@ import 'package:jplayer/src/core/audio/volume_fade.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/core/network/stream_proxy_server.dart';
 import 'package:jplayer/src/domain/playback/playback_target.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
@@ -188,7 +189,7 @@ class LocalPlaybackTarget
   String get id => 'local';
 
   @override
-  String get name => 'This device';
+  String get name => tr('This device');
 
   @override
   PlaybackTargetKind get kind => PlaybackTargetKind.local;
@@ -579,11 +580,7 @@ class LocalPlaybackTarget
     final uri = _onLivePort(track.uri);
     return track.isHls
         ? HlsAudioSource(uri, tag: tag)
-        : playerAudioSource(
-            uri,
-            tag: tag,
-            precise: !streamsImprecisely(track),
-          );
+        : playerAudioSource(uri, tag: tag, precise: !streamsImprecisely(track));
   }
 
   Uri _onLivePort(Uri uri) {
@@ -857,11 +854,7 @@ class LocalPlaybackTarget
       final previous = _neighbour(pending, -1);
       final restart =
           previous == null || pending.position > const Duration(seconds: 3);
-      _repoint(
-        restart ? pending.index : previous,
-        Duration.zero,
-        'previous',
-      );
+      _repoint(restart ? pending.index : previous, Duration.zero, 'previous');
       return;
     }
     if (_cancelSeek()) unawaited(_fade.play());
@@ -951,11 +944,8 @@ class LocalPlaybackTarget
   }, holdIndex: true);
 
   @override
-  Future<void> insert(
-    int index,
-    TargetTrack track, {
-    bool playNext = false,
-  }) => insertAll(index, [track], playNext: playNext);
+  Future<void> insert(int index, TargetTrack track, {bool playNext = false}) =>
+      insertAll(index, [track], playNext: playNext);
 
   @override
   Future<void> insertAll(
@@ -1342,9 +1332,7 @@ class LocalPlaybackTarget
         window.first > 0 &&
         window.length < _tracks.length &&
         _player.loopMode == LoopMode.all) {
-      unawaited(
-        _serial(() => _rewindowNow(0, Duration.zero), bounded: false),
-      );
+      unawaited(_serial(() => _rewindowNow(0, Duration.zero), bounded: false));
       return;
     }
     unawaited(_serial(_slide, holdIndex: true));

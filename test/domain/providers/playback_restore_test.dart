@@ -434,10 +434,11 @@ void main() {
     await pumpEventQueue();
 
     expect(container.read(playbackProvider).shuffleEnabled, isTrue);
-    expect(
-      container.read(playbackProvider).songs.map((s) => s.id),
-      ['b', 'c', 'a'],
-    );
+    expect(container.read(playbackProvider).songs.map((s) => s.id), [
+      'b',
+      'c',
+      'a',
+    ]);
     final saved = await PlaybackStorage().load('srv', 'user');
     expect(saved?.shuffle, isTrue);
     expect(saved?.unshuffledOrder, ['a', 'b', 'c']);
@@ -445,10 +446,11 @@ void main() {
     await playback.setShuffle(enabled: false);
     await pumpEventQueue();
 
-    expect(
-      container.read(playbackProvider).songs.map((s) => s.id),
-      ['a', 'b', 'c'],
-    );
+    expect(container.read(playbackProvider).songs.map((s) => s.id), [
+      'a',
+      'b',
+      'c',
+    ]);
     expect(container.read(playbackProvider).currentMediaIndex, 1);
     expect((await PlaybackStorage().load('srv', 'user'))?.shuffle, isFalse);
   });
@@ -505,9 +507,7 @@ void main() {
 
     await playback.play(long[120], long, album);
     final middle =
-        verify(
-              () => client.reportPlaybackStarted(captureAny()),
-            ).captured.single
+        verify(() => client.reportPlaybackStarted(captureAny())).captured.single
             as PlaybackReport;
     expect(middle.queueItemIds.first, 's70');
     expect(middle.queueItemIds.last, 's170');
@@ -515,9 +515,7 @@ void main() {
 
     await playback.play(long[3], long, album);
     final nearStart =
-        verify(
-              () => client.reportPlaybackStarted(captureAny()),
-            ).captured.single
+        verify(() => client.reportPlaybackStarted(captureAny())).captured.single
             as PlaybackReport;
     expect(nearStart.queueItemIds.first, 's0');
     expect(nearStart.queueItemIds.last, 's53');
@@ -560,10 +558,11 @@ void main() {
           .tryRestore();
 
       expect(restored, isTrue);
-      expect(
-        container.read(playbackProvider).songs.map((s) => s.id),
-        ['a', 'b', 'c'],
-      );
+      expect(container.read(playbackProvider).songs.map((s) => s.id), [
+        'a',
+        'b',
+        'c',
+      ]);
       expect(target.loads.single.index, 1);
       expect(target.loads.single.position, const Duration(seconds: 90));
       expect(container.read(playbackProvider).status, PlaybackStatus.paused);
@@ -673,8 +672,7 @@ void main() {
       );
     }
 
-    test('- re-attaches to a renderer still playing the saved queue',
-        () async {
+    test('- re-attaches to a renderer still playing the saved queue', () async {
       await saveQueue();
       rendererPlays('b');
       final container = containerWith(
@@ -704,8 +702,7 @@ void main() {
       ).called(1);
     });
 
-    test('- follows the renderer past the track the snapshot saved',
-        () async {
+    test('- follows the renderer past the track the snapshot saved', () async {
       await saveQueue();
       rendererPlays('c', position: const Duration(seconds: 5));
       final container = containerWith(
@@ -748,28 +745,25 @@ void main() {
       expect(container.read(playbackProvider).status, PlaybackStatus.playing);
     });
 
-    test(
-      '- restores locally when the renderer plays something else',
-      () async {
-        await saveQueue();
-        rendererPlays('not-in-the-queue');
-        final container = containerWith(
-          pendingPress: false,
-          castResume: castResume,
-        );
+    test('- restores locally when the renderer plays something else', () async {
+      await saveQueue();
+      rendererPlays('not-in-the-queue');
+      final container = containerWith(
+        pendingPress: false,
+        castResume: castResume,
+      );
 
-        final restored = await container
-            .read(playbackProvider.notifier)
-            .tryRestore();
+      final restored = await container
+          .read(playbackProvider.notifier)
+          .tryRestore();
 
-        expect(restored, isTrue);
-        expect(target.loads.single.index, 1);
-        expect(
-          container.read(playbackTargetProvider).kind,
-          PlaybackTargetKind.local,
-        );
-      },
-    );
+      expect(restored, isTrue);
+      expect(target.loads.single.index, 1);
+      expect(
+        container.read(playbackTargetProvider).kind,
+        PlaybackTargetKind.local,
+      );
+    });
 
     test('- does not look for a cast session offline', () async {
       await saveQueue();

@@ -4,17 +4,9 @@ import 'package:jplayer/src/domain/models/models.dart';
 
 class FilterNotifier extends StateNotifier<Filter> {
   FilterNotifier()
-    : super(
-        const Filter(
-          orderBy: EntityFilter.dateCreated,
-          desc: true,
-        ),
-      );
+    : super(const Filter(orderBy: EntityFilter.dateCreated, desc: true));
 
-  void filter({
-    required EntityFilter field,
-    required bool desc,
-  }) {
+  void filter({required EntityFilter field, required bool desc}) {
     state = Filter(orderBy: field, desc: desc);
   }
 }

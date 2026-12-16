@@ -15,6 +15,7 @@ import 'package:jplayer/src/presentation/widgets/circle_play_button.dart';
 import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/custom_navigation_rail.dart';
 import 'package:jplayer/src/presentation/widgets/frosted_panel.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const _openDelay = Duration(milliseconds: 120);
 const _closeDelay = Duration(milliseconds: 250);
@@ -59,10 +60,7 @@ typedef _BarHost = ({
 });
 
 class PinnedItemsRailBox extends ConsumerStatefulWidget {
-  const PinnedItemsRailBox({
-    this.horizontalPadding = 30,
-    super.key,
-  });
+  const PinnedItemsRailBox({this.horizontalPadding = 30, super.key});
 
   final double horizontalPadding;
 
@@ -212,7 +210,7 @@ class _PinnedItemsRailBoxState extends ConsumerState<PinnedItemsRailBox>
                 pins: pins.take(_stackedCovers).toList(),
                 total: count,
               ),
-              label: const Text('Pins'),
+              label: Text(context.tr('Pins')),
               foregroundColor: theme.colorScheme.onPrimary,
               fontSize: 16,
               height: _buttonHeight,
@@ -394,11 +392,7 @@ class _PinnedIconState extends ConsumerState<_PinnedIcon>
 }
 
 class _DeckCardView extends StatelessWidget {
-  const _DeckCardView({
-    required this.entry,
-    required this.image,
-    super.key,
-  });
+  const _DeckCardView({required this.entry, required this.image, super.key});
 
   final _DeckEntry entry;
   final ImageProvider image;
@@ -468,8 +462,10 @@ class _PinnedItemsBar extends ConsumerWidget {
             ? ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 260),
                 child: Text(
-                  'Nothing pinned yet. Choose "Pin to sidebar" in the '
-                  'menu of an album, artist, playlist or song.',
+                  context.tr(
+                    'Nothing pinned yet. Choose "Pin to sidebar" in the '
+                    'menu of an album, artist, playlist or song.',
+                  ),
                   style: TextStyle(
                     fontSize: 13,
                     color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
@@ -590,12 +586,11 @@ class _PinnedCardState extends ConsumerState<_PinnedCard> {
 
   ImageProvider get _image => pinnedItemCover(ref, _pin, size: 256);
 
-  bool get _isSourcePlaying => switch (ref.watch(
-    queueSourceStatus(_pin.itemId),
-  )) {
-    PlaybackStatus.playing || PlaybackStatus.buffering => true,
-    _ => false,
-  };
+  bool get _isSourcePlaying =>
+      switch (ref.watch(queueSourceStatus(_pin.itemId))) {
+        PlaybackStatus.playing || PlaybackStatus.buffering => true,
+        _ => false,
+      };
 
   ScaffoldMessengerState? get _messenger => ScaffoldMessenger.maybeOf(context);
 
@@ -653,13 +648,13 @@ class _PinnedCardState extends ConsumerState<_PinnedCard> {
         ContextMenuAction(
           entry: ContextMenuEntry.play,
           icon: const Icon(Icons.play_arrow),
-          label: const Text('Play'),
+          label: Text(context.tr('Play')),
           run: _play,
         ),
         ContextMenuAction(
           entry: ContextMenuEntry.pin,
           icon: const Icon(Icons.push_pin_outlined),
-          label: const Text('Unpin from sidebar'),
+          label: Text(context.tr('Unpin from sidebar')),
           run: () => pins.unpin(_pin.itemId),
         ),
       ],

@@ -8,6 +8,7 @@ import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/rating_stars.dart';
 import 'package:jplayer/src/presentation/widgets/song_row_view.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const _dragBlur = 8.0;
 const _dividerHeight = 28.0;
@@ -50,10 +51,7 @@ class _NowPlayingQueueViewState extends ConsumerState<NowPlayingQueueView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _itemExtent =
-        DeviceType.fromScreenSize(
-          MediaQuery.sizeOf(context),
-        ).isMobile
+    _itemExtent = DeviceType.fromScreenSize(MediaQuery.sizeOf(context)).isMobile
         ? 62.0
         : 72.0;
   }
@@ -177,7 +175,7 @@ class _InfinitePlayDivider extends StatelessWidget {
                   Icon(Icons.all_inclusive, size: 14, color: color),
                   const SizedBox(width: 6),
                   Text(
-                    'Infinite playback',
+                    context.tr('Infinite playback'),
                     style: TextStyle(
                       fontSize: 12,
                       color: color,
@@ -242,10 +240,7 @@ class _QueueRowState extends ConsumerState<_QueueRow> {
         actions: _menuActions(context),
       ),
       child: widget.isDesktop
-          ? ReorderableDragStartListener(
-              index: widget.position,
-              child: row,
-            )
+          ? ReorderableDragStartListener(index: widget.position, child: row)
           : ReorderableDelayedDragStartListener(
               index: widget.position,
               child: row,
@@ -257,7 +252,7 @@ class _QueueRowState extends ConsumerState<_QueueRow> {
     ContextMenuAction(
       entry: ContextMenuEntry.removeFromQueue,
       icon: const Icon(Icons.remove_circle_outline),
-      label: const Text('Remove from queue'),
+      label: Text(context.tr('Remove from queue')),
       run: widget.onRemove,
     ),
     ...contextMenuActions(

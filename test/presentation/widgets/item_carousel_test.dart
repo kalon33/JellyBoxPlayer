@@ -55,9 +55,7 @@ void main() {
       widgetTester,
     ) async {
       final albums = createAlbums(3);
-      await widgetTester.pumpWidget(
-        getWidgetUT(items: AsyncData(albums)),
-      );
+      await widgetTester.pumpWidget(getWidgetUT(items: AsyncData(albums)));
       await widgetTester.pump(Duration.zero);
 
       expect(find.text(title), findsOneWidget);
@@ -82,9 +80,7 @@ void main() {
 
     testWidgets(
       '- keeps a trailing action reachable when the section is empty',
-      (
-        widgetTester,
-      ) async {
+      (widgetTester) async {
         await widgetTester.pumpWidget(
           getWidgetUT(
             items: const AsyncData(<LibraryItem>[]),
@@ -119,18 +115,13 @@ void main() {
       );
       await widgetTester.pump(Duration.zero);
 
-      expect(
-        widgetTester.getSize(find.byType(ItemCarousel)),
-        Size.zero,
-      );
+      expect(widgetTester.getSize(find.byType(ItemCarousel)), Size.zero);
     });
 
     testWidgets('- shows the placeholder skeleton while loading', (
       widgetTester,
     ) async {
-      await widgetTester.pumpWidget(
-        getWidgetUT(items: const AsyncLoading()),
-      );
+      await widgetTester.pumpWidget(getWidgetUT(items: const AsyncLoading()));
       await widgetTester.pump(Duration.zero);
 
       expect(find.text(title), findsOneWidget);
@@ -207,28 +198,26 @@ void main() {
       },
     );
 
-    testWidgets(
-      '- does not refresh on a short pull',
-      variant: platforms,
-      (widgetTester) async {
-        var refreshes = 0;
-        await widgetTester.pumpWidget(
-          getWidgetUT(
-            items: AsyncData(createAlbums(6)),
-            onRefresh: () async => refreshes++,
-          ),
-        );
-        await widgetTester.pump(Duration.zero);
+    testWidgets('- does not refresh on a short pull', variant: platforms, (
+      widgetTester,
+    ) async {
+      var refreshes = 0;
+      await widgetTester.pumpWidget(
+        getWidgetUT(
+          items: AsyncData(createAlbums(6)),
+          onRefresh: () async => refreshes++,
+        ),
+      );
+      await widgetTester.pump(Duration.zero);
 
-        await widgetTester.drag(
-          find.byType(AlbumView).first,
-          const Offset(30, 0),
-        );
-        await widgetTester.pumpAndSettle();
+      await widgetTester.drag(
+        find.byType(AlbumView).first,
+        const Offset(30, 0),
+      );
+      await widgetTester.pumpAndSettle();
 
-        expect(refreshes, 0);
-      },
-    );
+      expect(refreshes, 0);
+    });
 
     testWidgets(
       '- does not refresh when scrolling through the row',

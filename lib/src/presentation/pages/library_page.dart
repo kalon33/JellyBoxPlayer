@@ -9,6 +9,7 @@ import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class LibraryPage extends ConsumerStatefulWidget {
   const LibraryPage({super.key});
@@ -110,9 +111,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           bottom: true,
           child: Center(
             child: OfflineNotice(
-              message: ref.watch(isOfflineProvider)
-                  ? "You're offline, so your libraries can't be loaded."
-                  : 'Could not load your libraries.',
+              message: context.tr(
+                ref.watch(isOfflineProvider)
+                    ? "You're offline, so your libraries can't be loaded."
+                    : 'Could not load your libraries.',
+              ),
               showDownloadsLink: true,
             ),
           ),
@@ -128,16 +131,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     super.dispose();
   }
 
-  Widget _noLibrariesMessage() => const SliverFillRemaining(
+  Widget _noLibrariesMessage() => SliverFillRemaining(
     hasScrollBody: false,
     child: Center(
       child: Text(
-        'No libraries found :(',
+        context.tr('No libraries found :('),
         textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
-        ),
+        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
       ),
     ),
   );
@@ -178,12 +178,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     ),
   );
 
-  Widget _titleText() => const Text(
-    'Select Library',
-    style: TextStyle(
-      fontSize: 24,
-      fontWeight: FontWeight.w600,
-      height: 1.2,
-    ),
+  Widget _titleText() => Text(
+    context.tr('Select Library'),
+    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, height: 1.2),
   );
 }

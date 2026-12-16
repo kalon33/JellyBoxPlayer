@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:optional_features/jellybox_cloud.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
@@ -120,7 +121,7 @@ class _JellyboxCloudConnectFormState
 
           if (account != null && !_submitting) ...[
             Text(
-              'Connected as ${account.email}',
+              context.tr('Connected as {email}', {'email': account.email}),
               style: TextStyle(color: muted),
             ),
             if (_connectionError(ref) case final error?)
@@ -137,7 +138,13 @@ class _JellyboxCloudConnectFormState
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'Current online devices: ${ref.watch(cloudProvider).devices.where((d) => d.isOnline).length}',
+                context.tr('Current online devices: {count}', {
+                  'count': ref
+                      .watch(cloudProvider)
+                      .devices
+                      .where((d) => d.isOnline)
+                      .length,
+                }),
                 style: TextStyle(color: muted),
               ),
             ),
@@ -147,18 +154,22 @@ class _JellyboxCloudConnectFormState
               child: TextButton(
                 onPressed: () => unawaited(_disconnect()),
                 style: ModalFormActions.buttonStyle(context),
-                child: const Text('Disconnect'),
+                child: Text(context.tr('Disconnect')),
               ),
             ),
           ] else ...[
             Text(
-              'Sign in to play across your devices - start on one, '
-              'carry on with another.',
+              context.tr(
+                'Sign in to play across your devices - start on one, '
+                'carry on with another.',
+              ),
               style: TextStyle(fontSize: 14, color: muted),
             ),
             const SizedBox(height: 16),
             Text(
-              'Hitting connect will either create new account or sign in to existing account.',
+              context.tr(
+                'Hitting connect will either create new account or sign in to existing account.',
+              ),
               style: TextStyle(fontSize: 14, color: muted),
             ),
             const SizedBox(height: 16),
@@ -167,7 +178,11 @@ class _JellyboxCloudConnectFormState
                 onPressed: _submitting
                     ? null
                     : () => unawaited(_continueAs(link)),
-                child: Text('Continue as ${link.account.email}'),
+                child: Text(
+                  context.tr('Continue as {email}', {
+                    'email': link.account.email,
+                  }),
+                ),
               ),
               const SizedBox(height: 8),
             ],
@@ -175,7 +190,7 @@ class _JellyboxCloudConnectFormState
             if (kDebugMode) ...[
               LabeledTextField(
                 controller: _address,
-                label: 'Server',
+                label: context.tr('Server'),
                 placeholder: '192.168.1.10:4010',
                 keyboardType: TextInputType.url,
               ),
@@ -183,7 +198,7 @@ class _JellyboxCloudConnectFormState
             ],
             LabeledTextField(
               controller: _email,
-              label: 'Email',
+              label: context.tr('Email'),
               keyboardType: TextInputType.emailAddress,
               autofocus: true,
               textInputAction: TextInputAction.next,
@@ -191,7 +206,7 @@ class _JellyboxCloudConnectFormState
             const SizedBox(height: 8),
             LabeledTextField(
               controller: _password,
-              label: 'Password',
+              label: context.tr('Password'),
               obscureText: true,
               textInputAction: TextInputAction.done,
             ),
@@ -200,7 +215,7 @@ class _JellyboxCloudConnectFormState
               child: TextButton(
                 onPressed: () => unawaited(_forgotPassword()),
                 style: ModalFormActions.buttonStyle(context),
-                child: const Text('Forgot password?'),
+                child: Text(context.tr('Forgot password?')),
               ),
             ),
             if (state.error case final error?)
@@ -216,7 +231,7 @@ class _JellyboxCloudConnectFormState
               ),
             const SizedBox(height: 16),
             ModalFormActions(
-              submitLabel: 'Connect',
+              submitLabel: context.tr('Connect'),
               onSubmit: () => unawaited(_submit()),
               busy: _submitting,
             ),
@@ -229,6 +244,6 @@ class _JellyboxCloudConnectFormState
   String? _connectionError(WidgetRef ref) {
     final conductor = ref.watch(cloudProvider);
     if (conductor.status != ConductorStatus.error) return null;
-    return conductor.error ?? 'Connection problem';
+    return conductor.error ?? tr('Connection problem');
   }
 }

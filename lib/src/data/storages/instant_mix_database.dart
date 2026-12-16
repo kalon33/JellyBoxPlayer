@@ -35,10 +35,7 @@ class InstantMixDatabase {
     final db = await _database;
     await db.update(
       _table,
-      {
-        'Seed': jsonEncode(mix.seed.toJson()),
-        'Songs': _encodeSongs(mix.songs),
-      },
+      {'Seed': jsonEncode(mix.seed.toJson()), 'Songs': _encodeSongs(mix.songs)},
       where: 'Id = ? AND ServerId = ? AND UserId = ?',
       whereArgs: [mix.item.id, _serverId, userId],
     );

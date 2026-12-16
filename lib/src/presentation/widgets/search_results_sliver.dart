@@ -18,6 +18,7 @@ import 'package:jplayer/src/presentation/widgets/search_songs_sliver.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
 import 'package:jplayer/src/presentation/widgets/similar_artists_row.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class SearchResultsSliver extends ConsumerWidget {
   const SearchResultsSliver({this.isPending = false, super.key});
@@ -32,7 +33,7 @@ class SearchResultsSliver extends ConsumerWidget {
 
     switch (overview.state) {
       case SearchOverviewState.offline:
-        return const SliverToBoxAdapter(
+        return SliverToBoxAdapter(
           child: OfflineNotice(
             message: searchOfflineMessage,
             showDownloadsLink: true,
@@ -89,7 +90,7 @@ class SearchResultsSliver extends ConsumerWidget {
       child: SimilarArtistsRow(
         artists: artists,
         device: device,
-        title: "Artists you don't track",
+        title: tr("Artists you don't track"),
         titleFontSize: 18,
         showPlaceholder: true,
       ),
@@ -125,7 +126,7 @@ class SearchResultsSliver extends ConsumerWidget {
               album: soundMix.item,
               showArtist: false,
               showDownloadBadge: false,
-              subtitle: '${songs.length} songs',
+              subtitle: context.tr('{count} songs', {'count': songs.length}),
               coverOverride: CoverMosaic.sized(
                 images: [
                   for (final song in songs.take(4))
@@ -138,9 +139,7 @@ class SearchResultsSliver extends ConsumerWidget {
           ),
         ),
       ),
-      SliverToBoxAdapter(
-        child: SizedBox(height: device.isMobile ? 16 : 24),
-      ),
+      SliverToBoxAdapter(child: SizedBox(height: device.isMobile ? 16 : 24)),
     ];
   }
 
@@ -163,9 +162,7 @@ class SearchResultsSliver extends ConsumerWidget {
         SearchSongsSliver(limit: songsLimit)
       else
         _cardsRow(context, ref, device, category, items),
-      SliverToBoxAdapter(
-        child: SizedBox(height: device.isMobile ? 16 : 24),
-      ),
+      SliverToBoxAdapter(child: SizedBox(height: device.isMobile ? 16 : 24)),
     ];
   }
 

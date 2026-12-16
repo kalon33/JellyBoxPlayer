@@ -53,9 +53,9 @@ void main() {
   test(
     'most played songs scan played songs by play count with genres',
     () async {
-      when(() => client.getAllSongs(any())).thenAnswer(
-        (_) async => LibraryPage(items: [song('s1', plays: 2)]),
-      );
+      when(
+        () => client.getAllSongs(any()),
+      ).thenAnswer((_) async => LibraryPage(items: [song('s1', plays: 2)]));
 
       final songs = await source.mostPlayedSongs(limit: 200);
 
@@ -88,9 +88,9 @@ void main() {
 
   group('genre songs', () {
     setUp(() {
-      when(() => client.getSongsOfSet(any())).thenAnswer(
-        (_) async => LibraryPage(items: [song('s1')]),
-      );
+      when(
+        () => client.getSongsOfSet(any()),
+      ).thenAnswer((_) async => LibraryPage(items: [song('s1')]));
     });
 
     test('- probes ask for a random sample without heavy fields', () async {

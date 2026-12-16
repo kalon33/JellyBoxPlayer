@@ -1,4 +1,5 @@
 export 'tv_backdrop.dart';
+export 'tv_add_podcast_dialog.dart';
 export 'tv_button.dart';
 export 'tv_card.dart';
 export 'tv_card_grid.dart';
@@ -12,6 +13,7 @@ export 'tv_link_dialog.dart';
 export 'tv_mini_player.dart';
 export 'tv_navigation_rail.dart';
 export 'tv_options_dialog.dart';
+export 'tv_podcast_episode_row.dart';
 export 'tv_play_on_dialog.dart';
 export 'tv_release_shelf.dart';
 export 'tv_shelf.dart';

@@ -1,3 +1,5 @@
+import 'package:jplayer/src/l10n/app_language.dart';
+
 import 'dart:async';
 import 'dart:math';
 
@@ -80,16 +82,30 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
   late ThemeData _theme;
   late DeviceType _device;
 
-  Set<(IconData, String)> get _menuItems => {
-    (Icons.home_outlined, 'Home'),
-    (JPlayer.play_circle_outlined, 'Browse'),
-    (JPlayer.settings, 'Settings'),
-    (JPlayer.download, 'Downloads'),
-  };
+  static const _homeBranch = 0;
+  static const _browseBranch = 1;
+  static const _podcastsBranch = 5;
+
+  /// Menu entries as (icon, label, shell branch). The order is the display
+  /// order; branches are fixed by the router.
+  List<(IconData, String, int)> get _menu => [
+    (Icons.home_outlined, 'Home', _homeBranch),
+    (JPlayer.play_circle_outlined, 'Browse', _browseBranch),
+    // Only offered when the server implements podcasts.
+    if (ref.watch(podcastsAvailableProvider))
+      (Icons.podcasts, 'Podcasts', _podcastsBranch),
+    (JPlayer.settings, 'Settings', 2),
+    (JPlayer.download, 'Downloads', 3),
+  ];
+
+  int? _menuPosition(int branch) {
+    final position = _menu.indexWhere((item) => item.$3 == branch);
+    return position < 0 ? null : position;
+  }
 
   Widget _collapseButton(bool collapsed) {
     return RailTooltip(
-      message: collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+      message: context.tr(collapsed ? 'Expand sidebar' : 'Collapse sidebar'),
       child: IconButton(
         onPressed: () => ref
             .read(appSettingsProvider.notifier)
@@ -107,7 +123,7 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
     final button = RailItemButton(
       onPressed: () => _navigateToItem(_supportBranch),
       icon: const Icon(Icons.help_outline),
-      label: const Text('Support'),
+      label: Text(context.tr('Support')),
       foregroundColor: selected
           ? _theme.colorScheme.primary
           : _theme.colorScheme.onPrimary,
@@ -117,7 +133,7 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
     );
 
     return RailTooltip(
-      message: 'Support',
+      message: context.tr('Support'),
       enabled: collapsed,
       child: button,
     );
@@ -127,14 +143,14 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
     final button = RailItemButton(
       onPressed: () => context.go(Routes.profiles.path),
       icon: const ActiveProfileAvatar(size: 24),
-      label: const Text('Switch user'),
+      label: Text(context.tr('Switch user')),
       foregroundColor: _theme.colorScheme.onPrimary,
       fontSize: 16,
       horizontalPadding: 30,
     );
 
     return RailTooltip(
-      message: 'Switch user',
+      message: context.tr('Switch user'),
       enabled: collapsed,
       child: button,
     );
@@ -145,14 +161,14 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
       onPressed: () =>
           _pushOnce(Routes.devQueues, const DevQueuesDestination()),
       icon: const Icon(Icons.bug_report_outlined),
-      label: const Text('Dev'),
+      label: Text(context.tr('Dev')),
       foregroundColor: _theme.colorScheme.onPrimary,
       fontSize: 16,
       horizontalPadding: 30,
     );
 
     return RailTooltip(
-      message: 'Saved queues (debug)',
+      message: context.tr('Saved queues (debug)'),
       enabled: collapsed,
       child: button,
     );
@@ -162,14 +178,14 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
     final button = RailItemButton(
       onPressed: ref.read(authProvider.notifier).logout,
       icon: const Icon(JPlayer.log_out),
-      label: const Text('Log out'),
+      label: Text(context.tr('Log out')),
       foregroundColor: _theme.colorScheme.onPrimary,
       fontSize: 16,
       horizontalPadding: 30,
     );
 
     return RailTooltip(
-      message: 'Log out',
+      message: context.tr('Log out'),
       enabled: collapsed,
       child: button,
     );
@@ -255,10 +271,7 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
                 onSize: _onFloatingPlayerSize,
                 child: const Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: [
-                    BottomPlayer(),
-                    PlayingElsewhereStrip(),
-                  ],
+                  children: [BottomPlayer(), PlayingElsewhereStrip()],
                 ),
               ),
             ),
@@ -317,10 +330,7 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
       backgroundColor: floating
           ? FloatingPanels.fill(context, translucent: panelsTranslucent)
           : null,
-      padding: const EdgeInsets.symmetric(
-        vertical: 30,
-        horizontal: 20,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
       collapsed: sidebarCollapsed,
       header: floating
           ? const RailSlot(
@@ -337,17 +347,14 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
       unselectedFontSize: 16,
       leading: Row(
         children: [
-          const CollapsibleLabel(
+          CollapsibleLabel(
             alignment: Alignment.centerLeft,
             slide: 0,
             child: Text(
               'JellyBox',
               maxLines: 1,
               softWrap: false,
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(fontSize: 30, fontWeight: FontWeight.w500),
             ),
           ),
           const Spacer(),
@@ -378,18 +385,15 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
           _logoutButton(sidebarCollapsed),
         ],
       ),
-      selectedIndex: currentIndex < _menuItems.length ? currentIndex : null,
-      onDestinationSelected: _navigateToItem,
+      selectedIndex: _menuPosition(currentIndex),
+      onDestinationSelected: (position) => _navigateToItem(_menu[position].$3),
       destinations: List.generate(
-        _menuItems.length,
+        _menu.length,
         (index) => NavigationRailDestination(
-          icon: Icon(_menuItems.elementAt(index).$1),
-          label: Text(_menuItems.elementAt(index).$2),
+          icon: Icon(_menu[index].$1),
+          label: Text(context.tr(_menu[index].$2)),
           indicatorColor: AppColors.from(context).indicator,
-          padding: const EdgeInsets.symmetric(
-            vertical: 20,
-            horizontal: 10,
-          ),
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
         ),
       ),
     );
@@ -474,13 +478,13 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
           inactiveColor: _theme.colorScheme.onPrimary,
           iconSize: _device.isMobile ? 28 : 24,
           height: _device.isMobile ? 56 : 50,
-          currentIndex: min(currentIndex, _menuItems.length - 1),
-          onTap: _navigateToItem,
+          currentIndex: _menuPosition(currentIndex) ?? _menu.length - 1,
+          onTap: (position) => _navigateToItem(_menu[position].$3),
           items: List.generate(
-            _menuItems.length,
+            _menu.length,
             (index) => BottomNavigationBarItem(
-              icon: Icon(_menuItems.elementAt(index).$1),
-              label: _menuItems.elementAt(index).$2,
+              icon: Icon(_menu[index].$1),
+              label: context.tr(_menu[index].$2),
             ),
           ),
         ),

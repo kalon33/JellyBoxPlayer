@@ -123,10 +123,7 @@ class _TvCollectionScaffoldState extends ConsumerState<TvCollectionScaffold> {
             children: [
               SizedBox(
                 width: TvCollectionScaffold.panelWidth,
-                child: Focus(
-                  focusNode: _panelNode,
-                  child: _panel(),
-                ),
+                child: Focus(focusNode: _panelNode, child: _panel()),
               ),
               const SizedBox(width: TvCollectionScaffold.gap),
               Expanded(

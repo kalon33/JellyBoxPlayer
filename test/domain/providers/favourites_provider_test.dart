@@ -55,9 +55,7 @@ void main() {
     test('- asks the server for favourite playlists only', () async {
       final container = containerWith(const MediaServerCapabilities());
 
-      final playlists = await container.read(
-        favouritePlaylistsProvider.future,
-      );
+      final playlists = await container.read(favouritePlaylistsProvider.future);
 
       expect(playlists, [_playlist]);
       final query =
@@ -164,26 +162,23 @@ void main() {
       (true, ItemSort.dateLiked),
       (false, ItemSort.dateCreated),
     ]) {
-      test(
-        '- fetching every liked song uses the default order '
-        '(like times known: $likedTimestamp)',
-        () async {
-          when(() => client.capabilities).thenReturn(
-            MediaServerCapabilities(likedTimestamp: likedTimestamp),
-          );
-          when(() => client.getAllSongs(any())).thenAnswer(
-            (_) async => const LibraryPage(),
-          );
+      test('- fetching every liked song uses the default order '
+          '(like times known: $likedTimestamp)', () async {
+        when(
+          () => client.capabilities,
+        ).thenReturn(MediaServerCapabilities(likedTimestamp: likedTimestamp));
+        when(
+          () => client.getAllSongs(any()),
+        ).thenAnswer((_) async => const LibraryPage());
 
-          await fetchAllFavouriteSongs(client);
+        await fetchAllFavouriteSongs(client);
 
-          final query =
-              verify(() => client.getAllSongs(captureAny())).captured.single
-                  as LibraryQuery;
-          expect(query.sort, expected);
-          expect(query.direction, SortDirection.descending);
-        },
-      );
+        final query =
+            verify(() => client.getAllSongs(captureAny())).captured.single
+                as LibraryQuery;
+        expect(query.sort, expected);
+        expect(query.direction, SortDirection.descending);
+      });
     }
   });
 }

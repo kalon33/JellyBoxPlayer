@@ -13,6 +13,7 @@ import 'package:jplayer/src/presentation/widgets/catalog_actions.dart';
 import 'package:jplayer/src/presentation/widgets/catalog_source_badge.dart';
 import 'package:jplayer/src/presentation/widgets/horizontal_scroll_region.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 void openSimilarArtist(BuildContext context, SimilarArtist artist) {
   final owned = artist.owned;
@@ -61,7 +62,7 @@ class SimilarArtistsRow extends StatelessWidget {
             12,
           ),
           child: Text(
-            title,
+            context.tr(title),
             style: TextStyle(
               fontSize: titleFontSize ?? (device.isMobile ? 20 : 24),
               fontWeight: FontWeight.w500,
@@ -122,7 +123,7 @@ class _ArtistCard extends ConsumerWidget {
       name: artist.artist.name,
       size: size,
       image: picture == null ? null : CachedNetworkImageProvider(picture),
-      subtitle: owned != null ? 'In your library' : null,
+      subtitle: owned != null ? context.tr('In your library') : null,
       badge: owned == null
           ? CatalogSourceBadge(
               source: artist.artist.source,

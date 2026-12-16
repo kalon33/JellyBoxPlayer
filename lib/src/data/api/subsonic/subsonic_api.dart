@@ -310,6 +310,58 @@ class SubsonicApi {
     'ignoreScrobble': ignoreScrobble ? true : null,
   });
 
+  // --- Podcasts (Subsonic API 1.6.0) and bookmarks (1.9.0) -----------------
+
+  /// `getPodcasts`: the `podcasts` section as raw JSON. Raises
+  /// [DioException] with status 501 on servers that do not implement podcasts
+  /// (Navidrome answers every podcast call that way).
+  Future<Map<String, dynamic>> getPodcasts({
+    bool includeEpisodes = true,
+    String? id,
+  }) async => _section(
+    await call('getPodcasts', {'includeEpisodes': includeEpisodes, 'id': id}),
+    'podcasts',
+  );
+
+  Future<Map<String, dynamic>> getNewestPodcasts({int count = 20}) async =>
+      _section(
+        await call('getNewestPodcasts', {'count': count}),
+        'newestPodcasts',
+      );
+
+  Future<void> refreshPodcasts() => call('refreshPodcasts');
+
+  Future<void> createPodcastChannel(String url) =>
+      call('createPodcastChannel', {'url': url});
+
+  Future<void> deletePodcastChannel(String id) =>
+      call('deletePodcastChannel', {'id': id});
+
+  Future<void> downloadPodcastEpisode(String id) =>
+      call('downloadPodcastEpisode', {'id': id});
+
+  Future<void> deletePodcastEpisode(String id) =>
+      call('deletePodcastEpisode', {'id': id});
+
+  Future<Map<String, dynamic>> getBookmarks() async =>
+      _section(await call('getBookmarks'), 'bookmarks');
+
+  Future<void> createBookmark({
+    required String id,
+    required Duration position,
+    String? comment,
+  }) => call('createBookmark', {
+    'id': id,
+    'position': position.inMilliseconds,
+    'comment': comment,
+  });
+
+  /// `getUser`: the account's roles (`adminRole`, `podcastRole`, …).
+  Future<Map<String, dynamic>> getUser(String username) async =>
+      _section(await call('getUser', {'username': username}), 'user');
+
+  Future<void> deleteBookmark(String id) => call('deleteBookmark', {'id': id});
+
   Future<SubsonicLyricsListDTO> getLyricsBySongId(String id) async =>
       SubsonicLyricsListDTO.fromJson(
         _section(await call('getLyricsBySongId', {'id': id}), 'lyricsList'),

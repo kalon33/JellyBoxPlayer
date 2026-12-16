@@ -6,10 +6,8 @@ import 'package:jplayer/src/presentation/utils/studio_stage_layout.dart';
 void main() {
   const controlsHeight = 190.0;
 
-  StudioStageLayout layout(double width, double height) => StudioStageLayout.of(
-    Size(width, height),
-    controlsHeight: controlsHeight,
-  );
+  StudioStageLayout layout(double width, double height) =>
+      StudioStageLayout.of(Size(width, height), controlsHeight: controlsHeight);
 
   void expectControlsFit(StudioStageLayout stage, double height) {
     final controlsBottom =

@@ -137,10 +137,8 @@ class CompanionImportNotifier extends StateNotifier<CompanionImportState> {
           await client.upload(
             item,
             cancel: cancel,
-            onProgress: (sent) => _updateBatch(
-              id,
-              (b) => b.copyWith(sentBytes: base + sent),
-            ),
+            onProgress: (sent) =>
+                _updateBatch(id, (b) => b.copyWith(sentBytes: base + sent)),
           ),
         );
         done += item.length;
@@ -233,11 +231,8 @@ class CompanionImportNotifier extends StateNotifier<CompanionImportState> {
         () => _client.addAlbum(jobId, album.index, duplicate: duplicate),
       );
 
-  Future<void> skip(String jobId, CompanionAlbum album) => _albumAction(
-    jobId,
-    album,
-    () => _client.skipAlbum(jobId, album.index),
-  );
+  Future<void> skip(String jobId, CompanionAlbum album) =>
+      _albumAction(jobId, album, () => _client.skipAlbum(jobId, album.index));
 
   Future<void> _albumAction(
     String jobId,

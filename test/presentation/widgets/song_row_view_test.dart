@@ -78,58 +78,49 @@ void main() {
   });
 
   group('SongRowView', () {
-    testWidgets(
-      '- displays song details',
-      (widgetTester) async {
-        final position = faker.datatype.number(min: 1);
-        await widgetTester.pumpWidget(
-          getWidgetUT(song: mockSong, position: position),
-        );
-        await widgetTester.pump(Duration.zero);
-        expect(find.text(position.toString()), findsOneWidget);
-        expect(find.text(mockSong.name), findsOneWidget);
-        if (mockSong.albumArtist != null) {
-          expect(find.text(mockSong.albumArtist!), findsOneWidget);
-        }
-        expect(find.byKey(keys.downloadedIcon), findsNothing);
-        expect(find.byKey(keys.downloadProgressIndicator), findsNothing);
-      },
-    );
+    testWidgets('- displays song details', (widgetTester) async {
+      final position = faker.datatype.number(min: 1);
+      await widgetTester.pumpWidget(
+        getWidgetUT(song: mockSong, position: position),
+      );
+      await widgetTester.pump(Duration.zero);
+      expect(find.text(position.toString()), findsOneWidget);
+      expect(find.text(mockSong.name), findsOneWidget);
+      if (mockSong.albumArtist != null) {
+        expect(find.text(mockSong.albumArtist!), findsOneWidget);
+      }
+      expect(find.byKey(keys.downloadedIcon), findsNothing);
+      expect(find.byKey(keys.downloadProgressIndicator), findsNothing);
+    });
 
-    testWidgets(
-      '- displays downloaded state',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(
-          getWidgetUT(song: mockSong, position: 1, isDownloaded: true),
-        );
-        await widgetTester.pump(Duration.zero);
-        expect(find.byKey(keys.downloadedIcon), findsOneWidget);
-        expect(find.byKey(keys.downloadProgressIndicator), findsNothing);
-      },
-    );
+    testWidgets('- displays downloaded state', (widgetTester) async {
+      await widgetTester.pumpWidget(
+        getWidgetUT(song: mockSong, position: 1, isDownloaded: true),
+      );
+      await widgetTester.pump(Duration.zero);
+      expect(find.byKey(keys.downloadedIcon), findsOneWidget);
+      expect(find.byKey(keys.downloadProgressIndicator), findsNothing);
+    });
 
-    testWidgets(
-      '- displays downloading progress indicator',
-      (widgetTester) async {
-        final progress = faker.datatype.float(max: 1);
-        final mockTask = createDownloadTask(
-          status: DownloadStatus.downloading,
-          progress: progress,
-        );
-        await widgetTester.pumpWidget(
-          getWidgetUT(song: mockSong, position: 1, task: mockTask),
-        );
-        await widgetTester.pump(Duration.zero);
-        final downloadProgressFinder = find.byKey(
-          keys.downloadProgressIndicator,
-        );
-        expect(downloadProgressFinder, findsOneWidget);
-        expect(
-          widgetTester.widget<ProgressIndicator>(downloadProgressFinder).value,
-          equals(progress),
-        );
-        expect(find.byKey(keys.downloadedIcon), findsNothing);
-      },
-    );
+    testWidgets('- displays downloading progress indicator', (
+      widgetTester,
+    ) async {
+      final progress = faker.datatype.float(max: 1);
+      final mockTask = createDownloadTask(
+        status: DownloadStatus.downloading,
+        progress: progress,
+      );
+      await widgetTester.pumpWidget(
+        getWidgetUT(song: mockSong, position: 1, task: mockTask),
+      );
+      await widgetTester.pump(Duration.zero);
+      final downloadProgressFinder = find.byKey(keys.downloadProgressIndicator);
+      expect(downloadProgressFinder, findsOneWidget);
+      expect(
+        widgetTester.widget<ProgressIndicator>(downloadProgressFinder).value,
+        equals(progress),
+      );
+      expect(find.byKey(keys.downloadedIcon), findsNothing);
+    });
   });
 }

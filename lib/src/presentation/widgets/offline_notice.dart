@@ -6,6 +6,7 @@ import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/server_address_settings.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/server_addresses_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class OfflineNotice extends ConsumerWidget {
   const OfflineNotice({
@@ -40,7 +41,7 @@ class OfflineNotice extends ConsumerWidget {
         TextButton(
           style: buttonStyle,
           onPressed: () => context.open(const DownloadsDestination()),
-          child: const Text('Open downloads'),
+          child: Text(context.tr('Open downloads')),
         ),
       if (isOffline && addresses != null)
         TextButton(
@@ -51,8 +52,8 @@ class OfflineNotice extends ConsumerWidget {
           ),
           child: Text(
             addresses.remote == null
-                ? 'Add remote address'
-                : 'Change remote address',
+                ? context.tr('Add remote address')
+                : context.tr('Change remote address'),
           ),
         ),
     ];

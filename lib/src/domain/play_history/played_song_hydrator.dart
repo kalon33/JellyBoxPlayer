@@ -26,9 +26,7 @@ class PlayedSongHydrator {
     final fetched = missing.isEmpty || _offline()
         ? const <String, LibraryItem>{}
         : await _fetch(missing);
-    return [
-      for (final id in ids) ?(stored[id] ?? fetched[id]),
-    ];
+    return [for (final id in ids) ?(stored[id] ?? fetched[id])];
   }
 
   Future<List<LibraryItem>> refresh(List<String> ids) async {
@@ -40,9 +38,7 @@ class PlayedSongHydrator {
     } on Object {
       return hydrate(ids);
     }
-    return [
-      for (final id in ids) ?fresh[id],
-    ];
+    return [for (final id in ids) ?fresh[id]];
   }
 
   Future<Map<String, LibraryItem>> _fetch(List<String> ids) async {

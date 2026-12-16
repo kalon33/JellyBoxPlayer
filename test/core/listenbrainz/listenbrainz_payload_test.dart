@@ -113,10 +113,10 @@ void main() {
   });
 
   test('musicBrainzIds splits lists and normalises case', () {
-    expect(
-      musicBrainzIds('${artistA.toUpperCase()} / $artistB, junk'),
-      [artistA, artistB],
-    );
+    expect(musicBrainzIds('${artistA.toUpperCase()} / $artistB, junk'), [
+      artistA,
+      artistB,
+    ]);
     expect(musicBrainzIds(null), isEmpty);
   });
 }

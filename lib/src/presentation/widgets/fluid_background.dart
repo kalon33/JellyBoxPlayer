@@ -140,10 +140,7 @@ FluidStroke nextFluidStroke(
   final from = previous.alpha > 0 ? previous.to : to;
   var velocity = Offset.zero;
   if (dt > 0) {
-    final delta = Offset(
-      (to.dx - from.dx) * view.aspectRatio,
-      to.dy - from.dy,
-    );
+    final delta = Offset((to.dx - from.dx) * view.aspectRatio, to.dy - from.dy);
     velocity = delta / dt * settings.velocityGain;
     if (velocity.distance > 1) velocity /= velocity.distance;
   }

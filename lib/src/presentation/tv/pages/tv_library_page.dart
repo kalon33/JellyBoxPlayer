@@ -14,6 +14,7 @@ import 'package:jplayer/src/presentation/widgets/shimmer.dart';
 import 'package:jplayer/src/providers/auth_provider.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class TvLibraryPage extends ConsumerStatefulWidget {
   const TvLibraryPage({super.key});
@@ -53,10 +54,10 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
           children: [
             Row(
               children: [
-                const Text('Choose a library', style: TvTokens.title),
+                Text(context.tr('Choose a library'), style: TvTokens.title),
                 const Spacer(),
                 TvButton(
-                  label: 'Sign out',
+                  label: context.tr('Sign out'),
                   icon: JPlayer.log_out,
                   onSelect: () =>
                       unawaited(ref.read(authProvider.notifier).logout()),
@@ -72,9 +73,9 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
                     return _loading();
                   }
                   if (list.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Text(
-                        'No music libraries found on this server',
+                        context.tr('No music libraries found on this server'),
                         style: TvTokens.body,
                       ),
                     );
@@ -92,8 +93,10 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
                 error: (_, _) => Center(
                   child: OfflineNotice(
                     message: ref.watch(isOfflineProvider)
-                        ? "You're offline, so your libraries can't be loaded."
-                        : 'Could not load your libraries.',
+                        ? context.tr(
+                            "You're offline, so your libraries can't be loaded.",
+                          )
+                        : context.tr('Could not load your libraries.'),
                   ),
                 ),
               ),

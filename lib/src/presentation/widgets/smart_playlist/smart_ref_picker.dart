@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:jplayer/src/core/smart_playlists/smart_rules.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/app_text_input.dart';
@@ -107,10 +108,10 @@ class _SmartRefPickerState extends State<SmartRefPicker> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ModalFormHeader(widget.title),
+            ModalFormHeader(context.tr(widget.title)),
             const SizedBox(height: 12),
             AppTextInput(
-              hint: 'Search',
+              hint: context.tr('Search'),
               autofocus: true,
               onChanged: _onQueryChanged,
             ),
@@ -122,14 +123,14 @@ class _SmartRefPickerState extends State<SmartRefPicker> {
                   : _failed && shown.isEmpty
                   ? Center(
                       child: Text(
-                        "Couldn't load the list.",
+                        context.tr("Couldn't load the list."),
                         style: TextStyle(color: colors.secondaryText),
                       ),
                     )
                   : shown.isEmpty
                   ? Center(
                       child: Text(
-                        'Nothing found.',
+                        context.tr('Nothing found.'),
                         style: TextStyle(color: colors.secondaryText),
                       ),
                     )
@@ -154,13 +155,13 @@ class _SmartRefPickerState extends State<SmartRefPicker> {
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
                   style: ModalFormActions.buttonStyle(context),
-                  child: const Text('Cancel'),
+                  child: Text(context.tr('Cancel')),
                 ),
                 const SizedBox(width: 8),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(_selected),
                   style: ModalFormActions.buttonStyle(context, primary: true),
-                  child: const Text('Done'),
+                  child: Text(context.tr('Done')),
                 ),
               ],
             ),

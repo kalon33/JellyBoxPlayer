@@ -39,9 +39,9 @@ void main() {
     String? trackUri,
     Duration position = Duration.zero,
   }) {
-    when(transport.transportInfo).thenAnswer(
-      (_) async => AvTransportInfo(state: state, status: 'OK'),
-    );
+    when(
+      transport.transportInfo,
+    ).thenAnswer((_) async => AvTransportInfo(state: state, status: 'OK'));
     when(transport.positionInfo).thenAnswer(
       (_) async => AvPositionInfo(position: position, trackUri: trackUri),
     );
@@ -50,11 +50,7 @@ void main() {
   Future<void> saveSession() => CastSessionStorage().save(
     serverId: 'srv',
     userId: 'user',
-    session: CastSession(
-      udn: 'uuid:kef',
-      location: location,
-      name: 'KEF LS50',
-    ),
+    session: CastSession(udn: 'uuid:kef', location: location, name: 'KEF LS50'),
   );
 
   setUpAll(() {

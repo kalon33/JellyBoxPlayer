@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/lidarr_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/lidarr_connect_form.dart';
@@ -41,8 +42,11 @@ class LidarrSettings extends ConsumerWidget {
                 padding: const EdgeInsets.only(left: 12),
                 child: Text(
                   account.version == null
-                      ? 'Connected to ${account.url}'
-                      : 'Connected to ${account.url} (v${account.version})',
+                      ? context.tr('Connected to {url}', {'url': account.url})
+                      : context.tr('Connected to {url} (v{version})', {
+                          'url': account.url,
+                          'version': account.version,
+                        }),
                   style: TextStyle(color: muted),
                 ),
               ),
@@ -52,7 +56,7 @@ class LidarrSettings extends ConsumerWidget {
                   ref.read(lidarrAccountProvider.notifier).disconnect(),
                 ),
                 style: _buttonStyle,
-                child: const Text('Disconnect'),
+                child: Text(context.tr('Disconnect')),
               ),
             ],
           ),
@@ -60,7 +64,7 @@ class LidarrSettings extends ConsumerWidget {
           AppCheckbox(
             padding: const EdgeInsets.fromLTRB(9, 8, 12, 8),
             value: ref.watch(settingProvider(AppSetting.lidarrSearchOnAdd)),
-            label: const Text('Let Lidarr search for new additions'),
+            label: Text(context.tr('Let Lidarr search for new additions')),
             onChanged: (value) => ref
                 .read(appSettingsProvider.notifier)
                 .setEnabled(AppSetting.lidarrSearchOnAdd, value: value),
@@ -91,7 +95,7 @@ class LidarrSettings extends ConsumerWidget {
                 : () => _openConnectForm(context),
             style: _buttonStyle,
             icon: const Icon(Icons.link),
-            label: const Text('Connect Lidarr'),
+            label: Text(context.tr('Connect Lidarr')),
           ),
         ],
       ),
@@ -112,13 +116,18 @@ class _PlacementSettings extends ConsumerWidget {
       AsyncError(:final error) => Padding(
         padding: const EdgeInsets.only(left: 12, top: 4),
         child: Text(
-          'Could not read Lidarr settings: $error',
+          context.tr('Could not read Lidarr settings: {error}', {
+            'error': error,
+          }),
           style: TextStyle(fontSize: 13, color: theme.colorScheme.error),
         ),
       ),
       _ => Padding(
         padding: const EdgeInsets.only(left: 12, top: 4),
-        child: Text('Reading Lidarr settings…', style: TextStyle(color: muted)),
+        child: Text(
+          context.tr('Reading Lidarr settings…'),
+          style: TextStyle(color: muted),
+        ),
       ),
     };
   }
@@ -130,7 +139,7 @@ class _PlacementSettings extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SettingRow<String>(
-          label: 'Root folder',
+          label: tr('Root folder'),
           value: placement?.rootFolder.path ?? '',
           options: {
             for (final folder in options.rootFolders) folder.path: folder.label,
@@ -139,7 +148,7 @@ class _PlacementSettings extends ConsumerWidget {
               settings.setValue(AppSetting.lidarrRootFolder, value),
         ),
         _SettingRow<int>(
-          label: 'Quality profile',
+          label: tr('Quality profile'),
           value: placement?.qualityProfile?.id ?? 0,
           options: {
             for (final profile in options.qualityProfiles)
@@ -149,7 +158,7 @@ class _PlacementSettings extends ConsumerWidget {
               settings.setValue(AppSetting.lidarrQualityProfile, '$value'),
         ),
         _SettingRow<int>(
-          label: 'Metadata profile',
+          label: tr('Metadata profile'),
           value: placement?.metadataProfile?.id ?? 0,
           options: {
             for (final profile in options.metadataProfiles)

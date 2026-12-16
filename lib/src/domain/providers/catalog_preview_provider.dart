@@ -131,11 +131,11 @@ catalogPreviewProvider =
         host: _PlaybackPreviewHost(ref),
         sourceFor: (id) => ref.read(catalogSourceProvider(id)),
       );
-      ref.listen(
-        playbackProvider.select((state) => state.status.isPlaying),
-        (previous, playing) {
-          if (playing) notifier.onHostStarted();
-        },
-      );
+      ref.listen(playbackProvider.select((state) => state.status.isPlaying), (
+        previous,
+        playing,
+      ) {
+        if (playing) notifier.onHostStarted();
+      });
       return notifier;
     });

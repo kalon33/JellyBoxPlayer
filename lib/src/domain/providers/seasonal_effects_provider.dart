@@ -26,10 +26,7 @@ class SeasonalEffects {
       date: day,
       occasion: occasion,
       effects: {
-        if (season) ...[
-          SeasonalEffect.snowfall,
-          SeasonalEffect.snowman,
-        ],
+        if (season) ...[SeasonalEffect.snowfall, SeasonalEffect.snowman],
         if (day.month == 12 && day.day <= 26) SeasonalEffect.santaHat,
         if (occasion != null) SeasonalEffect.greeting,
         if (newYear) SeasonalEffect.confetti,

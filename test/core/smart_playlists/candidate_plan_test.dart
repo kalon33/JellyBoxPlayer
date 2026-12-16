@@ -94,17 +94,8 @@ void main() {
   });
 
   test('Subsonic has no sorted scans or track-artist filter', () {
-    expect(
-      plan(
-        const RuleGroup(children: [addedThisMonth]),
-        subsonic,
-      ),
-      isNull,
-    );
-    expect(
-      plan(const RuleGroup(children: [byArtist]), subsonic),
-      isNull,
-    );
+    expect(plan(const RuleGroup(children: [addedThisMonth]), subsonic), isNull);
+    expect(plan(const RuleGroup(children: [byArtist]), subsonic), isNull);
     expect(
       plan(
         const RuleGroup(
@@ -220,12 +211,7 @@ void main() {
       final sources = plan(
         RuleGroup(
           children: [
-            SmartRule(
-              field: field,
-              operator: op,
-              number: number,
-              upper: upper,
-            ),
+            SmartRule(field: field, operator: op, number: number, upper: upper),
           ],
         ),
         subsonic,
@@ -236,11 +222,7 @@ void main() {
     final above = planned(RuleOperator.greaterThan, number: 3)!;
     expect(
       (above.set, above.minStars, above.maxStars),
-      (
-        RatedSet.artist,
-        4,
-        null,
-      ),
+      (RatedSet.artist, 4, null),
     );
     final album = planned(
       RuleOperator.greaterThan,

@@ -35,10 +35,7 @@ Map<String, Object?> listenBrainzPayload(
             album?.externalIds[ExternalIdProvider.musicBrainzArtist],
           ]
           .map(musicBrainzIds)
-          .firstWhere(
-            (ids) => ids.isNotEmpty,
-            orElse: () => const [],
-          );
+          .firstWhere((ids) => ids.isNotEmpty, orElse: () => const []);
 
   final recordingId = musicBrainzIds(
     song.externalIds[ExternalIdProvider.musicBrainzRecording],

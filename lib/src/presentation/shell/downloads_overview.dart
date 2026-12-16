@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 enum DownloadsState { loading, failed, empty, ready }
 
@@ -66,17 +67,21 @@ String downloadsCounterLabel(
 ) => [
   Intl.plural(
     albumCount,
-    one: '$albumCount album',
-    other: '$albumCount albums',
+    one: tr('{count} album', {'count': albumCount}),
+    other: tr('{count} albums', {'count': albumCount}),
   ),
   if (playlistCount > 0)
     Intl.plural(
       playlistCount,
-      one: '$playlistCount playlist',
-      other: '$playlistCount playlists',
+      one: tr('{count} playlist', {'count': playlistCount}),
+      other: tr('{count} playlists', {'count': playlistCount}),
     ),
   if (songCount > 0)
-    Intl.plural(songCount, one: '$songCount song', other: '$songCount songs'),
+    Intl.plural(
+      songCount,
+      one: tr('{count} song', {'count': songCount}),
+      other: tr('{count} songs', {'count': songCount}),
+    ),
 ].join(' • ');
 
 Destination downloadedPlaylistDestination(LibraryItem item) =>
@@ -104,10 +109,10 @@ Future<void> playDownloaded(
         ? playback.playPlaylist(item)
         : playback.playAlbum(item));
     if (result == SetPlaybackResult.empty) {
-      notify('Nothing to play in "${item.name}"');
+      notify(tr('Nothing to play in "{name}"', {'name': item.name}));
     }
   } on Object catch (_) {
-    notify('Could not start playing "${item.name}"');
+    notify(tr('Could not start playing "{name}"', {'name': item.name}));
   }
 }
 

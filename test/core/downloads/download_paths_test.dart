@@ -182,9 +182,7 @@ void main() {
 
     test('- refuses a symlinked album directory', () async {
       final victim = await File(p.join(outside.path, 'keep.txt')).create();
-      final link = await Link(
-        p.join(root.path, 'linked'),
-      ).create(outside.path);
+      final link = await Link(p.join(root.path, 'linked')).create(outside.path);
 
       await DownloadPaths.deleteAlbumDirectory('linked');
 
@@ -345,10 +343,10 @@ void main() {
 
     test('prefers XDG_DOCUMENTS_DIR from the environment', () {
       expect(
-        resolve(
-          {'XDG_DOCUMENTS_DIR': '/data/docs', 'HOME': '/home/a'},
-          r'XDG_DOCUMENTS_DIR="$HOME/Dokumente"',
-        ),
+        resolve({
+          'XDG_DOCUMENTS_DIR': '/data/docs',
+          'HOME': '/home/a',
+        }, r'XDG_DOCUMENTS_DIR="$HOME/Dokumente"'),
         '/data/docs',
       );
     });

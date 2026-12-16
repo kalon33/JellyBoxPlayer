@@ -45,11 +45,9 @@ void main() {
   });
 
   test('title scale from JSON stays inside the slider range', () {
-    PlaylistCoverDesign withScale(Object scale) =>
-        PlaylistCoverDesign.fromJson({
-          'palette': coverPalettes.first.toJson(),
-          'titleScale': scale,
-        });
+    PlaylistCoverDesign withScale(Object scale) => PlaylistCoverDesign.fromJson(
+      {'palette': coverPalettes.first.toJson(), 'titleScale': scale},
+    );
 
     expect(withScale(9).titleScale, coverTitleScaleMax);
     expect(withScale(0).titleScale, coverTitleScaleMin);
@@ -57,9 +55,9 @@ void main() {
   });
 
   test('clearing the icon through copyWith', () {
-    final design = PlaylistCoverDesign.initial('Mix').copyWith(
-      icon: () => 'heart',
-    );
+    final design = PlaylistCoverDesign.initial(
+      'Mix',
+    ).copyWith(icon: () => 'heart');
 
     expect(design.copyWith(icon: () => null).icon, isNull);
     expect(design.copyWith(seed: 3).icon, 'heart');

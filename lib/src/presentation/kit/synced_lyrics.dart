@@ -103,10 +103,7 @@ class _LyricsBodyState extends ConsumerState<_LyricsBody>
         _playing = playing;
         _updateTicker();
       }, fireImmediately: true)
-      ..listenManual(
-        lyricsProvider(widget.songId),
-        (_, _) => _updateTicker(),
-      );
+      ..listenManual(lyricsProvider(widget.songId), (_, _) => _updateTicker());
   }
 
   @override
@@ -471,14 +468,11 @@ class _ActiveLinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final origin = Offset(
-      switch (textAlign) {
-        TextAlign.right => size.width - base.width,
-        TextAlign.center => (size.width - base.width) / 2,
-        _ => 0,
-      },
-      0,
-    );
+    final origin = Offset(switch (textAlign) {
+      TextAlign.right => size.width - base.width,
+      TextAlign.center => (size.width - base.width) / 2,
+      _ => 0,
+    }, 0);
     if (line.cues.isEmpty) {
       _paintSung(canvas, origin, null);
       return;

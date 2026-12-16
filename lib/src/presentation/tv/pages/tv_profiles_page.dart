@@ -9,6 +9,7 @@ import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
 import 'package:jplayer/src/presentation/widgets/profiles.dart';
 import 'package:jplayer/src/providers/accounts_provider.dart';
 import 'package:jplayer/src/providers/profile_gate_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class TvProfilesPage extends ConsumerWidget {
   const TvProfilesPage({super.key});
@@ -34,13 +35,13 @@ class TvProfilesPage extends ConsumerWidget {
               child: pending
                   ? const SizedBox(height: 40)
                   : TvButton(
-                      label: 'Back',
+                      label: context.tr('Back'),
                       icon: Icons.arrow_back,
                       onSelect: () => context.go('/'),
                     ),
             ),
             const Spacer(),
-            const Text("Who's listening?", style: TvTokens.title),
+            Text(context.tr("Who's listening?"), style: TvTokens.title),
             const SizedBox(height: 40),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -62,7 +63,7 @@ class TvProfilesPage extends ConsumerWidget {
                       ),
                     ),
                   _ProfileTile(
-                    label: 'Add profile',
+                    label: context.tr('Add profile'),
                     avatar: const _AddAvatar(),
                     autofocus: profiles.isEmpty,
                     onSelect: () => unawaited(addProfile(context)),
@@ -71,8 +72,8 @@ class TvProfilesPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Hold OK on a profile to remove it from this TV.',
+            Text(
+              context.tr('Hold OK on a profile to remove it from this TV.'),
               style: TvTokens.caption,
             ),
             const Spacer(),
@@ -158,10 +159,7 @@ class _AddAvatar extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox.square(
     dimension: 88,
     child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white12,
-      ),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white12),
       child: Icon(Icons.add, size: 40, color: Colors.white70),
     ),
   );
@@ -170,7 +168,7 @@ class _AddAvatar extends StatelessWidget {
 String? _detail(Profile profile, List<ServerAccount> accounts) {
   final own = accountsOf(profile, accounts);
   if (own.isNotEmpty && own.every((account) => account.needsReauth)) {
-    return 'Sign in again';
+    return tr('Sign in again');
   }
   return null;
 }

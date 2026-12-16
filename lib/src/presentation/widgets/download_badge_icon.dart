@@ -8,11 +8,7 @@ import 'package:jplayer/src/domain/providers/download_badge_provider.dart';
 import 'package:jplayer/src/presentation/widgets/downloaded_icon.dart';
 
 class DownloadBadgeIcon extends ConsumerWidget {
-  const DownloadBadgeIcon({
-    required this.item,
-    this.size = 22,
-    super.key,
-  });
+  const DownloadBadgeIcon({required this.item, this.size = 22, super.key});
 
   final LibraryItem item;
   final double size;

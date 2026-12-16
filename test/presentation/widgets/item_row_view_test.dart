@@ -51,9 +51,7 @@ void main() {
     productionYear: 2004,
   );
 
-  testWidgets('- shows the name and, for an album, the artist', (
-    tester,
-  ) async {
+  testWidgets('- shows the name and, for an album, the artist', (tester) async {
     await tester.pumpWidget(wrap(const ItemRowView(item: album)));
 
     expect(find.text('Raised on Whipped Cream'), findsOneWidget);
@@ -121,10 +119,7 @@ void main() {
     LibraryItem? played;
     await tester.pumpWidget(
       wrap(
-        ItemRowView(
-          item: album,
-          onPlayPressed: (item) async => played = item,
-        ),
+        ItemRowView(item: album, onPlayPressed: (item) async => played = item),
       ),
     );
     expect(find.byType(CirclePlayButton), findsOneWidget);

@@ -104,9 +104,8 @@ List<SavedLibrary> _savedLibraries(WidgetRef ref, ServerAccount account) {
   ];
 }
 
-void selectLibrary(WidgetRef ref, LibraryItem library) => unawaited(
-  ref.read(currentLibraryProvider.notifier).setLibrary(library),
-);
+void selectLibrary(WidgetRef ref, LibraryItem library) =>
+    unawaited(ref.read(currentLibraryProvider.notifier).setLibrary(library));
 
 void switchAccount(WidgetRef ref, AccountKey account, {LibraryItem? library}) =>
     unawaited(

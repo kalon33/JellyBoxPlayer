@@ -66,9 +66,7 @@ final activeOutputProvider = Provider<ActiveOutput?>((ref) {
 
 String _speakerGroupName(Ref ref, UpnpPlaybackTarget target) {
   final group = ref.watch(
-    speakerGroupsProvider.select(
-      (state) => state.topology.groupOf(target.id),
-    ),
+    speakerGroupsProvider.select((state) => state.topology.groupOf(target.id)),
   );
   final others = (group?.visibleMembers.length ?? 1) - 1;
   return others > 0 ? '${target.name} + $others' : target.name;

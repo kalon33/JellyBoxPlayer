@@ -81,10 +81,7 @@ void main() {
         }),
       );
 
-      expect(
-        await quickConnect.poll(request, serverUrl: serverUrl),
-        isNull,
-      );
+      expect(await quickConnect.poll(request, serverUrl: serverUrl), isNull);
       expect(requests.single.path, contains('/QuickConnect/Connect'));
       expect(requests.single.queryParameters['secret'], 'secret-1');
     });

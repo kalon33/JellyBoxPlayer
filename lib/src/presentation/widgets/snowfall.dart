@@ -403,10 +403,7 @@ class SnowPile extends ChangeNotifier {
   bool catches(double prevX, double prevY, SnowFlake flake) {
     if (!_frameBounds.contains(Offset(flake.x, flake.y))) return false;
     final fromFrame = _fromFrame!;
-    final now = MatrixUtils.transformPoint(
-      fromFrame,
-      Offset(flake.x, flake.y),
-    );
+    final now = MatrixUtils.transformPoint(fromFrame, Offset(flake.x, flake.y));
     final before = MatrixUtils.transformPoint(fromFrame, Offset(prevX, prevY));
     final bin = ((now.dx - _left) / binWidth).floor();
     if (bin < 0 || bin >= _tops.length) return false;

@@ -18,10 +18,7 @@ void main() {
       open(UserPlaylist.likedSongs.idFor('u1')),
       isA<FavouriteSongsDestination>(),
     );
-    expect(
-      open(UserPlaylist.onRepeat.idFor('u1')),
-      isA<OnRepeatDestination>(),
-    );
+    expect(open(UserPlaylist.onRepeat.idFor('u1')), isA<OnRepeatDestination>());
     expect(open('plain-server-id'), isA<PlaylistDestination>());
   });
 }

@@ -124,9 +124,7 @@ void main() {
         value: any(named: 'value'),
       ),
     ).thenAnswer((_) async {});
-    when(
-      () => storage.delete(key: any(named: 'key')),
-    ).thenAnswer((_) async {});
+    when(() => storage.delete(key: any(named: 'key'))).thenAnswer((_) async {});
   });
 
   ProviderContainer start({
@@ -694,9 +692,9 @@ void main() {
 
   test('- remembers why this user was refused a seat', () async {
     hosts.status['192.168.1.10'] = 200;
-    when(() => client.remoteAccess()).thenAnswer(
-      (_) async => const RemoteAccessResult(denied: 'plan_full'),
-    );
+    when(
+      () => client.remoteAccess(),
+    ).thenAnswer((_) async => const RemoteAccessResult(denied: 'plan_full'));
     final container = start(knownRelay: relay);
 
     await probe(container);
@@ -737,10 +735,11 @@ void main() {
       await probe(container);
 
       expect(container.read(baseUrlProvider), remote);
-      expect(
-        container.read(connectivityProvider.notifier).liveEndpoints(),
-        [remote, relay, home],
-      );
+      expect(container.read(connectivityProvider.notifier).liveEndpoints(), [
+        remote,
+        relay,
+        home,
+      ]);
     },
   );
 
@@ -770,10 +769,9 @@ void main() {
       container.read(serverAddressesProvider.notifier).state =
           const ServerAddresses(home: other);
 
-      expect(
-        container.read(connectivityProvider.notifier).liveEndpoints(),
-        [other],
-      );
+      expect(container.read(connectivityProvider.notifier).liveEndpoints(), [
+        other,
+      ]);
     },
   );
 }

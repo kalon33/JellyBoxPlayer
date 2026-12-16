@@ -17,12 +17,14 @@ import 'package:jplayer/src/data/backend/stream_source.dart';
 import 'package:jplayer/src/data/backend/subsonic/mappers/subsonic_item_mapper.dart';
 import 'package:jplayer/src/data/backend/subsonic/mappers/subsonic_lyrics_mapper.dart';
 import 'package:jplayer/src/data/backend/subsonic/subsonic_credentials.dart';
+import 'package:jplayer/src/data/backend/subsonic/subsonic_podcasts.dart';
 import 'package:jplayer/src/data/backend/subsonic/subsonic_envelope_interceptor.dart';
 import 'package:jplayer/src/data/backend/genre_playlists.dart';
 import 'package:jplayer/src/data/backend/subsonic/subsonic_query.dart';
 import 'package:jplayer/src/data/dto/subsonic/subsonic_dto.dart';
 import 'package:jplayer/src/data/params/params.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class SubsonicClient implements MediaServerClient {
   SubsonicClient({
@@ -74,6 +76,7 @@ class SubsonicClient implements MediaServerClient {
   );
 
   final SubsonicApi _api;
+  late final SubsonicPodcasts podcasts = SubsonicPodcasts(_api);
   final String userId;
   final String token;
   final String deviceId;
@@ -116,9 +119,7 @@ class SubsonicClient implements MediaServerClient {
         .getOpenSubsonicExtensions()
         .then((response) {
           _serverType = response.serverType?.toLowerCase();
-          return {
-            for (final extension in response.extensions) extension.name,
-          };
+          return {for (final extension in response.extensions) extension.name};
         });
     try {
       return _extensionNamesCache = await inFlight;
@@ -138,13 +139,10 @@ class SubsonicClient implements MediaServerClient {
     final appearsOnArtistId = query.appearsOnArtistId;
     if (appearsOnArtistId != null) {
       final albums = (await _api.getArtist(appearsOnArtistId)).album;
-      return _albumPage(
-        [
-          for (final album in albums)
-            if (!_isAlbumArtist(album, appearsOnArtistId)) album,
-        ],
-        query,
-      );
+      return _albumPage([
+        for (final album in albums)
+          if (!_isAlbumArtist(album, appearsOnArtistId)) album,
+      ], query);
     }
 
     if (query.ids.isNotEmpty) {
@@ -194,10 +192,9 @@ class SubsonicClient implements MediaServerClient {
       offset: query.startIndex,
       musicFolderId: query.libraryId,
     );
-    return subsonicOpenPage(
-      [for (final album in albums) album.toLibraryItem()],
-      startIndex: query.startIndex,
-    );
+    return subsonicOpenPage([
+      for (final album in albums) album.toLibraryItem(),
+    ], startIndex: query.startIndex);
   }
 
   Future<LibraryPage> _albumsByRating(LibraryQuery query) async {
@@ -215,10 +212,9 @@ class SubsonicClient implements MediaServerClient {
         ),
       );
     }
-    return subsonicOpenPage(
-      [for (final album in albums) album.toLibraryItem()],
-      startIndex: query.startIndex,
-    );
+    return subsonicOpenPage([
+      for (final album in albums) album.toLibraryItem(),
+    ], startIndex: query.startIndex);
   }
 
   Future<_RatedAlbumsIndex> _loadRatedAlbums(String? libraryId) async {
@@ -823,9 +819,9 @@ class SubsonicClient implements MediaServerClient {
     return LibraryPage(items: items, totalRecordCount: items.length);
   }
 
-  static const _allMusicLibrary = LibraryItem(
+  static LibraryItem get _allMusicLibrary => LibraryItem(
     id: SubsonicApi.allMusicFolderId,
-    name: 'All music',
+    name: tr('All music'),
     kind: ItemKind.library,
     collectionType: 'music',
   );
@@ -918,10 +914,9 @@ class SubsonicClient implements MediaServerClient {
       albumOffset: query.startIndex,
       musicFolderId: query.libraryId,
     );
-    return subsonicOpenPage(
-      [for (final album in result.album) album.toLibraryItem()],
-      startIndex: query.startIndex,
-    );
+    return subsonicOpenPage([
+      for (final album in result.album) album.toLibraryItem(),
+    ], startIndex: query.startIndex);
   }
 
   @override
@@ -932,10 +927,9 @@ class SubsonicClient implements MediaServerClient {
       artistOffset: query.startIndex,
       musicFolderId: query.libraryId,
     );
-    return subsonicOpenPage(
-      [for (final artist in result.artist) artist.toLibraryItem()],
-      startIndex: query.startIndex,
-    );
+    return subsonicOpenPage([
+      for (final artist in result.artist) artist.toLibraryItem(),
+    ], startIndex: query.startIndex);
   }
 
   @override

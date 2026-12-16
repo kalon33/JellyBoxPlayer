@@ -50,66 +50,55 @@ void main() {
   }
 
   group('DownloadedAlbumView', () {
-    testWidgets(
-      '- displays album details',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
-        await widgetTester.pump(Duration.zero);
-        expect(find.text(mockAlbum.item.name), findsOneWidget);
-      },
-    );
+    testWidgets('- displays album details', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
+      await widgetTester.pump(Duration.zero);
+      expect(find.text(mockAlbum.item.name), findsOneWidget);
+    });
 
-    testWidgets(
-      '- displays delete button',
-      (widgetTester) async {
-        var deleteCounter = 0;
-        await widgetTester.pumpWidget(
-          getWidgetUT(
-            album: mockAlbum,
-            onDelete: (album) {
-              if (album.item.id == mockAlbum.item.id) deleteCounter++;
-            },
-          ),
-        );
-        await widgetTester.pump(Duration.zero);
-        final deleteButtonFinder = find.byKey(keys.deleteButton);
-        expect(deleteButtonFinder, findsOneWidget);
-        // Should show confirmation dialog
-        await widgetTester.tap(deleteButtonFinder);
-        await widgetTester.pumpAndSettle();
-        final confirmationDialogFinder = find.byKey(keys.confirmationDialog);
-        expect(confirmationDialogFinder, findsOneWidget);
-        // Should call onDelete when accepted
-        await widgetTester.tap(
-          find.descendant(
-            of: confirmationDialogFinder,
-            matching: find.widgetWithText(AdaptiveDialogAction, 'Yes'),
-          ),
-        );
-        await widgetTester.pumpAndSettle();
-        expect(deleteCounter, equals(1));
-      },
-    );
+    testWidgets('- displays delete button', (widgetTester) async {
+      var deleteCounter = 0;
+      await widgetTester.pumpWidget(
+        getWidgetUT(
+          album: mockAlbum,
+          onDelete: (album) {
+            if (album.item.id == mockAlbum.item.id) deleteCounter++;
+          },
+        ),
+      );
+      await widgetTester.pump(Duration.zero);
+      final deleteButtonFinder = find.byKey(keys.deleteButton);
+      expect(deleteButtonFinder, findsOneWidget);
+      // Should show confirmation dialog
+      await widgetTester.tap(deleteButtonFinder);
+      await widgetTester.pumpAndSettle();
+      final confirmationDialogFinder = find.byKey(keys.confirmationDialog);
+      expect(confirmationDialogFinder, findsOneWidget);
+      // Should call onDelete when accepted
+      await widgetTester.tap(
+        find.descendant(
+          of: confirmationDialogFinder,
+          matching: find.widgetWithText(AdaptiveDialogAction, 'Yes'),
+        ),
+      );
+      await widgetTester.pumpAndSettle();
+      expect(deleteCounter, equals(1));
+    });
 
-    testWidgets(
-      '- confirms the removal with a message',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(
-          getWidgetUT(album: mockAlbum, onDelete: (_) {}),
-        );
-        await widgetTester.pump(Duration.zero);
-        await widgetTester.tap(find.byKey(keys.deleteButton));
-        await widgetTester.pumpAndSettle();
-        await widgetTester.tap(
-          find.widgetWithText(AdaptiveDialogAction, 'Yes'),
-        );
-        await widgetTester.pumpAndSettle();
+    testWidgets('- confirms the removal with a message', (widgetTester) async {
+      await widgetTester.pumpWidget(
+        getWidgetUT(album: mockAlbum, onDelete: (_) {}),
+      );
+      await widgetTester.pump(Duration.zero);
+      await widgetTester.tap(find.byKey(keys.deleteButton));
+      await widgetTester.pumpAndSettle();
+      await widgetTester.tap(find.widgetWithText(AdaptiveDialogAction, 'Yes'));
+      await widgetTester.pumpAndSettle();
 
-        expect(
-          find.text('Removed "${mockAlbum.item.name}" from downloads'),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(
+        find.text('Removed "${mockAlbum.item.name}" from downloads'),
+        findsOneWidget,
+      );
+    });
   });
 }

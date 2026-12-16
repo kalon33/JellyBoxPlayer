@@ -55,9 +55,7 @@ class _DesktopTitleBarState extends State<DesktopTitleBar> with WindowListener {
       height: kWindowCaptionHeight,
       child: Row(
         children: [
-          const Expanded(
-            child: DragToMoveArea(child: SizedBox.expand()),
-          ),
+          const Expanded(child: DragToMoveArea(child: SizedBox.expand())),
           WindowCaptionButton.minimize(
             brightness: brightness,
             onPressed: windowManager.minimize,

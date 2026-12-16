@@ -17,6 +17,7 @@ import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const _topSongsPreview = 5;
 const double heroAspectRatio = 16 / 9;
@@ -127,9 +128,8 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     return TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: _tint ?? Colors.transparent),
       duration: const Duration(milliseconds: 600),
-      builder: (context, tint, _) => _page(
-        Color.alphaBlend(tint!, _theme.scaffoldBackgroundColor),
-      ),
+      builder: (context, tint, _) =>
+          _page(Color.alphaBlend(tint!, _theme.scaffoldBackgroundColor)),
     );
   }
 
@@ -418,7 +418,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
               overflow: TextOverflow.ellipsis,
               style: _bioStyle,
             ),
-            if (overflows) _bioToggle('Read more'),
+            if (overflows) _bioToggle(context.tr('Read more')),
           ],
         ),
       );
@@ -436,7 +436,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (text.isNotEmpty) SelectableText(text, style: _bioStyle),
-          _bioToggle('Read less'),
+          _bioToggle(context.tr('Read less')),
         ],
       ),
     ),
@@ -485,17 +485,12 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     ),
   );
 
-  Widget _barPlayButton() => HoverPlayButton(
-    isLoading: isPlayLoading,
-    onPressed: onArtistPlayPressed,
-  );
+  Widget _barPlayButton() =>
+      HoverPlayButton(isLoading: isPlayLoading, onPressed: onArtistPlayPressed);
 
   Widget _playButton() => SizedBox(
     height: ArtistHeaderBody.titleRowHeight,
-    child: PlayButton(
-      isLoading: isPlayLoading,
-      onPressed: onArtistPlayPressed,
-    ),
+    child: PlayButton(isLoading: isPlayLoading, onPressed: onArtistPlayPressed),
   );
 
   Widget _popularAndNewest() => SliverPadding(
@@ -529,8 +524,8 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading(
-          label: 'Popular',
+        SectionHeading(
+          label: context.tr('Popular'),
           fontSize: 24,
           padding: EdgeInsets.only(top: 8),
         ),
@@ -547,7 +542,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: HoverTextButton(
-              label: _showAllTopSongs ? 'See less' : 'See more',
+              label: context.tr(_showAllTopSongs ? 'See less' : 'See more'),
               onPressed: _onSeeMorePressed,
               fontSize: 15,
             ),
@@ -562,8 +557,8 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading(
-          label: 'Newest release',
+        SectionHeading(
+          label: context.tr('Newest release'),
           fontSize: 24,
           padding: EdgeInsets.only(top: 8),
         ),
@@ -588,7 +583,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
       return CatalogAlbumCard(
         album: missing,
         muted: true,
-        subtitle: 'Not in your library',
+        subtitle: context.tr('Not in your library'),
         onTap: () => context.open(CatalogAlbumDestination(missing)),
       );
     }
@@ -611,7 +606,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
 
     if (!_device.isMobile) {
       return [
-        _sectionHeading('Popular'),
+        _sectionHeading(context.tr('Popular')),
         songs,
         if (canExpand)
           SliverToBoxAdapter(
@@ -620,7 +615,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: HoverTextButton(
-                  label: _showAllTopSongs ? 'See less' : 'See more',
+                  label: context.tr(_showAllTopSongs ? 'See less' : 'See more'),
                   onPressed: _onSeeMorePressed,
                   fontSize: 15,
                 ),
@@ -631,7 +626,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     }
 
     return [
-      _sectionHeading('Popular'),
+      _sectionHeading(context.tr('Popular')),
       SliverToBoxAdapter(child: songs),
       if (canExpand) SliverToBoxAdapter(child: _seeMoreButton()),
     ];
@@ -641,7 +636,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     height: _seeMoreHeight,
     child: Center(
       child: HoverTextButton(
-        label: _showAllTopSongs ? 'See less' : 'See more',
+        label: context.tr(_showAllTopSongs ? 'See less' : 'See more'),
         onPressed: _onSeeMorePressed,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
       ),
@@ -724,15 +719,16 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
   String? _albumLength(Duration duration) {
     final minutes = (duration.inSeconds / 60).round();
     if (minutes == 0) return null;
-    if (minutes < 60) return '$minutes min';
+    if (minutes < 60) return tr('{n} min', {'n': minutes});
     final rest = minutes % 60;
-    return rest == 0 ? '${minutes ~/ 60} h' : '${minutes ~/ 60} h $rest min';
+    return rest == 0
+        ? tr('{h} h', {'h': minutes ~/ 60})
+        : tr('{h} h {m} min', {'h': minutes ~/ 60, 'm': rest});
   }
 
   String? _songCount(int? count) => switch (count) {
     null || 0 => null,
-    1 => '1 song',
-    _ => '$count songs',
+    _ => trn(count, '{count} song', '{count} songs'),
   };
 
   List<ContextMenuAction> _albumOptions(
@@ -795,9 +791,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
           ),
         ),
         if (_albumsAsRows)
-          SliverToBoxAdapter(
-            child: SongRowsShimmer(device: _device, count: 4),
-          )
+          SliverToBoxAdapter(child: SongRowsShimmer(device: _device, count: 4))
         else
           SliverPadding(
             padding: _gridPadding,
@@ -814,7 +808,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     void open(CatalogAlbum album) =>
         context.open(CatalogAlbumDestination(album));
     return [
-      _sectionHeading('Not in your library'),
+      _sectionHeading(context.tr('Not in your library')),
       if (_albumsAsRows)
         SliverPadding(
           padding: const EdgeInsets.symmetric(vertical: 8),

@@ -162,9 +162,7 @@ void main() {
       await settle();
       await database.insert(song('b'), file: cachedFile('b'));
 
-      final candidates = await database.leastRecentlyUsed(
-        excludedIds: {'a'},
-      );
+      final candidates = await database.leastRecentlyUsed(excludedIds: {'a'});
 
       expect([for (final entry in candidates) entry.id], ['b']);
     });

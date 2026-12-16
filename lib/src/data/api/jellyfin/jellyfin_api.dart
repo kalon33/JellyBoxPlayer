@@ -7,10 +7,7 @@ part 'jellyfin_api.g.dart';
 
 @RestApi(parser: Parser.JsonSerializable)
 abstract class JellyfinApi {
-  factory JellyfinApi(
-    Dio client, {
-    String baseUrl,
-  }) = _JellyfinApi;
+  factory JellyfinApi(Dio client, {String baseUrl}) = _JellyfinApi;
 
   @GET('/System/Info/Public')
   Future<HttpResponse<PublicSystemInfoDTO>> getPublicSystemInfo();

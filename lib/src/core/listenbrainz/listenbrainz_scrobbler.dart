@@ -51,13 +51,11 @@ class ListenBrainzScrobbler implements Scrobbler {
       ]);
 
   @override
-  Future<void> scrobble(List<Listen> listens) => _submit(
-    listens.length == 1 ? ListenType.single : ListenType.import,
-    [
-      for (final listen in listens)
-        listenBrainzPayload(listen, clientVersion: _clientVersion),
-    ],
-  );
+  Future<void> scrobble(List<Listen> listens) =>
+      _submit(listens.length == 1 ? ListenType.single : ListenType.import, [
+        for (final listen in listens)
+          listenBrainzPayload(listen, clientVersion: _clientVersion),
+      ]);
 
   @override
   void onUnauthorized() =>

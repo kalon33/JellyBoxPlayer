@@ -55,9 +55,8 @@ class _FakeTarget implements PlaybackTarget {
   }
 
   @override
-  StreamTargetProfile get streamProfile => StreamTargetProfile.localPlayer(
-    isAndroid: false,
-  );
+  StreamTargetProfile get streamProfile =>
+      StreamTargetProfile.localPlayer(isAndroid: false);
 
   @override
   bool get supportsLocalFiles => kind == PlaybackTargetKind.local;

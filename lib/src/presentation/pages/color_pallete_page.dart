@@ -23,9 +23,7 @@ class _ColorPalettePageState extends ConsumerState<ColorPalettePage> {
   late ImageProvider imageProvider;
 
   Future<void> _updatePaletteGenerator(ImageProvider provider) async {
-    paletteGenerator = await PaletteGenerator.fromImageProvider(
-      provider,
-    );
+    paletteGenerator = await PaletteGenerator.fromImageProvider(provider);
     colorScheme = await ColorScheme.fromImageProvider(
       provider: provider,
       brightness: Brightness.dark,
@@ -78,11 +76,7 @@ class _ColorPalettePageState extends ConsumerState<ColorPalettePage> {
 }
 
 class PaletteSwatches extends StatelessWidget {
-  const PaletteSwatches({
-    super.key,
-    this.generator,
-    this.colorScheme,
-  });
+  const PaletteSwatches({super.key, this.generator, this.colorScheme});
 
   final PaletteGenerator? generator;
   final ColorScheme? colorScheme;
@@ -239,12 +233,7 @@ class PaletteSwatches extends StatelessWidget {
 }
 
 class PaletteSwatch extends StatelessWidget {
-  const PaletteSwatch({
-    super.key,
-    this.color,
-    this.label,
-    this.child,
-  });
+  const PaletteSwatch({super.key, this.color, this.label, this.child});
 
   final Color? color;
   final String? label;
@@ -291,13 +280,7 @@ class PaletteSwatch extends StatelessWidget {
     if (label != null) {
       swatch = ConstrainedBox(
         constraints: const BoxConstraints.tightFor(width: 130),
-        child: Row(
-          children: [
-            swatch,
-            const SizedBox(width: 5),
-            Text(label!),
-          ],
-        ),
+        child: Row(children: [swatch, const SizedBox(width: 5), Text(label!)]),
       );
     }
     return swatch;

@@ -55,6 +55,9 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player_media_kit/video_player_media_kit.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/language_provider.dart';
+import 'package:jplayer/src/domain/providers/podcast_provider.dart';
 
 late String deviceId;
 late PackageInfo appInfo;
@@ -111,16 +114,16 @@ Future<void> main() async {
         ? Size.zero
         : view.physicalSize / view.devicePixelRatio;
     if (isPhoneSize(size)) {
-      await SystemChrome.setPreferredOrientations(
-        const [DeviceOrientation.portraitUp],
-      );
+      await SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.portraitUp,
+      ]);
     }
   }
 
   if (Platform.isIOS || Platform.isAndroid) {
     await JustAudioBackground.init(
       androidNotificationChannelId: 'com.ryanheise.bg_demo.channel.audio',
-      androidNotificationChannelName: 'Audio playback',
+      androidNotificationChannelName: tr('Audio playback'),
       androidStopForegroundOnPause: false,
       androidNotificationIcon: 'drawable/ic_stat_music',
       androidBrowsableRootExtras: AndroidAutoHandler.rootExtras,
@@ -140,6 +143,10 @@ Future<void> main() async {
   }
 
   final prefs = await SharedPreferences.getInstance();
+  final languagePreference = LanguagePreference.parse(
+    prefs.getString(languagePreferenceKey),
+  );
+  await AppLanguage.apply(languagePreference);
   await AppSettingsNotifier.pinColorTheme(prefs);
   await CertificateTrust.instance.load(prefs);
   HttpOverrides.global = TrustedCertificateHttpOverrides(
@@ -148,6 +155,9 @@ Future<void> main() async {
 
   final container = ProviderContainer(
     overrides: [
+      languagePreferenceProvider.overrideWith(
+        (ref) => LanguagePreferenceNotifier(languagePreference),
+      ),
       activeSkinProvider.overrideWith(
         (ref) => TvMode.isTv ? const TvSkin() : const ClassicSkin(),
       ),
@@ -207,17 +217,14 @@ Future<void> main() async {
       await windowManager.show();
     }
 
-    await windowManager.waitUntilReadyToShow(
-      windowOptions,
-      () async {
-        if (restoredPosition != null) {
-          await windowManager.setPosition(restoredPosition);
-        }
-        if (isWayland) await windowManager.setOpacity(1);
-        await windowManager.show();
-        await windowManager.focus();
-      },
-    );
+    await windowManager.waitUntilReadyToShow(windowOptions, () async {
+      if (restoredPosition != null) {
+        await windowManager.setPosition(restoredPosition);
+      }
+      if (isWayland) await windowManager.setOpacity(1);
+      await windowManager.show();
+      await windowManager.focus();
+    });
   }
 
   if (Platform.isMacOS) await MacTitleBar.init();
@@ -230,6 +237,7 @@ Future<void> main() async {
   if (Platform.isWindows) await SmtcHandler.initialize(container);
 
   container.read(cloudProvider.notifier);
+  container.read(podcastProgressRecorderProvider);
 
   DiscordPresenceHandler.initialize(container);
   ScrobbleHandler.initialize(
@@ -254,10 +262,7 @@ Future<void> main() async {
   await Telemetry.start(
     optedOut: Telemetry.optedOutIn(prefs),
     appRunner: () => runApp(
-      UncontrolledProviderScope(
-        container: container,
-        child: const App(),
-      ),
+      UncontrolledProviderScope(container: container, child: const App()),
     ),
   );
 

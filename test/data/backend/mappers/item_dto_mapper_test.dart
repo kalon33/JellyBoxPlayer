@@ -76,10 +76,7 @@ void main() {
       expect(item.userData.isFavorite, isTrue);
       expect(item.userData.played, isTrue);
       expect(item.userData.lastPlayed, DateTime.utc(2026, 11, 30, 21, 4, 5));
-      expect(
-        item.dateAdded,
-        DateTime.utc(2025, 3, 14, 9, 26, 53, 589, 793),
-      );
+      expect(item.dateAdded, DateTime.utc(2025, 3, 14, 9, 26, 53, 589, 793));
       expect(item.audioSources, hasLength(1));
       expect(item.audioSources.single.container, 'flac');
       expect(item.audioSources.single.codec, 'flac');

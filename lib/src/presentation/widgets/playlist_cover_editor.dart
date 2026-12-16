@@ -11,6 +11,7 @@ import 'package:jplayer/src/core/playlist_cover/playlist_cover_design.dart';
 import 'package:jplayer/src/core/playlist_cover/playlist_cover_painter.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/playlist_covers_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/choice_chips.dart';
@@ -187,7 +188,9 @@ class _PlaylistCoverEditorState extends ConsumerState<PlaylistCoverEditor> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'Could not save the cover: $error';
+        _error = context.tr('Could not save the cover: {error}', {
+          'error': error,
+        });
       });
     }
   }
@@ -250,7 +253,7 @@ class _PlaylistCoverEditorState extends ConsumerState<PlaylistCoverEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ModalFormHeader('Playlist cover'),
+            ModalFormHeader(context.tr('Playlist cover')),
             const SizedBox(height: 12),
             if (wide)
               Row(
@@ -299,28 +302,23 @@ class _PlaylistCoverEditorState extends ConsumerState<PlaylistCoverEditor> {
         : _Strip(children: children);
     return [
       const _Label('Shape'),
-      group(
-        [
-          for (final shape in CoverShape.values)
-            _Swatch(
-              selected: _design.shape == shape,
-              onTap: () => _update(_design.copyWith(shape: shape)),
-              design: _design.copyWith(shape: shape),
-            ),
-        ],
-      ),
+      group([
+        for (final shape in CoverShape.values)
+          _Swatch(
+            selected: _design.shape == shape,
+            onTap: () => _update(_design.copyWith(shape: shape)),
+            design: _design.copyWith(shape: shape),
+          ),
+      ]),
       const _Label('Colours'),
-      group(
-        [
-          for (final palette in palettes)
-            _Swatch(
-              selected: _design.palette == palette,
-              onTap: () => _update(_design.copyWith(palette: palette)),
-              design: _design.copyWith(palette: palette),
-            ),
-        ],
-        perRow: 6,
-      ),
+      group([
+        for (final palette in palettes)
+          _Swatch(
+            selected: _design.palette == palette,
+            onTap: () => _update(_design.copyWith(palette: palette)),
+            design: _design.copyWith(palette: palette),
+          ),
+      ], perRow: 6),
     ];
   }
 
@@ -341,10 +339,10 @@ class _PlaylistCoverEditorState extends ConsumerState<PlaylistCoverEditor> {
       values: CoverTitlePlacement.values,
       selected: _design.placement,
       label: (placement) => Text(switch (placement) {
-        CoverTitlePlacement.none => 'Hidden',
-        CoverTitlePlacement.top => 'Top',
-        CoverTitlePlacement.center => 'Centre',
-        CoverTitlePlacement.bottom => 'Bottom',
+        CoverTitlePlacement.none => context.tr('Hidden'),
+        CoverTitlePlacement.top => context.tr('Top'),
+        CoverTitlePlacement.center => context.tr('Centre'),
+        CoverTitlePlacement.bottom => context.tr('Bottom'),
       }),
       onSelected: (placement) =>
           _update(_design.copyWith(placement: placement)),
@@ -432,15 +430,14 @@ class _PlaylistCoverEditorState extends ConsumerState<PlaylistCoverEditor> {
             right: 8,
             bottom: 8,
             child: IconButton(
-              tooltip: 'Shuffle',
+              tooltip: context.tr('Shuffle'),
               style: IconButton.styleFrom(
                 backgroundColor: AppColors.from(context).scrim,
                 foregroundColor: AppColors.from(context).onScrim,
               ),
               icon: const Icon(Icons.shuffle),
-              onPressed: () => _update(
-                _design.copyWith(seed: Random().nextInt(1 << 31)),
-              ),
+              onPressed: () =>
+                  _update(_design.copyWith(seed: Random().nextInt(1 << 31))),
             ),
           ),
         ],
@@ -508,13 +505,13 @@ class _PlaylistCoverEditorState extends ConsumerState<PlaylistCoverEditor> {
         TextButton(
           onPressed: _busy ? null : _reset,
           style: ModalFormActions.buttonStyle(context),
-          child: const Text('Use original'),
+          child: Text(context.tr('Use original')),
         ),
       const Spacer(),
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
         style: ModalFormActions.buttonStyle(context),
-        child: const Text('Cancel'),
+        child: Text(context.tr('Cancel')),
       ),
       const SizedBox(width: 8),
       TextButton(
@@ -525,7 +522,7 @@ class _PlaylistCoverEditorState extends ConsumerState<PlaylistCoverEditor> {
                 dimension: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Text('Save'),
+            : Text(context.tr('Save')),
       ),
     ],
   );
@@ -574,7 +571,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.only(top: first ? 0 : 16, bottom: 8),
     child: Text(
-      text,
+      context.tr(text),
       style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
@@ -626,9 +623,9 @@ class _StripState extends State<_Strip> {
   Widget build(BuildContext context) => Listener(
     onPointerSignal: _onPointerSignal,
     child: ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context).copyWith(
-        dragDevices: PointerDeviceKind.values.toSet(),
-      ),
+      behavior: ScrollConfiguration.of(
+        context,
+      ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
       child: SizedBox(
         height: widget.height,
         child: ListView.separated(

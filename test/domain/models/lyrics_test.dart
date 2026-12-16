@@ -46,10 +46,8 @@ void main() {
     ],
   }).toLyrics().lines.single;
 
-  String word(LyricWordProgress progress) => line.text.substring(
-    progress.cue.position,
-    progress.cue.endPosition,
-  );
+  String word(LyricWordProgress progress) =>
+      line.text.substring(progress.cue.position, progress.cue.endPosition);
 
   group('LyricLine.wordProgressAt', () {
     test('- is null before the first word starts', () {
@@ -89,11 +87,7 @@ void main() {
         text: 'a b',
         cues: [
           LyricCue(start: Duration.zero, endPosition: 2),
-          LyricCue(
-            start: Duration(seconds: 2),
-            position: 2,
-            endPosition: 3,
-          ),
+          LyricCue(start: Duration(seconds: 2), position: 2, endPosition: 3),
         ],
       );
 

@@ -273,25 +273,22 @@ void main() {
     expect(bitRatesOf(target.loaded.single), everyElement(900000));
   });
 
-  test(
-    '- re-resolves every queued stream but the playing one when the network '
-    'changes',
-    () async {
-      await container
-          .read(playbackProvider.notifier)
-          .play(songs.first, songs, album);
-      expect(container.read(playbackProvider).currentMediaIndex, 0);
+  test('- re-resolves every queued stream but the playing one when the network '
+      'changes', () async {
+    await container
+        .read(playbackProvider.notifier)
+        .play(songs.first, songs, album);
+    expect(container.read(playbackProvider).currentMediaIndex, 0);
 
-      network.use(NetworkType.cellular);
-      await pumpUntil(() => target.replaced.length == 3);
+    network.use(NetworkType.cellular);
+    await pumpUntil(() => target.replaced.length == 3);
 
-      expect([for (final entry in target.replaced) entry.$1], [1, 2, 3]);
-      expect(
-        bitRatesOf([for (final entry in target.replaced) entry.$2]),
-        everyElement(128000),
-      );
-    },
-  );
+    expect([for (final entry in target.replaced) entry.$1], [1, 2, 3]);
+    expect(
+      bitRatesOf([for (final entry in target.replaced) entry.$2]),
+      everyElement(128000),
+    );
+  });
 
   test(
     '- hands the player address-free streams and ignores address changes',
@@ -395,9 +392,9 @@ void main() {
 
   test('- keeps the play session across a requalify', () async {
     final sessions = <String, List<String>>{};
-    when(
-      () => client.reportPlaybackStarted(any()),
-    ).thenAnswer((invocation) async {
+    when(() => client.reportPlaybackStarted(any())).thenAnswer((
+      invocation,
+    ) async {
       final report = invocation.positionalArguments.single as PlaybackReport;
       sessions.putIfAbsent(report.itemId, () => []).add(report.playSessionId);
     });
@@ -507,13 +504,10 @@ void main() {
 
     final queue = container.read(nowPlayingQueueProvider);
     expect(QualityExtras.heard(queue.first.extras).bitRate, 900000);
-    expect(
-      [
-        for (final item in queue.skip(1))
-          QualityExtras.heard(item.extras).bitRate,
-      ],
-      everyElement(128000),
-    );
+    expect([
+      for (final item in queue.skip(1))
+        QualityExtras.heard(item.extras).bitRate,
+    ], everyElement(128000));
   });
 
   test('- falls back to the file quality once the queue is cleared', () async {

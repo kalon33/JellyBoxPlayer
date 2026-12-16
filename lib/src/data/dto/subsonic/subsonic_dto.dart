@@ -49,10 +49,8 @@ abstract class SubsonicEnvelopeDTO with _$SubsonicEnvelopeDTO {
 
 @freezed
 abstract class SubsonicReplayGainDTO with _$SubsonicReplayGainDTO {
-  const factory SubsonicReplayGainDTO({
-    double? trackGain,
-    double? albumGain,
-  }) = _SubsonicReplayGainDTO;
+  const factory SubsonicReplayGainDTO({double? trackGain, double? albumGain}) =
+      _SubsonicReplayGainDTO;
 
   factory SubsonicReplayGainDTO.fromJson(Map<String, dynamic> json) =>
       _$SubsonicReplayGainDTOFromJson(json);
@@ -284,9 +282,8 @@ abstract class SubsonicGenreDTO with _$SubsonicGenreDTO {
 
 @freezed
 abstract class SubsonicGenresDTO with _$SubsonicGenresDTO {
-  const factory SubsonicGenresDTO({
-    @Default([]) List<SubsonicGenreDTO> genre,
-  }) = _SubsonicGenresDTO;
+  const factory SubsonicGenresDTO({@Default([]) List<SubsonicGenreDTO> genre}) =
+      _SubsonicGenresDTO;
 
   factory SubsonicGenresDTO.fromJson(Map<String, dynamic> json) =>
       _$SubsonicGenresDTOFromJson(json);

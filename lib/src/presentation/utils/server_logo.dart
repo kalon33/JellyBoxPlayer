@@ -3,9 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/data/backend/server_type.dart';
 
-const _flavourLogos = <String, String>{
-  'navidrome': SvgPictures.navidromeLogo,
-};
+const _flavourLogos = <String, String>{'navidrome': SvgPictures.navidromeLogo};
 
 String serverLogoAsset(ServerType serverType, {String? productName}) {
   final flavour = productName?.trim().toLowerCase() ?? '';

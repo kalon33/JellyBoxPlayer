@@ -139,11 +139,9 @@ void main() {
       expect(await service.discover('https://jelly.local'), isNull);
 
       final requested =
-          verify(
-            () => mockAdapter.fetch(captureAny(), any(), any()),
-          ).captured.cast<RequestOptions>().map(
-            (options) => options.uri.toString(),
-          );
+          verify(() => mockAdapter.fetch(captureAny(), any(), any())).captured
+              .cast<RequestOptions>()
+              .map((options) => options.uri.toString());
       expect(requested, [
         'https://jelly.local/System/Info/Public',
         'https://jelly.local/emby/System/Info/Public',
@@ -360,12 +358,9 @@ void main() {
       final result = await service.discover('http://jelly.local:8096');
 
       expect(result!.alternateApis, isEmpty);
-      final requested =
-          verify(
-            () => mockAdapter.fetch(captureAny(), any(), any()),
-          ).captured.cast<RequestOptions>().map(
-            (options) => options.uri.path,
-          );
+      final requested = verify(
+        () => mockAdapter.fetch(captureAny(), any(), any()),
+      ).captured.cast<RequestOptions>().map((options) => options.uri.path);
       expect(requested, isNot(contains(startsWith('/jellyfin'))));
     });
 
@@ -546,9 +541,9 @@ void main() {
     });
 
     test('- returns null when the payload is not a Jellyfin server', () async {
-      when(() => mockAdapter.fetch(any(), any(), any())).thenAnswer(
-        respondWith(jsonBody({'hello': 'world'}, 200)),
-      );
+      when(
+        () => mockAdapter.fetch(any(), any(), any()),
+      ).thenAnswer(respondWith(jsonBody({'hello': 'world'}, 200)));
 
       expect(await service.probe('http://jelly.local'), isNull);
     });
@@ -568,9 +563,9 @@ void main() {
     });
 
     test('- returns null when the server responds with an error', () async {
-      when(() => mockAdapter.fetch(any(), any(), any())).thenAnswer(
-        respondWith(jsonBody({'error': 'nope'}, 500)),
-      );
+      when(
+        () => mockAdapter.fetch(any(), any(), any()),
+      ).thenAnswer(respondWith(jsonBody({'error': 'nope'}, 500)));
 
       expect(await service.probe('http://jelly.local'), isNull);
     });

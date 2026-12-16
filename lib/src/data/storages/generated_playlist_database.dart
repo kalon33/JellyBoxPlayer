@@ -6,10 +6,7 @@ import 'package:sqflite/sqflite.dart';
 
 const generatedPlaylistRetentionDays = 7;
 
-typedef StoredGeneratedPlaylist = ({
-  GeneratedPlaylist playlist,
-  String dayKey,
-});
+typedef StoredGeneratedPlaylist = ({GeneratedPlaylist playlist, String dayKey});
 
 String generatedPlaylistDayKey(DateTime date) {
   final month = date.month.toString().padLeft(2, '0');
@@ -207,10 +204,7 @@ class GeneratedPlaylistDatabase {
     final db = await _database;
     return db.update(
       _playlists,
-      {
-        'RemoteId': remoteId,
-        'SyncedAt': DateTime.now().millisecondsSinceEpoch,
-      },
+      {'RemoteId': remoteId, 'SyncedAt': DateTime.now().millisecondsSinceEpoch},
       where: 'Id = ? AND UserId = ? AND LibraryId = ? AND DayKey = ?',
       whereArgs: [playlistId, userId, _scope(libraryId), dayKey],
     );

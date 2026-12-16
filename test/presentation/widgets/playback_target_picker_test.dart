@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -247,34 +248,24 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
-  testWidgets(
-    '- keeps this device ticked on its own speaker',
-    (tester) async {
-      await pumpPicker(
-        tester,
-        renderers: const [],
-        route: const OutputRoute(
-          kind: OutputRouteKind.builtIn,
-          name: 'Speaker',
-        ),
-      );
-      await tester.pump();
+  testWidgets('- keeps this device ticked on its own speaker', (tester) async {
+    await pumpPicker(
+      tester,
+      renderers: const [],
+      route: const OutputRoute(kind: OutputRouteKind.builtIn, name: 'Speaker'),
+    );
+    await tester.pump();
 
-      ListTile tileOf(String title) => tester.widget<ListTile>(
-        find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
-      );
-      expect(tileOf('This device').trailing, isA<Icon>());
-      expect(tileOf('AirPlay & Bluetooth').trailing, isNull);
-      expect(find.text('Speaker'), findsNothing);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+    ListTile tileOf(String title) => tester.widget<ListTile>(
+      find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+    );
+    expect(tileOf('This device').trailing, isA<Icon>());
+    expect(tileOf('AirPlay & Bluetooth').trailing, isNull);
+    expect(find.text('Speaker'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   group('activeOutputProvider', () {
-    ProviderContainer containerWith({
-      OutputRoute? route,
-      CloudState? cloud,
-    }) {
+    ProviderContainer containerWith({OutputRoute? route, CloudState? cloud}) {
       final container = ProviderContainer(
         overrides: [
           externalOutputRouteProvider.overrideWithValue(route),
@@ -548,64 +539,54 @@ void main() {
     expect(target.volume, 0);
   });
 
-  testWidgets(
-    '- opens the system output picker from the AirPlay row',
-    (
-      tester,
-    ) async {
-      final calls = <MethodCall>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+  testWidgets('- opens the system output picker from the AirPlay row', (
+    tester,
+  ) async {
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('native_route_picker'),
+      (call) async {
+        calls.add(call);
+        return true;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('native_route_picker'),
-        (call) async {
-          calls.add(call);
-          return true;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          const MethodChannel('native_route_picker'),
-          null,
-        ),
-      );
-      var closed = false;
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            upnpRenderersProvider.overrideWith(
-              (ref) => _FakeRenderersNotifier(const []),
-            ),
-            controlPointHostProvider.overrideWithValue(
-              ControlPointHost.sustained,
-            ),
-          ],
-          child: MaterialApp(
-            home: Scaffold(
-              body: PlaybackTargetMenu(onDone: () => closed = true),
-            ),
+        null,
+      ),
+    );
+    var closed = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          upnpRenderersProvider.overrideWith(
+            (ref) => _FakeRenderersNotifier(const []),
           ),
+          controlPointHostProvider.overrideWithValue(
+            ControlPointHost.sustained,
+          ),
+        ],
+        child: MaterialApp(
+          home: Scaffold(body: PlaybackTargetMenu(onDone: () => closed = true)),
         ),
-      );
-      await tester.pump();
+      ),
+    );
+    await tester.pump();
 
-      await tester.tap(find.text('AirPlay & Bluetooth'));
-      await tester.pump();
+    await tester.tap(find.text('AirPlay & Bluetooth'));
+    await tester.pump();
 
-      expect(closed, isTrue);
-      expect(calls.single.method, 'showOutputSwitcher');
-      expect(calls.single.arguments, containsPair('x', isA<double>()));
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+    expect(closed, isTrue);
+    expect(calls.single.method, 'showOutputSwitcher');
+    expect(calls.single.arguments, containsPair('x', isA<double>()));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets(
-    '- has no AirPlay row on Android',
-    (tester) async {
-      await pumpPicker(tester, renderers: const []);
+  testWidgets('- has no AirPlay row on Android', (tester) async {
+    await pumpPicker(tester, renderers: const []);
 
-      expect(find.text('AirPlay & Bluetooth'), findsNothing);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.android),
-  );
+    expect(find.text('AirPlay & Bluetooth'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('- switches the target when a renderer is tapped', (
     tester,
@@ -696,9 +677,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          home: Scaffold(
-            body: PlaybackTargetMenu(onDone: () => closed = true),
-          ),
+          home: Scaffold(body: PlaybackTargetMenu(onDone: () => closed = true)),
         ),
       ),
     );
@@ -750,9 +729,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          home: Scaffold(
-            body: PlaybackTargetMenu(onDone: () => closed = true),
-          ),
+          home: Scaffold(body: PlaybackTargetMenu(onDone: () => closed = true)),
         ),
       ),
     );
@@ -924,10 +901,7 @@ void main() {
         devices.single['actions'],
         containsPair('SetAVTransportURI', true),
       );
-      expect(
-        devices.single['sinkMimeTypes'],
-        containsPair('audio/mpeg', true),
-      );
+      expect(devices.single['sinkMimeTypes'], containsPair('audio/mpeg', true));
       expect(devices.single['queue'], 'sonos');
       expect(devices.single['quirks'], isA<Map<String, Object?>>());
     });
@@ -1113,10 +1087,7 @@ void main() {
     expect(tile.enabled, isTrue);
     expect(tile.onTap, isNotNull);
     expect(find.text('DLNA · QE85'), findsOneWidget);
-    expect(
-      find.text('Needs a speaker that holds its own queue'),
-      findsNothing,
-    );
+    expect(find.text('Needs a speaker that holds its own queue'), findsNothing);
   });
 
   testWidgets('- says so when nothing was found', (tester) async {
@@ -1237,9 +1208,7 @@ void main() {
       expect(menuRect.left, greaterThanOrEqualTo(0));
     });
 
-    testWidgets('- closes once the picked target is connected', (
-      tester,
-    ) async {
+    testWidgets('- closes once the picked target is connected', (tester) async {
       final outputs = _FakeOutputs();
       final container = ProviderContainer(
         overrides: [
@@ -1279,10 +1248,7 @@ void main() {
     testWidgets('- closes on a tap outside', (tester) async {
       await pumpBody(
         tester,
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: PlaybackTargetButton(),
-        ),
+        Align(alignment: Alignment.bottomCenter, child: PlaybackTargetButton()),
       );
 
       await tester.tap(find.byType(IconButton));
@@ -1345,10 +1311,7 @@ void main() {
             .ancestor(of: find.text('BETA'), matching: find.byType(Container))
             .first,
       );
-      expect(
-        (pill.decoration! as BoxDecoration).color,
-        Colors.amber,
-      );
+      expect((pill.decoration! as BoxDecoration).color, Colors.amber);
     });
 
     testWidgets('- treats an explicit size as the button box, not the glyph', (

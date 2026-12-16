@@ -84,15 +84,9 @@ class AlbumCardShimmer extends StatelessWidget {
       spacing: AlbumView.coverTextSpacing,
       children: [
         const Flexible(
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: ShimmerBox(radius: 12),
-          ),
+          child: AspectRatio(aspectRatio: 1, child: ShimmerBox(radius: 12)),
         ),
-        ShimmerBox(
-          height: AlbumView.titleFontSize * 1.1,
-          width: width * 0.8,
-        ),
+        ShimmerBox(height: AlbumView.titleFontSize * 1.1, width: width * 0.8),
         ShimmerBox(
           height: AlbumView.subtitleFontSize * 1.1,
           width: width * 0.55,
@@ -234,11 +228,7 @@ class SectionHeaderShimmer extends StatelessWidget {
 }
 
 class SongRowShimmer extends StatelessWidget {
-  const SongRowShimmer({
-    required this.device,
-    this.edgePadding = 0,
-    super.key,
-  });
+  const SongRowShimmer({required this.device, this.edgePadding = 0, super.key});
 
   final DeviceType device;
   final double edgePadding;

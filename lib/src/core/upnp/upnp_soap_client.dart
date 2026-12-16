@@ -57,9 +57,7 @@ class UpnpSoapClient {
       ..write('<?xml version="1.0" encoding="utf-8"?>')
       ..write('<s:Envelope ')
       ..write('xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" ')
-      ..write(
-        's:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">',
-      )
+      ..write('s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">')
       ..write('<s:Body><u:$action xmlns:u="$serviceType">');
     for (final argument in arguments.entries) {
       body.write(

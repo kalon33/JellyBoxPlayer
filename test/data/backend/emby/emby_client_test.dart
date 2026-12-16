@@ -232,10 +232,8 @@ void main() {
     });
 
     test('- keeps the /emby path prefix of the server url', () async {
-      final source =
-          await clientAt(
-            'http://emby.local:8096/emby',
-          ).resolveStreamSource(
+      final source = await clientAt('http://emby.local:8096/emby')
+          .resolveStreamSource(
             songWith(container: 'mp3', codec: 'mp3'),
             playSessionId: 'session-1',
             target: StreamTargetProfile.localPlayer(isAndroid: false),
@@ -371,11 +369,7 @@ void main() {
       'Name': 'Scavenger',
       'Type': 'Audio',
       'MediaSources': [
-        {
-          'Id': 'mediasource_57',
-          'Container': 'flac',
-          'MediaStreams': streams,
-        },
+        {'Id': 'mediasource_57', 'Container': 'flac', 'MediaStreams': streams},
       ],
     };
 
@@ -797,9 +791,7 @@ void main() {
       );
 
       final uri = requestedUri();
-      expect(uri.queryParametersAll['Fields'], [
-        'MediaSources,ProviderIds',
-      ]);
+      expect(uri.queryParametersAll['Fields'], ['MediaSources,ProviderIds']);
       expect(uri.queryParametersAll['AlbumArtistIds'], ['artist-1,artist-2']);
       expect(uri.queryParametersAll['GenreIds'], ['genre-1']);
       expect(uri.queryParametersAll['Filters'], ['IsFavorite,IsPlayed']);

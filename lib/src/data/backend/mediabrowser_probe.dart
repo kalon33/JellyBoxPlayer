@@ -23,10 +23,7 @@ ServerType? serverTypeFromProductName(String? productName) {
   return null;
 }
 
-ServerType serverTypeOf(
-  PublicSystemInfoDTO info, {
-  required String serverUrl,
-}) {
+ServerType serverTypeOf(PublicSystemInfoDTO info, {required String serverUrl}) {
   final named = serverTypeFromProductName(info.productName);
   if (named != null) return named;
   if (serverUrl.toLowerCase().endsWith(embyPathPrefix)) return ServerType.emby;

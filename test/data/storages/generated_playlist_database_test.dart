@@ -274,9 +274,9 @@ CREATE TABLE Albums (
         dayKey: today,
       );
 
-      final updated = song('s2').copyWith(
-        userData: const PlaybackUserData(isFavorite: true),
-      );
+      final updated = song(
+        's2',
+      ).copyWith(userData: const PlaybackUserData(isFavorite: true));
       final rows = await db.updateSong(
         updated,
         userId: userId,

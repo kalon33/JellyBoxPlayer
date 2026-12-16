@@ -12,7 +12,9 @@ import 'package:jplayer/src/domain/models/models.dart';
 typedef PlaylistCover = ({PlaylistCoverDesign design, File file});
 
 typedef PlaylistCoverRenderer =
-    Future<Uint8List> Function(PlaylistCoverDesign design);
+    Future<Uint8List> Function(
+      PlaylistCoverDesign design,
+    );
 
 class PlaylistCoversNotifier extends StateNotifier<Map<String, PlaylistCover>> {
   PlaylistCoversNotifier(
@@ -127,16 +129,13 @@ class PlaylistCoversNotifier extends StateNotifier<Map<String, PlaylistCover>> {
     );
   }
 
-  Future<File> _fileFor(
-    String userId,
-    String playlistId,
-    DateTime updatedAt,
-  ) => _files.fileFor(
-    serverId: _database.serverId,
-    userId: userId,
-    playlistId: playlistId,
-    updatedAt: updatedAt,
-  );
+  Future<File> _fileFor(String userId, String playlistId, DateTime updatedAt) =>
+      _files.fileFor(
+        serverId: _database.serverId,
+        userId: userId,
+        playlistId: playlistId,
+        updatedAt: updatedAt,
+      );
 }
 
 final ProviderFamily<File?, String> customPlaylistCoverProvider =

@@ -45,10 +45,10 @@ void main() {
         (i) => i % 251,
       );
       final progress = <int>[];
-      final id = await CompanionClient(fake.url, token: 'jbxd_t').upload(
-        bytesItem('Album/01.flac', data),
-        onProgress: progress.add,
-      );
+      final id = await CompanionClient(
+        fake.url,
+        token: 'jbxd_t',
+      ).upload(bytesItem('Album/01.flac', data), onProgress: progress.add);
 
       expect(fake.uploads[id], data);
       expect(fake.uploadPaths[id], 'Album/01.flac');

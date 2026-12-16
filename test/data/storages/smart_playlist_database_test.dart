@@ -76,10 +76,9 @@ void main() {
     final database = databaseFor();
     await database.save(playlist('a'));
     final db = await DownloadDatabase(serverId: 'server-1').database;
-    await db.update(
-      'SmartPlaylists',
-      {'Rules': '{"v": 9, "root": {"match": "all", "rules": []}}'},
-    );
+    await db.update('SmartPlaylists', {
+      'Rules': '{"v": 9, "root": {"match": "all", "rules": []}}',
+    });
 
     expect(await database.all(), isEmpty);
     expect(await db.query('SmartPlaylists'), hasLength(1));
@@ -91,9 +90,7 @@ void main() {
     await database.saveSnapshot(
       SmartSnapshot(
         playlistId: 'jellybox:smart:a',
-        songs: const [
-          LibraryItem(id: 's1', name: 'One', kind: ItemKind.song),
-        ],
+        songs: const [LibraryItem(id: 's1', name: 'One', kind: ItemKind.song)],
         seed: 42,
         refreshedAt: DateTime.utc(2026, 12, 2, 9),
         definedAt: created,
@@ -149,10 +146,7 @@ void main() {
     expect(await db.getVersion(), greaterThanOrEqualTo(20));
     expect(
       tables.map((row) => row['name']),
-      unorderedEquals([
-        'SmartPlaylists',
-        'SmartPlaylistSongs',
-      ]),
+      unorderedEquals(['SmartPlaylists', 'SmartPlaylistSongs']),
     );
   });
 }

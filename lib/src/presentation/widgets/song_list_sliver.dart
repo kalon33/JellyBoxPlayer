@@ -66,9 +66,7 @@ class _SongListSliverState extends ConsumerState<SongListSliver> {
         .read(libraryActionsProvider)
         .setFavourite(song, favourite: !isFavorite);
     widget.onItemUpdated(
-      song.copyWith(
-        userData: song.userData.copyWith(isFavorite: !isFavorite),
-      ),
+      song.copyWith(userData: song.userData.copyWith(isFavorite: !isFavorite)),
     );
   }
 
@@ -84,9 +82,7 @@ class _SongListSliverState extends ConsumerState<SongListSliver> {
           : const SliverToBoxAdapter();
     }
 
-    final currentSongId = ref.watch(
-      barSongProvider.select((song) => song?.id),
-    );
+    final currentSongId = ref.watch(barSongProvider.select((song) => song?.id));
     final limit = widget.limit;
     final visible = (limit != null && limit < songs.length)
         ? songs.sublist(0, limit)

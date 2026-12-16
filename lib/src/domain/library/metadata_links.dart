@@ -1,5 +1,6 @@
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 typedef _Template = ({String label, String host, String path, String? icon});
 
@@ -85,7 +86,7 @@ List<MetadataLink> metadataLinksFor(Map<String, String> externalIds) {
             case final uri when seen.add(uri))
           (
             provider: provider,
-            label: template.label,
+            label: tr(template.label),
             icon: template.icon,
             uri: uri,
           ),

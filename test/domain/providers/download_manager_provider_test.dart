@@ -416,11 +416,11 @@ void main() {
         ).thenAnswer((_) async => ['c', 'a', 'gone']);
         stubDownloads(DownloadStatus.completed);
 
-        final changed = await manager().syncPlaylist(
-          liked,
-          [song('a'), song('new'), song('c')],
-          keepLocalOrder: true,
-        );
+        final changed = await manager().syncPlaylist(liked, [
+          song('a'),
+          song('new'),
+          song('c'),
+        ], keepLocalOrder: true);
 
         expect(changed, isTrue);
         final stored =
@@ -700,10 +700,7 @@ void main() {
           files: any(named: 'files'),
         ),
       );
-      expect(
-        container.read(downloadActivityProvider).collections,
-        isEmpty,
-      );
+      expect(container.read(downloadActivityProvider).collections, isEmpty);
     });
   });
 }

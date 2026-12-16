@@ -1,4 +1,1 @@
-enum StartPage {
-  home,
-  browse,
-}
+enum StartPage { home, browse }

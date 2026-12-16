@@ -126,15 +126,15 @@ catalogRelatedArtistsProvider = FutureProvider.autoDispose
     });
 
 final AutoDisposeFutureProvider<List<CatalogArtist>>
-catalogArtistSearchProvider = FutureProvider.autoDispose<List<CatalogArtist>>(
-  (ref) async {
-    final source = ref.watch(catalogSourcesProvider).firstOrNull;
-    if (source == null) return const [];
-    final query = ref.watch(searchProvider)?.trim() ?? '';
-    if (query.isEmpty) return const [];
-    return source.searchArtists(query);
-  },
-);
+catalogArtistSearchProvider = FutureProvider.autoDispose<List<CatalogArtist>>((
+  ref,
+) async {
+  final source = ref.watch(catalogSourcesProvider).firstOrNull;
+  if (source == null) return const [];
+  final query = ref.watch(searchProvider)?.trim() ?? '';
+  if (query.isEmpty) return const [];
+  return source.searchArtists(query);
+});
 
 List<SimilarArtist> catalogArtistsOutsideLibrary(
   List<CatalogArtist> found,

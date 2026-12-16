@@ -30,6 +30,7 @@ import 'package:jplayer/src/presentation/widgets/snowfall.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const List<DeviceOrientation> _portraitOrientations = [
   DeviceOrientation.portraitUp,
@@ -389,10 +390,7 @@ class _LandscapePlayerViewState extends ConsumerState<_LandscapePlayerView> {
       const PositionSlider.bar(),
       PositionLabels.bar(
         fontSize: 12,
-        middle: AudioQualityBadge.heard(
-          song?.extras,
-          textColor: _foreground,
-        ),
+        middle: AudioQualityBadge.heard(song?.extras, textColor: _foreground),
       ),
       const SizedBox(height: 12),
       IconTheme.merge(
@@ -431,7 +429,7 @@ class _LandscapePlayerViewState extends ConsumerState<_LandscapePlayerView> {
         ref.read(landscapePlayerCollapsedProvider.notifier).state = true,
     color: _foreground,
     iconSize: 28,
-    tooltip: 'Close player',
+    tooltip: context.tr('Close player'),
     icon: const Icon(Icons.keyboard_arrow_down),
   );
 
@@ -447,9 +445,9 @@ class _LandscapePlayerViewState extends ConsumerState<_LandscapePlayerView> {
         disabledColor: _foreground.withValues(alpha: 0.3),
         iconSize: 24,
         tooltip: switch ((hasLyrics, isLookingUp)) {
-          (true, _) => 'Lyrics',
-          (false, true) => 'Looking for lyrics',
-          (false, false) => 'No lyrics for this track',
+          (true, _) => context.tr('Lyrics'),
+          (false, true) => context.tr('Looking for lyrics'),
+          (false, false) => context.tr('No lyrics for this track'),
         },
         icon: isLookingUp
             ? const LyricsLookupIndicator(icon: Icon(Icons.lyrics_outlined))
@@ -466,7 +464,7 @@ class _LandscapePlayerViewState extends ConsumerState<_LandscapePlayerView> {
     onPressed: () => _showPanel(_Panel.queue),
     color: _foreground,
     iconSize: 24,
-    tooltip: _panel == _Panel.queue ? 'Hide queue' : 'Queue',
+    tooltip: context.tr(_panel == _Panel.queue ? 'Hide queue' : 'Queue'),
     icon: const Icon(Icons.queue_music),
     selectedIcon: const Icon(Icons.queue_music),
     isSelected: _panel == _Panel.queue,

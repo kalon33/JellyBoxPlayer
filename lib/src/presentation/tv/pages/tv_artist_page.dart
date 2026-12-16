@@ -12,6 +12,7 @@ import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class TvArtistPage extends ConsumerStatefulWidget {
   const TvArtistPage({required this.artist, super.key});
@@ -61,11 +62,15 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
     try {
       result = await ref.read(setPlaybackProvider.notifier).playArtist(_artist);
     } on Object catch (_) {
-      _notify('Could not start playing "${_artist.name}"');
+      _notify(
+        context.tr('Could not start playing "{name}"', {'name': _artist.name}),
+      );
       return;
     }
     if (result == SetPlaybackResult.empty) {
-      _notify('Nothing to play for "${_artist.name}"');
+      _notify(
+        context.tr('Nothing to play for "{name}"', {'name': _artist.name}),
+      );
       return;
     }
     if (result == SetPlaybackResult.started && mounted) {
@@ -119,10 +124,10 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
       circularCover: true,
       subtitle: _loading
           ? null
-          : '${_albums.length} ${_albums.length == 1 ? 'album' : 'albums'}',
+          : trn(_albums.length, '{count} album', '{count} albums'),
       actions: [
         TvButton(
-          label: 'Play',
+          label: context.tr('Play'),
           icon: Icons.play_arrow_rounded,
           primary: true,
           autofocus: true,
@@ -130,7 +135,7 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
           onSelect: () => unawaited(_play()),
         ),
         TvButton(
-          label: isFavorite ? 'Liked' : 'Like',
+          label: context.tr(isFavorite ? 'Liked' : 'Like'),
           icon: isFavorite ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
           onSelect: () => unawaited(_toggleLike()),
         ),
@@ -152,10 +157,10 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const Text('Could not load albums', style: TvTokens.caption),
+            Text(context.tr('Could not load albums'), style: TvTokens.caption),
             const SizedBox(width: 16),
             TvButton(
-              label: 'Retry',
+              label: context.tr('Retry'),
               icon: Icons.refresh,
               onSelect: () {
                 setState(() {
@@ -176,14 +181,14 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
       padding: const EdgeInsets.only(bottom: TvTokens.pagePaddingV),
       children: [
         if (_albums.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text('No albums', style: TvTokens.caption),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(context.tr('No albums'), style: TvTokens.caption),
           )
         else ...[
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Text('Albums', style: TvTokens.sectionTitle),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Text(context.tr('Albums'), style: TvTokens.sectionTitle),
           ),
           TvCardGrid(
             itemCount: _albums.length,
@@ -203,7 +208,7 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
         ],
         if (_appearsOn.isNotEmpty)
           TvShelf(
-            title: 'Appears on',
+            title: context.tr('Appears on'),
             items: AsyncData(_appearsOn),
             horizontalPadding: 16,
             imageFor: cover,

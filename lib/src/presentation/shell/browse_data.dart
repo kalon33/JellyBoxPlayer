@@ -7,6 +7,7 @@ import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/providers/current_server_id_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 mixin BrowseData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   void notify(String message);
@@ -165,10 +166,10 @@ mixin BrowseData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         ItemList.songs => Future.value(SetPlaybackResult.busy),
       };
       if (result == SetPlaybackResult.empty) {
-        notify('Nothing to play in "${item.name}"');
+        notify(tr('Nothing to play in "{name}"', {'name': item.name}));
       }
     } on Object catch (_) {
-      notify('Could not start playing "${item.name}"');
+      notify(tr('Could not start playing "{name}"', {'name': item.name}));
     }
   }
 
@@ -181,8 +182,8 @@ mixin BrowseData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     }
     final message = switch (result) {
       SetPlaybackResult.started || SetPlaybackResult.busy => null,
-      SetPlaybackResult.empty => 'No songs to shuffle',
-      null => 'Could not shuffle your songs',
+      SetPlaybackResult.empty => tr('No songs to shuffle'),
+      null => tr('Could not shuffle your songs'),
     };
     if (message != null) notify(message);
   }

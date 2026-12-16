@@ -78,69 +78,65 @@ void main() {
   }
 
   group('AlbumView', () {
-    testWidgets(
-      '- has no play button when onPlayPressed is not set',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT());
-        await widgetTester.pump(Duration.zero);
-        expect(find.byType(MaterialButton), findsNothing);
-      },
-    );
+    testWidgets('- has no play button when onPlayPressed is not set', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(getWidgetUT());
+      await widgetTester.pump(Duration.zero);
+      expect(find.byType(MaterialButton), findsNothing);
+    });
 
-    testWidgets(
-      '- keeps the play button hidden until the card is hovered',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(onPlayPressed: (_) async {}));
-        await widgetTester.pump(Duration.zero);
-        expect(playButtonOpacity(widgetTester), 0);
+    testWidgets('- keeps the play button hidden until the card is hovered', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(getWidgetUT(onPlayPressed: (_) async {}));
+      await widgetTester.pump(Duration.zero);
+      expect(playButtonOpacity(widgetTester), 0);
 
-        await hoverOverCard(widgetTester);
-        expect(playButtonOpacity(widgetTester), 1);
-      },
-    );
+      await hoverOverCard(widgetTester);
+      expect(playButtonOpacity(widgetTester), 1);
+    });
 
-    testWidgets(
-      '- zooms the play button while it is hovered itself',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(onPlayPressed: (_) async {}));
-        await widgetTester.pump(Duration.zero);
+    testWidgets('- zooms the play button while it is hovered itself', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(getWidgetUT(onPlayPressed: (_) async {}));
+      await widgetTester.pump(Duration.zero);
 
-        final gesture = await hoverOverCard(widgetTester);
-        expect(playButtonScale(widgetTester), 1);
+      final gesture = await hoverOverCard(widgetTester);
+      expect(playButtonScale(widgetTester), 1);
 
-        await gesture.moveTo(
-          widgetTester.getCenter(find.byIcon(Icons.play_arrow_outlined)),
-        );
-        await widgetTester.pumpAndSettle();
-        expect(playButtonScale(widgetTester), greaterThan(1));
+      await gesture.moveTo(
+        widgetTester.getCenter(find.byIcon(Icons.play_arrow_outlined)),
+      );
+      await widgetTester.pumpAndSettle();
+      expect(playButtonScale(widgetTester), greaterThan(1));
 
-        await gesture.moveTo(widgetTester.getTopLeft(find.byType(AlbumView)));
-        await widgetTester.pumpAndSettle();
-        expect(playButtonScale(widgetTester), 1);
-      },
-    );
+      await gesture.moveTo(widgetTester.getTopLeft(find.byType(AlbumView)));
+      await widgetTester.pumpAndSettle();
+      expect(playButtonScale(widgetTester), 1);
+    });
 
-    testWidgets(
-      '- reports the album on play press without triggering onTap',
-      (widgetTester) async {
-        final played = <LibraryItem>[];
-        var tapCounter = 0;
-        await widgetTester.pumpWidget(
-          getWidgetUT(
-            onPlayPressed: (album) async => played.add(album),
-            onTap: (_) => tapCounter++,
-          ),
-        );
-        await widgetTester.pump(Duration.zero);
-        await hoverOverCard(widgetTester);
+    testWidgets('- reports the album on play press without triggering onTap', (
+      widgetTester,
+    ) async {
+      final played = <LibraryItem>[];
+      var tapCounter = 0;
+      await widgetTester.pumpWidget(
+        getWidgetUT(
+          onPlayPressed: (album) async => played.add(album),
+          onTap: (_) => tapCounter++,
+        ),
+      );
+      await widgetTester.pump(Duration.zero);
+      await hoverOverCard(widgetTester);
 
-        await widgetTester.tap(find.byIcon(Icons.play_arrow_outlined));
-        await widgetTester.pumpAndSettle();
+      await widgetTester.tap(find.byIcon(Icons.play_arrow_outlined));
+      await widgetTester.pumpAndSettle();
 
-        expect(played, [mockAlbum]);
-        expect(tapCounter, 0);
-      },
-    );
+      expect(played, [mockAlbum]);
+      expect(tapCounter, 0);
+    });
   });
 
   group('AlbumView hover zoom', () {

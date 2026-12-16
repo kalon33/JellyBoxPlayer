@@ -157,6 +157,49 @@ class PlayHistoryDatabase {
     };
   }
 
+  /// Every recorded play of the current user, oldest first.
+  Future<List<({String songId, DateTime playedAt})>> allPlays() async {
+    final userId = this.userId;
+    if (userId == null) return const [];
+    final db = await _database;
+    final rows = await db.rawQuery(
+      'SELECT SongId, PlayedAt FROM $_plays '
+      'WHERE ServerId = ? AND UserId = ? ORDER BY PlayedAt ASC',
+      [_serverId, userId],
+    );
+    return [
+      for (final row in rows)
+        (
+          songId: row['SongId']! as String,
+          playedAt: DateTime.fromMillisecondsSinceEpoch(
+            row['PlayedAt']! as int,
+            isUtc: true,
+          ),
+        ),
+    ];
+  }
+
+  /// Snapshots of the given songs, fetched in chunks to stay below SQLite's
+  /// bound-variable limit.
+  Future<Map<String, LibraryItem>> playedSongsChunked(
+    Iterable<String> ids, {
+    int chunkSize = 400,
+  }) async {
+    final unique = ids.toSet().toList();
+    final result = <String, LibraryItem>{};
+    for (var i = 0; i < unique.length; i += chunkSize) {
+      result.addAll(
+        await playedSongsByIds(
+          unique.sublist(
+            i,
+            i + chunkSize > unique.length ? unique.length : i + chunkSize,
+          ),
+        ),
+      );
+    }
+    return result;
+  }
+
   Future<Map<String, LibraryItem>> playedSongsByIds(List<String> ids) async {
     if (ids.isEmpty) return const {};
     final db = await _database;

@@ -9,18 +9,12 @@ enum ItemList {
     defaultSortField: EntityFilter.sortName,
     defaultSortDescending: false,
   ),
-  genres(
-    defaultSortField: EntityFilter.sortName,
-    defaultSortDescending: false,
-  ),
+  genres(defaultSortField: EntityFilter.sortName, defaultSortDescending: false),
   playlists(
     defaultSortField: EntityFilter.sortName,
     defaultSortDescending: true,
   ),
-  songs(
-    defaultSortField: EntityFilter.sortName,
-    defaultSortDescending: true,
-  );
+  songs(defaultSortField: EntityFilter.sortName, defaultSortDescending: true);
 
   const ItemList({
     required this.defaultSortField,

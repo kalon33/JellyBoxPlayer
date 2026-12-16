@@ -5,11 +5,7 @@ import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 
 class LibraryView extends ConsumerWidget {
-  const LibraryView({
-    required this.library,
-    this.onTap,
-    super.key,
-  });
+  const LibraryView({required this.library, this.onTap, super.key});
 
   final LibraryItem library;
   final VoidCallback? onTap;

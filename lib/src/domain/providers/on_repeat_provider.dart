@@ -50,12 +50,7 @@ Future<OnRepeatSnapshot> onRepeatSnapshotOf(Ref ref) async {
   );
   final ids = [for (final row in top) row.songId];
   final stored = await history.playedSongsByIds(ids);
-  return (
-    ids: ids,
-    songs: [
-      for (final id in ids) ?stored[id],
-    ],
-  );
+  return (ids: ids, songs: [for (final id in ids) ?stored[id]]);
 }
 
 Future<List<LibraryItem>> onRepeatSongsOf(Ref ref) async {

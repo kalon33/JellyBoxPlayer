@@ -42,6 +42,9 @@ import 'package:jplayer/src/providers/base_url_provider.dart';
 import 'package:jplayer/src/providers/player_provider.dart';
 import 'package:jplayer/src/providers/profile_gate_provider.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/language_provider.dart';
 
 class MediaKeyHandler {
   static const MethodChannel _channel = MethodChannel('mediakeys_proxy');
@@ -136,24 +139,19 @@ class _AppState extends ConsumerState<App>
   void onWindowMoved() {
     if (!_tracksWindowPlacement) return;
     _moveTimer?.cancel();
-    _moveTimer = Timer(
-      const Duration(seconds: 2),
-      () async {
-        _moveTimer = null;
-        if (supportsWindowFullscreen && await windowManager.isFullScreen()) {
-          return;
-        }
-        if (await windowManager.isMinimized()) return;
-        final position = await windowManager.getPosition();
+    _moveTimer = Timer(const Duration(seconds: 2), () async {
+      _moveTimer = null;
+      if (supportsWindowFullscreen && await windowManager.isFullScreen()) {
+        return;
+      }
+      if (await windowManager.isMinimized()) return;
+      final position = await windowManager.getPosition();
+      if (!mounted) return;
+      ref.read(sharedPreferencesProvider).whenData((prefs) {
         if (!mounted) return;
-        ref.read(sharedPreferencesProvider).whenData((prefs) {
-          if (!mounted) return;
-          unawaited(
-            WindowPlacementStorage(prefs).saveWindowPosition(position),
-          );
-        });
-      },
-    );
+        unawaited(WindowPlacementStorage(prefs).saveWindowPosition(position));
+      });
+    });
   }
 
   void _checkDayRollover() {
@@ -202,21 +200,18 @@ class _AppState extends ConsumerState<App>
   void didChangeMetrics() {
     if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
       _resizeTimer?.cancel();
-      _resizeTimer = Timer(
-        const Duration(seconds: 2),
-        () async {
-          _resizeTimer = null;
-          if (supportsWindowFullscreen && await windowManager.isFullScreen()) {
-            return;
-          }
-          ref.read(sharedPreferencesProvider).whenData((prefs) {
-            if (!mounted) return;
-            unawaited(
-              WindowPlacementStorage(prefs).saveWindowSize(context.size!),
-            );
-          });
-        },
-      );
+      _resizeTimer = Timer(const Duration(seconds: 2), () async {
+        _resizeTimer = null;
+        if (supportsWindowFullscreen && await windowManager.isFullScreen()) {
+          return;
+        }
+        ref.read(sharedPreferencesProvider).whenData((prefs) {
+          if (!mounted) return;
+          unawaited(
+            WindowPlacementStorage(prefs).saveWindowSize(context.size!),
+          );
+        });
+      });
     }
   }
 
@@ -315,26 +310,23 @@ class _AppState extends ConsumerState<App>
       theme: _skin.theme(ref),
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
-        DefaultWidgetsLocalizations.delegate,
-        DefaultMaterialLocalizations.delegate,
-        DefaultCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
         S.delegate,
       ],
-      supportedLocales: S.delegate.supportedLocales,
+      locale: Locale(ref.watch(languageCodeProvider)),
+      supportedLocales: AppLanguage.supported,
       routerConfig: _router,
       builder: (context, child) {
         final theme = Theme.of(context);
 
-        SystemChrome.setSystemUIOverlayStyle(
-          switch (theme.brightness) {
-            Brightness.dark => SystemUiOverlayStyle.light,
-            Brightness.light => SystemUiOverlayStyle.dark,
-          },
-        );
+        SystemChrome.setSystemUIOverlayStyle(switch (theme.brightness) {
+          Brightness.dark => SystemUiOverlayStyle.light,
+          Brightness.light => SystemUiOverlayStyle.dark,
+        });
 
-        final content = PlaybackKeyboardShortcuts(
-          child: _skin.wrapApp(child!),
-        );
+        final content = PlaybackKeyboardShortcuts(child: _skin.wrapApp(child!));
         final body = switch (Platform.operatingSystem) {
           'linux' || 'macos' || 'windows' => BackInput(
             onBack: () => unawaited(_router.routerDelegate.popRoute()),

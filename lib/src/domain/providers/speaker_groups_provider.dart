@@ -254,11 +254,7 @@ class SpeakerGroupsNotifier extends StateNotifier<SpeakerGroupsState> {
     ]);
     if (!mounted) return;
 
-    state = state.copyWith(
-      topology: topology,
-      volumes: volumes,
-      loaded: true,
-    );
+    state = state.copyWith(topology: topology, volumes: volumes, loaded: true);
     _syncActive();
     unawaited(_describeMissing(topology));
   }

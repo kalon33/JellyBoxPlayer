@@ -29,13 +29,10 @@ void main() {
       ..write('[LocalTarget] retrying the queue, attempt 1');
     await log.flush();
 
-    expect(
-      await logFile().readAsLines(),
-      [
-        '2026-10-13 08:05:07.040 [LocalTarget] load failed: no network',
-        '2026-10-13 08:05:07.041 [LocalTarget] retrying the queue, attempt 1',
-      ],
-    );
+    expect(await logFile().readAsLines(), [
+      '2026-10-13 08:05:07.040 [LocalTarget] load failed: no network',
+      '2026-10-13 08:05:07.041 [LocalTarget] retrying the queue, attempt 1',
+    ]);
   });
 
   test('- keeps appending to a file left by the previous run', () async {

@@ -345,9 +345,7 @@ void main() {
     });
 
     test('- refuses to add a server that is already an account', () async {
-      final container = await start(
-        signedInTo(accountA, accounts: [accountA]),
-      );
+      final container = await start(signedInTo(accountA, accounts: [accountA]));
       signInServerId = 'A';
 
       final result = await container
@@ -429,31 +427,28 @@ void main() {
       expect(container.read(authProvider).value, isTrue);
     });
 
-    test(
-      '- logging out of the active server opens the next one on its first '
-      'library when it has none saved',
-      () async {
-        const accountC = ServerAccount(
-          serverId: 'C',
-          serverType: ServerType.jellyfin,
-          url: 'http://c.local',
-          userId: 'user-c',
-          token: 'token-c',
-        );
-        final container = await start(
-          signedInTo(accountA, accounts: [accountA, accountC]),
-          prefs: {'library_id': 'lib-a'},
-        );
+    test('- logging out of the active server opens the next one on its first '
+        'library when it has none saved', () async {
+      const accountC = ServerAccount(
+        serverId: 'C',
+        serverType: ServerType.jellyfin,
+        url: 'http://c.local',
+        userId: 'user-c',
+        token: 'token-c',
+      );
+      final container = await start(
+        signedInTo(accountA, accounts: [accountA, accountC]),
+        prefs: {'library_id': 'lib-a'},
+      );
 
-        await container.read(authProvider.notifier).removeAccount(accountA.key);
+      await container.read(authProvider.notifier).removeAccount(accountA.key);
 
-        final prefs = await SharedPreferences.getInstance();
-        expect(await storage.read(key: 'serverId'), 'C');
-        expect(prefs.getString('library_id'), 'first-lib');
-        expect(accountOf(container, 'C').libraryId, 'first-lib');
-        expect(container.read(authProvider).value, isTrue);
-      },
-    );
+      final prefs = await SharedPreferences.getInstance();
+      expect(await storage.read(key: 'serverId'), 'C');
+      expect(prefs.getString('library_id'), 'first-lib');
+      expect(accountOf(container, 'C').libraryId, 'first-lib');
+      expect(container.read(authProvider).value, isTrue);
+    });
 
     test(
       '- removing the last account signs out but keeps app-wide keys',
@@ -514,10 +509,7 @@ void main() {
         }
         final prefs = await SharedPreferences.getInstance();
         expect(prefs.getString('scrobble_pending_listenbrainz'), isNull);
-        expect(
-          prefs.getString('scrobble_pending_listenbrainz.$profile'),
-          '[]',
-        );
+        expect(prefs.getString('scrobble_pending_listenbrainz.$profile'), '[]');
       },
     );
 
@@ -599,26 +591,23 @@ void main() {
       },
     );
 
-    test(
-      '- signs out when the tunnel rejects the token as well',
-      () async {
-        final container = await start({
-          ...signedInTo(accountA, accounts: [accountA]),
-          'relayUrl': 'https://a.tunnel.jellybox.app',
-        });
-        status = 401;
+    test('- signs out when the tunnel rejects the token as well', () async {
+      final container = await start({
+        ...signedInTo(accountA, accounts: [accountA]),
+        'relayUrl': 'https://a.tunnel.jellybox.app',
+      });
+      status = 401;
 
-        await expectLater(
-          container.read(dioProvider).get<void>('http://a.local/Items'),
-          throwsA(isA<DioException>()),
-        );
-        await pumpEventQueue();
+      await expectLater(
+        container.read(dioProvider).get<void>('http://a.local/Items'),
+        throwsA(isA<DioException>()),
+      );
+      await pumpEventQueue();
 
-        expect(container.read(authProvider).value, isFalse);
-        expect(accountOf(container, 'A').needsReauth, isTrue);
-        expect(await storage.read(key: 'authToken'), isNull);
-      },
-    );
+      expect(container.read(authProvider).value, isFalse);
+      expect(accountOf(container, 'A').needsReauth, isTrue);
+      expect(await storage.read(key: 'authToken'), isNull);
+    });
 
     test('- ignores a 401 from a server that is no longer active', () async {
       final container = await start(
@@ -661,13 +650,11 @@ void main() {
     });
 
     test('- signing in again clears the expired flag', () async {
-      final container = await start(
-        {
-          AccountStore.storageKey: jsonEncode([
-            accountA.copyWith(needsReauth: true).toJson(),
-          ]),
-        },
-      );
+      final container = await start({
+        AccountStore.storageKey: jsonEncode([
+          accountA.copyWith(needsReauth: true).toJson(),
+        ]),
+      });
       signInServerId = 'A';
 
       final result = await container
@@ -803,10 +790,7 @@ void main() {
     test(
       '- with the setting off, a restart opens the last profile and asks',
       () async {
-        final container = await start(
-          twoPeople(),
-          prefs: loginToLastOff,
-        );
+        final container = await start(twoPeople(), prefs: loginToLastOff);
 
         expect(container.read(authProvider).value, isTrue);
         expect(container.read(activeAccountKeyProvider), anna.key);
@@ -815,10 +799,7 @@ void main() {
     );
 
     test('- picking another profile switches to it', () async {
-      final container = await start(
-        twoPeople(),
-        prefs: loginToLastOff,
-      );
+      final container = await start(twoPeople(), prefs: loginToLastOff);
 
       await container.read(authProvider.notifier).switchTo(ben.key);
 
@@ -827,10 +808,7 @@ void main() {
     });
 
     test('- picking the last profile keeps its session', () async {
-      final container = await start(
-        twoPeople(),
-        prefs: loginToLastOff,
-      );
+      final container = await start(twoPeople(), prefs: loginToLastOff);
 
       await container.read(authProvider.notifier).switchTo(anna.key);
 
@@ -840,9 +818,7 @@ void main() {
     });
 
     test('- with the setting on, nobody is asked', () async {
-      final container = await start(
-        twoPeople(),
-      );
+      final container = await start(twoPeople());
 
       expect(container.read(profilePickerPendingProvider), isFalse);
     });
@@ -874,10 +850,9 @@ void main() {
 
         await container.read(authProvider.notifier).removeAccount(ben.key);
 
-        expect(
-          container.read(profilesProvider).map((profile) => profile.id),
-          ['anna'],
-        );
+        expect(container.read(profilesProvider).map((profile) => profile.id), [
+          'anna',
+        ]);
         expect(
           await storage.read(key: 'listenbrainz_token.profile.ben'),
           isNull,
@@ -913,9 +888,7 @@ void main() {
     });
 
     test('- adding a server keeps it in the same profile', () async {
-      final container = await start(
-        signedInTo(accountA, accounts: [accountA]),
-      );
+      final container = await start(signedInTo(accountA, accounts: [accountA]));
 
       await container
           .read(authProvider.notifier)

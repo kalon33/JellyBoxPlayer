@@ -44,10 +44,7 @@ Future<List<LibraryItem>> loadGeneratedPlaylistSongs(
 
   final songs = await ref
       .read(mediaServerClientProvider)
-      .getGeneratedPlaylistSongs(
-        playlistId: playlistId,
-        libraryId: libraryId,
-      );
+      .getGeneratedPlaylistSongs(playlistId: playlistId, libraryId: libraryId);
 
   await database.saveSongs(
     songs,

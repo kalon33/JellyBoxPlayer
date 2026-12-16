@@ -140,11 +140,7 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
                       child: DownloadBadgeIcon(item: widget.album),
                     ),
                   if (widget.onPlayPressed != null)
-                    Positioned(
-                      right: 8,
-                      bottom: 8,
-                      child: _playButton(40),
-                    ),
+                    Positioned(right: 8, bottom: 8, child: _playButton(40)),
                 ],
               ),
             ),
@@ -214,12 +210,11 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
     maxLines: 1,
   );
 
-  bool get _isSourcePlaying => switch (ref.watch(
-    queueSourceStatus(widget.album.id),
-  )) {
-    PlaybackStatus.playing || PlaybackStatus.buffering => true,
-    _ => false,
-  };
+  bool get _isSourcePlaying =>
+      switch (ref.watch(queueSourceStatus(widget.album.id))) {
+        PlaybackStatus.playing || PlaybackStatus.buffering => true,
+        _ => false,
+      };
 
   Widget _playButton(double size) {
     final isVisible = _isHovered || _isPlayLoading || _isSourcePlaying;

@@ -40,9 +40,7 @@ class TvFocusable extends StatefulWidget {
     LogicalKeyboardKey.gameButtonA,
   };
 
-  static final menuKeys = <LogicalKeyboardKey>{
-    LogicalKeyboardKey.contextMenu,
-  };
+  static final menuKeys = <LogicalKeyboardKey>{LogicalKeyboardKey.contextMenu};
 
   @override
   State<TvFocusable> createState() => _TvFocusableState();

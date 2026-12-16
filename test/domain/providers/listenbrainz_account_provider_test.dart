@@ -113,16 +113,10 @@ void main() {
     expect(account.userName, 'alex');
     expect(account.token, 'good');
     verify(
-      () => storage.write(
-        key: ProfileSecrets.listenBrainzToken,
-        value: 'good',
-      ),
+      () => storage.write(key: ProfileSecrets.listenBrainzToken, value: 'good'),
     ).called(1);
     verify(
-      () => storage.write(
-        key: ProfileSecrets.listenBrainzUser,
-        value: 'alex',
-      ),
+      () => storage.write(key: ProfileSecrets.listenBrainzUser, value: 'alex'),
     ).called(1);
   });
 
@@ -294,10 +288,7 @@ void main() {
     await container.read(listenBrainzAccountProvider.notifier).connect('good');
 
     signInAs('ben');
-    expect(
-      (await settled(container)).status,
-      ListenBrainzStatus.disconnected,
-    );
+    expect((await settled(container)).status, ListenBrainzStatus.disconnected);
 
     signInAs('anna');
     final anna = await settled(container);

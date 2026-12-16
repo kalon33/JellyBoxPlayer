@@ -11,6 +11,7 @@ import 'package:jplayer/src/data/storages/playback_storage.dart';
 import 'package:jplayer/src/data/storages/playlist_cover_database.dart';
 import 'package:jplayer/src/data/storages/playlist_cover_files.dart';
 import 'package:jplayer/src/data/storages/queue_cache_database.dart';
+import 'package:jplayer/src/data/storages/podcast_database.dart';
 import 'package:jplayer/src/data/storages/resume_point_database.dart';
 import 'package:jplayer/src/data/storages/smart_playlist_database.dart';
 
@@ -49,6 +50,7 @@ class ServerDataCleaner {
     await PlayHistoryDatabase(_database, userId: userId).deleteForUser();
     await PinsDatabase(_database, userId: userId).deleteForUser();
     await ResumePointDatabase(_database, userId: userId).deleteForUser();
+    await PodcastDatabase(_database, userId: userId).deleteForUser();
     await SmartPlaylistDatabase(_database, userId: userId).deleteForUser();
     final covers = PlaylistCoverDatabase(_database, userId: userId);
     for (final cover in await covers.all()) {
@@ -81,6 +83,7 @@ class ServerDataCleaner {
     await PlayHistoryDatabase(_database).deleteAll();
     await PinsDatabase(_database).deleteAll();
     await ResumePointDatabase(_database).deleteAll();
+    await PodcastDatabase(_database).deleteAll();
     await PlaylistCoverDatabase(_database).deleteAll();
     await SmartPlaylistDatabase(_database).deleteAll();
     await PlaybackStorage().clearLegacy(_serverId);

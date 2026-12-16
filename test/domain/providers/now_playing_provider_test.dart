@@ -73,11 +73,7 @@ void main() {
     });
 
     test('- falls back to the cover of the song own album', () {
-      final item = mediaItemFor(
-        coverlessSong,
-        album: ownAlbum,
-        images: images,
-      );
+      final item = mediaItemFor(coverlessSong, album: ownAlbum, images: images);
 
       expect(item.artUri, albumCover);
     });

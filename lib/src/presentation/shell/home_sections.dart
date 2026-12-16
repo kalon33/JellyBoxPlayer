@@ -6,6 +6,7 @@ import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/presentation/shell/item_actions.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 enum HomeSectionId {
   recentlyAdded,
@@ -81,7 +82,7 @@ List<HomeSection> homeSections(
   Future<void> play(LibraryItem item) async {
     final result = await ref.read(setPlaybackProvider.notifier).playItem(item);
     if (result == SetPlaybackResult.empty) {
-      notify('Nothing to play in "${item.name}"');
+      notify(tr('Nothing to play in "{name}"', {'name': item.name}));
     }
   }
 
@@ -89,7 +90,7 @@ List<HomeSection> homeSections(
     final point = ref.read(resumePointProvider(item.id));
     if (point == null) return;
     if (!await resumeSetPlayback(ref, point)) {
-      notify('Nothing to resume in "${point.item.name}"');
+      notify(tr('Nothing to resume in "{name}"', {'name': point.item.name}));
     }
   }
 

@@ -56,10 +56,7 @@ class _ClickableWidgetState extends State<ClickableWidget> {
             : MouseCursor.defer,
         onHover: (_) => _setActive(true),
         onExit: (_) => _setActive(false),
-        child: GestureDetector(
-          onTap: widget.onPressed,
-          child: child,
-        ),
+        child: GestureDetector(onTap: widget.onPressed, child: child),
       );
     } else {
       return GestureDetector(

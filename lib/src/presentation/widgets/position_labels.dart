@@ -5,17 +5,11 @@ import 'package:jplayer/src/domain/providers/player_bar_provider.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 
 class PositionLabels extends ConsumerWidget {
-  const PositionLabels({
-    this.fontSize = 13,
-    this.middle,
-    super.key,
-  }) : _followsBar = false;
+  const PositionLabels({this.fontSize = 13, this.middle, super.key})
+    : _followsBar = false;
 
-  const PositionLabels.bar({
-    this.fontSize = 13,
-    this.middle,
-    super.key,
-  }) : _followsBar = true;
+  const PositionLabels.bar({this.fontSize = 13, this.middle, super.key})
+    : _followsBar = true;
 
   final bool _followsBar;
 

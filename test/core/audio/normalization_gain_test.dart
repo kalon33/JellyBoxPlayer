@@ -4,10 +4,7 @@ import 'package:jplayer/src/core/enums/enums.dart';
 
 void main() {
   test('off ignores the gain', () {
-    expect(
-      normalizationFactor(VolumeNormalization.off, trackGain: -6),
-      1,
-    );
+    expect(normalizationFactor(VolumeNormalization.off, trackGain: -6), 1);
   });
 
   test('track mode aims 4 dB above the server target', () {

@@ -140,10 +140,7 @@ void main() {
   test('leaves a live listener alone', () async {
     final proxied = await proxy.resolve(originBase.resolve('/Audio/1/x.flac'));
 
-    expect(
-      await proxy.ensureListening(),
-      (port: proxied.port, rebound: false),
-    );
+    expect(await proxy.ensureListening(), (port: proxied.port, rebound: false));
   });
 
   test('forwards range requests and partial responses', () async {
@@ -318,9 +315,7 @@ void main() {
     }
 
     test('joins the location with the live endpoint per request', () async {
-      final uri = await proxy.forLocation(
-        Uri.parse('Audio/1/x.flac?ApiKey=k'),
-      );
+      final uri = await proxy.forLocation(Uri.parse('Audio/1/x.flac?ApiKey=k'));
 
       expect(uri.host, '127.0.0.1');
       expect(uri.toString(), isNot(contains(':${origin.port}')));
@@ -418,9 +413,8 @@ void main() {
       final lines = const LineSplitter().convert(body);
       final segments = lines.where((line) => !line.startsWith('#')).toList();
 
-      String locationOf(String line) => utf8.decode(
-        base64Url.decode(Uri.parse(line).queryParameters['l']!),
-      );
+      String locationOf(String line) =>
+          utf8.decode(base64Url.decode(Uri.parse(line).queryParameters['l']!));
       expect(segments, hasLength(2));
       expect(locationOf(segments[0]), 'Audio/1/hls1/main/0.mp4');
       expect(locationOf(segments[1]), 'hls1/main/1.mp4');

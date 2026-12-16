@@ -1,13 +1,14 @@
 import 'package:jplayer/src/data/backend/library_query.dart';
 import 'package:jplayer/src/domain/models/library_item/item_kind.dart';
 import 'package:jplayer/src/domain/models/library_item/library_item.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 abstract final class LibrarySelection {
   static const allLibrariesId = 'all-libraries';
 
-  static const allLibraries = LibraryItem(
+  static LibraryItem get allLibraries => LibraryItem(
     id: allLibrariesId,
-    name: 'All libraries',
+    name: tr('All libraries'),
     kind: ItemKind.library,
     collectionType: 'music',
   );
@@ -15,10 +16,7 @@ abstract final class LibrarySelection {
   static List<LibraryItem> choices(
     List<LibraryItem> libraries, {
     required bool includeAll,
-  }) => [
-    if (includeAll && libraries.length > 1) allLibraries,
-    ...libraries,
-  ];
+  }) => [if (includeAll && libraries.length > 1) allLibraries, ...libraries];
 
   static LibraryItem? of(Iterable<LibraryItem> chosen, {required int total}) {
     final unique = {for (final library in chosen) library.id: library};

@@ -31,9 +31,7 @@ class _PositionSliderState extends ConsumerState<PositionSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final snowman = ref.watch(
-      seasonalEffectProvider(SeasonalEffect.snowman),
-    );
+    final snowman = ref.watch(seasonalEffectProvider(SeasonalEffect.snowman));
     if (widget._followsBar) {
       final progress = ref.watch(barProgressProvider);
       return Offstage(
@@ -145,9 +143,7 @@ class SeekBarState extends State<SeekBar> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    _sliderThemeData = SliderTheme.of(context).copyWith(
-      trackHeight: 2,
-    );
+    _sliderThemeData = SliderTheme.of(context).copyWith(trackHeight: 2);
   }
 
   double _trackThumb(double width, double value) {
@@ -389,9 +385,9 @@ class _HoverTimeBubble extends StatelessWidget {
       padding: Themes.tooltipPadding,
       child: Text(
         label,
-        style: Themes.tooltipTextStyle(context).copyWith(
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+        style: Themes.tooltipTextStyle(
+          context,
+        ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       ),
     ),
   );

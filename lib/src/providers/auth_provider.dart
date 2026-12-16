@@ -43,6 +43,7 @@ import 'package:jplayer/src/providers/download_service_provider.dart';
 import 'package:jplayer/src/providers/profile_gate_provider.dart';
 import 'package:jplayer/src/providers/server_addresses_provider.dart';
 import 'package:jplayer/src/providers/session_providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class AuthNotifier extends AsyncNotifier<bool?> {
   AuthNotifier() {
@@ -81,17 +82,18 @@ class AuthNotifier extends AsyncNotifier<bool?> {
   bool _recheckingSession = false;
   _QuickConnectSession? _quickConnect;
 
-  static const serverUnreachableError =
-      'Server is not accessible. Check the server URL and your connection.';
-  static const invalidCredentialsError = 'Incorrect login or password';
-  static const untrustedCertificateError =
-      "The server's security certificate is not trusted.";
-  static const quickConnectUnavailableError =
-      'Quick Connect is not available on this server.';
-  static const quickConnectExpiredError =
-      'The Quick Connect code expired. Try again.';
+  static String get serverUnreachableError =>
+      tr('Server is not accessible. Check the server URL and your connection.');
+  static String get invalidCredentialsError =>
+      tr('Incorrect login or password');
+  static String get untrustedCertificateError =>
+      tr("The server's security certificate is not trusted.");
+  static String get quickConnectUnavailableError =>
+      tr('Quick Connect is not available on this server.');
+  static String get quickConnectExpiredError =>
+      tr('The Quick Connect code expired. Try again.');
   static const quickConnectCancelled = 'quick-connect-cancelled';
-  static const alreadyAddedError = 'This server is already added.';
+  static String get alreadyAddedError => tr('This server is already added.');
 
   static const _sessionValidationTimeout = Duration(seconds: 6);
   static const _quickConnectPollInterval = Duration(seconds: 3);
@@ -542,9 +544,7 @@ class AuthNotifier extends AsyncNotifier<bool?> {
   }
 
   Future<AsyncValue<bool>> _restoreInto(ServerAccount account) async {
-    final restored = await AsyncValue.guard(
-      () => _restoreSession(account.url),
-    );
+    final restored = await AsyncValue.guard(() => _restoreSession(account.url));
     if (restored.valueOrNull == true && account.libraryId == null) {
       await _selectFirstLibrary(account.key);
     }
@@ -1072,10 +1072,7 @@ class AuthNotifier extends AsyncNotifier<bool?> {
     for (final MapEntry(key: serverId, value: userIds) in users.entries) {
       if (userIds.length != 1) continue;
       try {
-        await database.claimUnowned(
-          serverId: serverId,
-          userId: userIds.single,
-        );
+        await database.claimUnowned(serverId: serverId, userId: userIds.single);
       } on Object {
         continue;
       }
@@ -1245,9 +1242,9 @@ class AuthNotifier extends AsyncNotifier<bool?> {
 
   void _removeAuthHeader() {
     for (final serverType in ServerType.values) {
-      _authHeadersOf(serverType).managedKeys.forEach(
-        _client.options.headers.remove,
-      );
+      _authHeadersOf(
+        serverType,
+      ).managedKeys.forEach(_client.options.headers.remove);
     }
 
     if (kDebugMode) _notifyDeveloper();

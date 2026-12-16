@@ -22,6 +22,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../app_wrapper.dart';
 import '../../provider_container.dart';
+
 import 'package:jplayer/src/data/backend/library_query.dart';
 
 class MockMediaServerClient extends Mock implements MediaServerClient {}
@@ -136,149 +137,134 @@ void main() {
     ).thenAnswer((_) async => mockAppearsOn);
     when(() => mockUser.userId).thenReturn(mockUserId);
     when(
-      () => mockMediaServerClient.getItem(
-        mockArtist.id,
-        kind: ItemKind.artist,
-      ),
+      () => mockMediaServerClient.getItem(mockArtist.id, kind: ItemKind.artist),
     ).thenAnswer((_) async => mockArtist);
   });
 
   group('ArtistPage', () {
-    testWidgets(
-      '- displays artist details',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(artist: mockArtist));
-        await widgetTester.pump(Duration.zero);
-        expect(find.text(mockArtist.name), findsAtLeastNWidgets(1));
-        expect(find.text('Read more'), findsNothing);
-      },
-    );
+    testWidgets('- displays artist details', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT(artist: mockArtist));
+      await widgetTester.pump(Duration.zero);
+      expect(find.text(mockArtist.name), findsAtLeastNWidgets(1));
+      expect(find.text('Read more'), findsNothing);
+    });
 
-    testWidgets(
-      '- a long biography shows two lines and expands on Read more',
-      (widgetTester) async {
-        final bio = List.filled(20, 'Formed in a garage.').join(' ');
-        final artist = mockArtist.copyWith(overview: bio);
-        await widgetTester.pumpWidget(getWidgetUT(artist: artist));
-        await widgetTester.pump(Duration.zero);
-        expect(find.text(bio), findsOneWidget);
-        expect(find.byType(SelectableText), findsNothing);
+    testWidgets('- a long biography shows two lines and expands on Read more', (
+      widgetTester,
+    ) async {
+      final bio = List.filled(20, 'Formed in a garage.').join(' ');
+      final artist = mockArtist.copyWith(overview: bio);
+      await widgetTester.pumpWidget(getWidgetUT(artist: artist));
+      await widgetTester.pump(Duration.zero);
+      expect(find.text(bio), findsOneWidget);
+      expect(find.byType(SelectableText), findsNothing);
 
-        await widgetTester.tap(find.text('Read more'));
-        await widgetTester.pump();
+      await widgetTester.tap(find.text('Read more'));
+      await widgetTester.pump();
 
-        expect(find.byType(SelectableText), findsOneWidget);
-        expect(find.text('Read less'), findsOneWidget);
+      expect(find.byType(SelectableText), findsOneWidget);
+      expect(find.text('Read less'), findsOneWidget);
 
-        await widgetTester.tap(find.text('Read less'));
-        await widgetTester.pump();
+      await widgetTester.tap(find.text('Read less'));
+      await widgetTester.pump();
 
-        expect(find.byType(SelectableText), findsNothing);
-        expect(find.text('Read more'), findsOneWidget);
-      },
-    );
+      expect(find.byType(SelectableText), findsNothing);
+      expect(find.text('Read more'), findsOneWidget);
+    });
 
-    testWidgets(
-      '- displays list of albums',
-      (widgetTester) async {
-        when(
-          () => mockGetAlbums(contributingArtistIds: mockArtist.id),
-        ).thenAnswer((_) async => mockAppearsOn.copyWith(items: const []));
-        await widgetTester.pumpWidget(getWidgetUT(artist: mockArtist));
-        await widgetTester.pump(Duration.zero);
-        await widgetTester.scrollUntilVisible(find.text('Albums'), 200);
-        await widgetTester.pump();
-        final albumUT = mockAlbums.items.first;
-        final albumFinder = find.byType(AlbumView);
-        expect(albumFinder, findsWidgets);
-        expect(
-          find.descendant(of: albumFinder, matching: find.text(albumUT.name)),
-          findsOneWidget,
-        );
-        expect(find.text('Newest release'), findsNothing);
-        expect(find.text('Albums'), findsOneWidget);
-        expect(find.text('Appears On'), findsNothing);
-      },
-    );
+    testWidgets('- displays list of albums', (widgetTester) async {
+      when(
+        () => mockGetAlbums(contributingArtistIds: mockArtist.id),
+      ).thenAnswer((_) async => mockAppearsOn.copyWith(items: const []));
+      await widgetTester.pumpWidget(getWidgetUT(artist: mockArtist));
+      await widgetTester.pump(Duration.zero);
+      await widgetTester.scrollUntilVisible(find.text('Albums'), 200);
+      await widgetTester.pump();
+      final albumUT = mockAlbums.items.first;
+      final albumFinder = find.byType(AlbumView);
+      expect(albumFinder, findsWidgets);
+      expect(
+        find.descendant(of: albumFinder, matching: find.text(albumUT.name)),
+        findsOneWidget,
+      );
+      expect(find.text('Newest release'), findsNothing);
+      expect(find.text('Albums'), findsOneWidget);
+      expect(find.text('Appears On'), findsNothing);
+    });
 
-    testWidgets(
-      '- displays list of appears on',
-      (widgetTester) async {
-        when(
-          () => mockGetAlbums(artistIds: [mockArtist.id]),
-        ).thenAnswer((_) async => mockAlbums.copyWith(items: const []));
-        await widgetTester.pumpWidget(getWidgetUT(artist: mockArtist));
-        await widgetTester.pump(Duration.zero);
-        await widgetTester.scrollUntilVisible(find.text('Appears On'), 200);
-        await widgetTester.pump();
-        final albumUT = mockAppearsOn.items.first;
-        final albumFinder = find.byType(AlbumView);
-        expect(albumFinder, findsWidgets);
-        expect(
-          find.descendant(of: albumFinder, matching: find.text(albumUT.name)),
-          findsOneWidget,
-        );
-        expect(find.text('Appears On'), findsOneWidget);
-        expect(find.text('Albums'), findsNothing);
-      },
-    );
+    testWidgets('- displays list of appears on', (widgetTester) async {
+      when(
+        () => mockGetAlbums(artistIds: [mockArtist.id]),
+      ).thenAnswer((_) async => mockAlbums.copyWith(items: const []));
+      await widgetTester.pumpWidget(getWidgetUT(artist: mockArtist));
+      await widgetTester.pump(Duration.zero);
+      await widgetTester.scrollUntilVisible(find.text('Appears On'), 200);
+      await widgetTester.pump();
+      final albumUT = mockAppearsOn.items.first;
+      final albumFinder = find.byType(AlbumView);
+      expect(albumFinder, findsWidgets);
+      expect(
+        find.descendant(of: albumFinder, matching: find.text(albumUT.name)),
+        findsOneWidget,
+      );
+      expect(find.text('Appears On'), findsOneWidget);
+      expect(find.text('Albums'), findsNothing);
+    });
 
-    testWidgets(
-      '- hidden popular songs are never requested or shown',
-      (widgetTester) async {
-        when(
-          () => mockMediaServerClient.getTopSongs(any()),
-        ).thenAnswer((_) async => mockAlbums.items);
-        await widgetTester.pumpWidget(
-          getWidgetUT(
-            artist: mockArtist,
-            overrides: [
-              settingProvider(
-                AppSetting.artistPopularHidden,
-              ).overrideWithValue(true),
-            ],
-          ),
-        );
-        await widgetTester.pump(Duration.zero);
-        verifyNever(() => mockMediaServerClient.getTopSongs(any()));
-        expect(find.text('Popular'), findsNothing);
-        expect(find.text('Newest release'), findsNothing);
-      },
-    );
+    testWidgets('- hidden popular songs are never requested or shown', (
+      widgetTester,
+    ) async {
+      when(
+        () => mockMediaServerClient.getTopSongs(any()),
+      ).thenAnswer((_) async => mockAlbums.items);
+      await widgetTester.pumpWidget(
+        getWidgetUT(
+          artist: mockArtist,
+          overrides: [
+            settingProvider(
+              AppSetting.artistPopularHidden,
+            ).overrideWithValue(true),
+          ],
+        ),
+      );
+      await widgetTester.pump(Duration.zero);
+      verifyNever(() => mockMediaServerClient.getTopSongs(any()));
+      expect(find.text('Popular'), findsNothing);
+      expect(find.text('Newest release'), findsNothing);
+    });
 
-    testWidgets(
-      '- list layout shows albums as rows with their year',
-      (widgetTester) async {
-        when(
-          () => mockGetAlbums(contributingArtistIds: mockArtist.id),
-        ).thenAnswer((_) async => mockAppearsOn.copyWith(items: const []));
-        await widgetTester.pumpWidget(
-          getWidgetUT(
-            artist: mockArtist,
-            overrides: [
-              artistAlbumLayoutProvider.overrideWithValue(BrowseLayout.rows),
-            ],
-          ),
-        );
-        await widgetTester.pump(Duration.zero);
-        await widgetTester.scrollUntilVisible(find.text('Albums'), 200);
-        await widgetTester.pump();
-        final albumUT = mockAlbums.items.first;
-        final rowFinder = find.byType(ItemRowView);
-        expect(find.byType(AlbumView), findsNothing);
-        expect(
-          find.descendant(of: rowFinder, matching: find.text(albumUT.name)),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: rowFinder,
-            matching: find.text(albumUT.productionYear.toString()),
-          ),
-          findsWidgets,
-        );
-      },
-    );
+    testWidgets('- list layout shows albums as rows with their year', (
+      widgetTester,
+    ) async {
+      when(
+        () => mockGetAlbums(contributingArtistIds: mockArtist.id),
+      ).thenAnswer((_) async => mockAppearsOn.copyWith(items: const []));
+      await widgetTester.pumpWidget(
+        getWidgetUT(
+          artist: mockArtist,
+          overrides: [
+            artistAlbumLayoutProvider.overrideWithValue(BrowseLayout.rows),
+          ],
+        ),
+      );
+      await widgetTester.pump(Duration.zero);
+      await widgetTester.scrollUntilVisible(find.text('Albums'), 200);
+      await widgetTester.pump();
+      final albumUT = mockAlbums.items.first;
+      final rowFinder = find.byType(ItemRowView);
+      expect(find.byType(AlbumView), findsNothing);
+      expect(
+        find.descendant(of: rowFinder, matching: find.text(albumUT.name)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: rowFinder,
+          matching: find.text(albumUT.productionYear.toString()),
+        ),
+        findsWidgets,
+      );
+    });
 
     testWidgets(
       '- list rows show year, song count and length in the subtitle',
@@ -316,39 +302,38 @@ void main() {
       },
     );
 
-    testWidgets(
-      '- list layout shows albums missing from the library as rows',
-      (widgetTester) async {
-        final key = (artistId: mockArtist.id, name: mockArtist.name);
-        final missing = CatalogAlbum(
-          source: 'catalog',
-          id: 'catalog-1',
-          title: 'Unowned EP',
-          releaseType: CatalogReleaseType.ep,
-          releaseDate: DateTime(2023, 11, 17),
-        );
-        await widgetTester.pumpWidget(
-          getWidgetUT(
-            artist: mockArtist,
-            overrides: [
-              artistAlbumLayoutProvider.overrideWithValue(BrowseLayout.rows),
-              catalogSourcesProvider.overrideWithValue([MockCatalogSource()]),
-              missingAlbumsProvider(key).overrideWith((_) async => [missing]),
-              similarArtistsProvider(key).overrideWith((_) async => []),
-            ],
-          ),
-        );
-        await widgetTester.pump(Duration.zero);
-        await widgetTester.scrollUntilVisible(find.text('Unowned EP'), 200);
-        await widgetTester.pump();
-        final row = find.byType(ItemRowView);
-        expect(find.byType(CatalogAlbumCard), findsNothing);
-        expect(
-          find.descendant(of: row, matching: find.text('EP · 2023')),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('- list layout shows albums missing from the library as rows', (
+      widgetTester,
+    ) async {
+      final key = (artistId: mockArtist.id, name: mockArtist.name);
+      final missing = CatalogAlbum(
+        source: 'catalog',
+        id: 'catalog-1',
+        title: 'Unowned EP',
+        releaseType: CatalogReleaseType.ep,
+        releaseDate: DateTime(2023, 11, 17),
+      );
+      await widgetTester.pumpWidget(
+        getWidgetUT(
+          artist: mockArtist,
+          overrides: [
+            artistAlbumLayoutProvider.overrideWithValue(BrowseLayout.rows),
+            catalogSourcesProvider.overrideWithValue([MockCatalogSource()]),
+            missingAlbumsProvider(key).overrideWith((_) async => [missing]),
+            similarArtistsProvider(key).overrideWith((_) async => []),
+          ],
+        ),
+      );
+      await widgetTester.pump(Duration.zero);
+      await widgetTester.scrollUntilVisible(find.text('Unowned EP'), 200);
+      await widgetTester.pump();
+      final row = find.byType(ItemRowView);
+      expect(find.byType(CatalogAlbumCard), findsNothing);
+      expect(
+        find.descendant(of: row, matching: find.text('EP · 2023')),
+        findsOneWidget,
+      );
+    });
 
     for (final (label, size, stars) in [
       ('desktop', const Size(1400, 1000), false),
@@ -417,10 +402,7 @@ void main() {
             expect(restRect.top, greaterThanOrEqualTo(avatar.bottom - 0.5));
             if (hasHead) {
               final headRect = widgetTester.getRect(head);
-              expect(
-                '${widgetTester.widget<Text>(head).data} $restText',
-                bio,
-              );
+              expect('${widgetTester.widget<Text>(head).data} $restText', bio);
               expect(headRect.top, closeTo(excerptTop, 0.5));
               expect(headRect.left, greaterThan(avatar.right));
               expect(headRect.bottom, lessThanOrEqualTo(avatar.bottom));
@@ -444,53 +426,47 @@ void main() {
       );
     }
 
-    testWidgets(
-      '- shows the refreshed artist rating and saves a new one',
-      (widgetTester) async {
-        widgetTester.view
-          ..physicalSize = const Size(1400, 1000)
-          ..devicePixelRatio = 1;
-        addTearDown(widgetTester.view.reset);
-        when(
-          () => mockMediaServerClient.getItem(
-            mockArtist.id,
-            kind: ItemKind.artist,
-          ),
-        ).thenAnswer(
-          (_) async => mockArtist.copyWith(
-            userData: const PlaybackUserData(rating: 2),
-          ),
-        );
-        when(
-          () => mockMediaServerClient.setRating(any(), any()),
-        ).thenAnswer((_) async {});
-        await widgetTester.pumpWidget(
-          getWidgetUT(
-            artist: mockArtist,
-            overrides: [
-              ratingsEnabledProvider.overrideWith((_) => true),
-              isOfflineProvider.overrideWith((_) => false),
-            ],
-          ),
-        );
-        await widgetTester.pump(Duration.zero);
-        final stars = find.descendant(
-          of: find.byType(ArtistHeaderBody),
-          matching: find.byType(RatingStars),
-        );
-        expect(widgetTester.widget<RatingStars>(stars).rating, 2);
+    testWidgets('- shows the refreshed artist rating and saves a new one', (
+      widgetTester,
+    ) async {
+      widgetTester.view
+        ..physicalSize = const Size(1400, 1000)
+        ..devicePixelRatio = 1;
+      addTearDown(widgetTester.view.reset);
+      when(
+        () =>
+            mockMediaServerClient.getItem(mockArtist.id, kind: ItemKind.artist),
+      ).thenAnswer(
+        (_) async =>
+            mockArtist.copyWith(userData: const PlaybackUserData(rating: 2)),
+      );
+      when(
+        () => mockMediaServerClient.setRating(any(), any()),
+      ).thenAnswer((_) async {});
+      await widgetTester.pumpWidget(
+        getWidgetUT(
+          artist: mockArtist,
+          overrides: [
+            ratingsEnabledProvider.overrideWith((_) => true),
+            isOfflineProvider.overrideWith((_) => false),
+          ],
+        ),
+      );
+      await widgetTester.pump(Duration.zero);
+      final stars = find.descendant(
+        of: find.byType(ArtistHeaderBody),
+        matching: find.byType(RatingStars),
+      );
+      expect(widgetTester.widget<RatingStars>(stars).rating, 2);
 
-        final rect = widgetTester.getRect(stars);
-        await widgetTester.tapAt(
-          Offset(rect.left + rect.width * 0.7, rect.center.dy),
-        );
-        await widgetTester.pump();
+      final rect = widgetTester.getRect(stars);
+      await widgetTester.tapAt(
+        Offset(rect.left + rect.width * 0.7, rect.center.dy),
+      );
+      await widgetTester.pump();
 
-        verify(
-          () => mockMediaServerClient.setRating(mockArtist.id, 4),
-        ).called(1);
-        expect(widgetTester.widget<RatingStars>(stars).rating, 4);
-      },
-    );
+      verify(() => mockMediaServerClient.setRating(mockArtist.id, 4)).called(1);
+      expect(widgetTester.widget<RatingStars>(stars).rating, 4);
+    });
   });
 }

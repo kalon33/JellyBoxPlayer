@@ -102,9 +102,7 @@ void main() {
 
     expect(await ben.getDownloadedAlbums(), isEmpty);
     expect(await ben.isAlbumDownloaded(album.id), isFalse);
-    expect((await ben.getStandaloneSongs()).map((s) => s.item.id), [
-      single.id,
-    ]);
+    expect((await ben.getStandaloneSongs()).map((s) => s.item.id), [single.id]);
     expect(await ben.isSongDownloaded(albumSong.id), isFalse);
     expect(await ben.getDownloadedSongs(album.id), isEmpty);
   });
@@ -193,9 +191,7 @@ void main() {
     expect(directories, [album.id]);
     expect(ownFile.existsSync(), isFalse);
     expect(await anna.getDownloadedSongPath(albumSong.id), isNull);
-    expect((await ben.getStandaloneSongs()).map((s) => s.item.id), [
-      shared.id,
-    ]);
+    expect((await ben.getStandaloneSongs()).map((s) => s.item.id), [shared.id]);
     expect(await anna.getStandaloneSongs(), isEmpty);
   });
 
@@ -343,9 +339,7 @@ CREATE TABLE PlaylistSongs (
 
       await anna.claimUnowned(serverId: 'srv', userId: 'anna');
 
-      expect((await anna.getDownloadedAlbums()).map((a) => a.item.id), [
-        'al',
-      ]);
+      expect((await anna.getDownloadedAlbums()).map((a) => a.item.id), ['al']);
       expect((await anna.getDownloadedPlaylists()).map((p) => p.item.id), [
         playlist.id,
       ]);

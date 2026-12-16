@@ -13,6 +13,7 @@ import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/smart_playlist/save_as_playlist_form.dart';
 import 'package:jplayer/src/presentation/widgets/smart_playlist/smart_playlist_editor.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 Future<SmartPlaylist?> editSmartPlaylist(
   BuildContext context,
@@ -38,22 +39,24 @@ Future<bool> deleteSmartPlaylist(
   final confirmed = await showAppDialog<bool>(
     context,
     builder: (context) => AlertDialog.adaptive(
-      title: Text('Delete "${playlist.name}"?'),
+      title: Text(context.tr('Delete "{name}"?', {'name': playlist.name})),
       content: Text(
-        downloaded
-            ? 'Its rules and its downloads on this device are deleted. '
-                  'The songs stay in your library.'
-            : 'Its rules are deleted. The songs stay in your library.',
+        context.tr(
+          downloaded
+              ? 'Its rules and its downloads on this device are deleted. '
+                    'The songs stay in your library.'
+              : 'Its rules are deleted. The songs stay in your library.',
+        ),
       ),
       actions: [
         AdaptiveDialogAction(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
         AdaptiveDialogAction(
           onPressed: () => Navigator.of(context).pop(true),
           isDestructiveAction: true,
-          child: const Text('Delete'),
+          child: Text(context.tr('Delete')),
         ),
       ],
     ),
@@ -80,11 +83,13 @@ Future<bool> confirmEveryTimeRefresh(
       .isPlaylistDownloaded(playlist.id);
   if (!downloaded) return true;
   if (!context.mounted) return false;
-  const title = 'Keep the download?';
-  final message =
-      '"On opening" playlists change on every open, so their downloads '
-      "can't be updated. You can keep the songs of \"${playlist.name}\" "
-      'that are on this device now, or remove them.';
+  final title = context.tr('Keep the download?');
+  final message = context.tr(
+    '"On opening" playlists change on every open, so their downloads '
+    "can't be updated. You can keep the songs of \"{name}\" "
+    'that are on this device now, or remove them.',
+    {'name': playlist.name},
+  );
   final desktop = DeviceType.fromScreenSize(
     MediaQuery.sizeOf(context),
   ).isDesktop;
@@ -98,24 +103,24 @@ Future<bool> confirmEveryTimeRefresh(
           builder: (context) =>
               Theme.of(context).platform == TargetPlatform.macOS
               ? CupertinoAlertDialog(
-                  title: const Text(title),
+                  title: Text(title),
                   content: Text(message),
                   actions: [
                     CupertinoDialogAction(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Cancel'),
+                      child: Text(context.tr('Cancel')),
                     ),
                     CupertinoDialogAction(
                       onPressed: () =>
                           Navigator.of(context).pop(_KeepOrRemove.keep),
                       isDefaultAction: true,
-                      child: const Text('Keep download'),
+                      child: Text(context.tr('Keep download')),
                     ),
                     CupertinoDialogAction(
                       onPressed: () =>
                           Navigator.of(context).pop(_KeepOrRemove.remove),
                       isDestructiveAction: true,
-                      child: const Text('Remove download'),
+                      child: Text(context.tr('Remove download')),
                     ),
                   ],
                 )
@@ -155,19 +160,19 @@ class _KeepOrRemoveDialog extends StatelessWidget {
             TextButton(
               onPressed: pop,
               style: ModalFormActions.buttonStyle(context),
-              child: const Text('Cancel'),
+              child: Text(context.tr('Cancel')),
             ),
             TextButton(
               onPressed: () => pop(_KeepOrRemove.remove),
               style: ModalFormActions.buttonStyle(
                 context,
               ).copyWith(foregroundColor: WidgetStatePropertyAll(error)),
-              child: const Text('Remove download'),
+              child: Text(context.tr('Remove download')),
             ),
             TextButton(
               onPressed: () => pop(_KeepOrRemove.keep),
               style: ModalFormActions.buttonStyle(context, primary: true),
-              child: const Text('Keep download'),
+              child: Text(context.tr('Keep download')),
             ),
           ],
         ),
@@ -212,7 +217,7 @@ class _KeepOrRemoveSheet extends StatelessWidget {
           TextButton(
             onPressed: () => pop(_KeepOrRemove.keep),
             style: style(primary: true),
-            child: const Text('Keep download'),
+            child: Text(context.tr('Keep download')),
           ),
           const SizedBox(height: 8),
           TextButton(
@@ -220,13 +225,13 @@ class _KeepOrRemoveSheet extends StatelessWidget {
             style: style().copyWith(
               foregroundColor: WidgetStatePropertyAll(error),
             ),
-            child: const Text('Remove download'),
+            child: Text(context.tr('Remove download')),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: pop,
             style: style(),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel')),
           ),
         ],
       ),
@@ -250,7 +255,11 @@ Future<void> saveSmartAsPlaylist(
   );
   if (saved ?? false) {
     messenger?.showSnackBar(
-      SnackBar(content: Text('Saved "${playlist.name}" to your server')),
+      SnackBar(
+        content: Text(
+          context.tr('Saved "{name}" to your server', {'name': playlist.name}),
+        ),
+      ),
     );
   }
 }

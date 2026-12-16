@@ -16,6 +16,7 @@ import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/smart_playlist/smart_playlist_editor.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class BrowsePage extends ConsumerStatefulWidget {
   const BrowsePage({super.key});
@@ -62,11 +63,11 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
   late DeviceType _device;
 
   Map<ItemList, String> get _viewLabels => {
-    ItemList.albums: 'Albums',
-    ItemList.artists: 'Artists',
-    ItemList.genres: 'Genres',
-    ItemList.playlists: 'Playlists',
-    ItemList.songs: 'Songs',
+    ItemList.albums: context.tr('Albums'),
+    ItemList.artists: context.tr('Artists'),
+    ItemList.genres: context.tr('Genres'),
+    ItemList.playlists: context.tr('Playlists'),
+    ItemList.songs: context.tr('Songs'),
   };
 
   void _onAlbumTap(LibraryItem album) {
@@ -110,13 +111,13 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
         builder: (context) => AlertDialog.adaptive(
           title: Text.rich(
             TextSpan(
-              text: 'Delete ',
+              text: context.tr('Delete '),
               children: [
                 TextSpan(
                   text: '"${playlist.name}"',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                const TextSpan(text: '?'),
+                TextSpan(text: context.tr('?')),
               ],
             ),
             textAlign: TextAlign.center,
@@ -124,12 +125,12 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
           actions: [
             AdaptiveDialogAction(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('No'),
+              child: Text(context.tr('No')),
             ),
             AdaptiveDialogAction(
               onPressed: () => Navigator.of(context).pop(true),
               isDestructiveAction: true,
-              child: const Text('Yes'),
+              child: Text(context.tr('Yes')),
             ),
           ],
         ),
@@ -310,47 +311,47 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
     );
   }
 
-  Widget _pageScaffold({
-    required bool rulerVisible,
-  }) => NotificationListener<ScrollNotification>(
-    onNotification: _onScrollNotification,
-    child: ScrollablePageScaffold(
-      controller: _scrollController,
-      useGradientBackground: true,
-      showScrollbar: !rulerVisible,
-      navigationBar: PageNavigationBar(
-        height: _navigationBarHeight,
-        horizontalPadding: _device.isMobile ? 16 : 30,
-        child: _navigationBarContent(),
-      ),
-      loadMoreData: loadMore,
-      contentPadding: EdgeInsets.only(
-        left: _device.isMobile ? 16 : 30,
-        right: _device.isMobile
-            ? (rulerVisible ? 16 + LetterRuler.defaultWidth : 16)
-            : (rulerVisible ? 38 : 30),
-        bottom: 30,
-      ),
-      slivers: [
-        ValueListenableBuilder(
-          valueListenable: searchQuery,
-          builder: (context, query, child) {
-            if (query.isEmpty) {
-              return SliverMainAxisGroup(
-                slivers: [_smartPlaylists(), _libraryList()],
-              );
-            }
+  Widget _pageScaffold({required bool rulerVisible}) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: _onScrollNotification,
+        child: ScrollablePageScaffold(
+          controller: _scrollController,
+          useGradientBackground: true,
+          showScrollbar: !rulerVisible,
+          navigationBar: PageNavigationBar(
+            height: _navigationBarHeight,
+            horizontalPadding: _device.isMobile ? 16 : 30,
+            child: _navigationBarContent(),
+          ),
+          loadMoreData: loadMore,
+          contentPadding: EdgeInsets.only(
+            left: _device.isMobile ? 16 : 30,
+            right: _device.isMobile
+                ? (rulerVisible ? 16 + LetterRuler.defaultWidth : 16)
+                : (rulerVisible ? 38 : 30),
+            bottom: 30,
+          ),
+          slivers: [
+            ValueListenableBuilder(
+              valueListenable: searchQuery,
+              builder: (context, query, child) {
+                if (query.isEmpty) {
+                  return SliverMainAxisGroup(
+                    slivers: [_smartPlaylists(), _libraryList()],
+                  );
+                }
 
-            return Consumer(
-              builder: (context, ref, child) => SearchResultsSliver(
-                isPending: query != (ref.watch(searchProvider)?.trim() ?? ''),
-              ),
-            );
-          },
+                return Consumer(
+                  builder: (context, ref, child) => SearchResultsSliver(
+                    isPending:
+                        query != (ref.watch(searchProvider)?.trim() ?? ''),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 
   Widget _smartPlaylists() => ValueListenableBuilder(
     valueListenable: currentView,
@@ -364,7 +365,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
           child: Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: ItemCarousel(
-              title: 'Smart playlists',
+              title: context.tr('Smart playlists'),
               items: AsyncValue.data(smart),
               device: _device,
               onItemTap: _onPlaylistTap,
@@ -439,7 +440,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
                 ContextMenuAction(
                   entry: ContextMenuEntry.deletePlaylist,
                   icon: const Icon(Icons.delete_outline),
-                  label: const Text('Delete playlist'),
+                  label: Text(context.tr('Delete playlist')),
                   run: () => onDeletePlaylist(item),
                 ),
               ...contextMenuActions(
@@ -501,9 +502,10 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
           error: (error, stackTrace) => SliverToBoxAdapter(
             child: ref.watch(isOfflineProvider)
                 ? OfflineNotice(
-                    message:
-                        "You're offline. Your library will be back "
-                        'once the server is reachable.',
+                    message: context.tr(
+                      "You're offline. Your library will be back "
+                      'once the server is reachable.',
+                    ),
                     showDownloadsLink: true,
                   )
                 : Text(error.toString()),
@@ -557,11 +559,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
     required String label,
     required bool isSelected,
     required VoidCallback onPressed,
-  }) => AppChip(
-    label: Text(label),
-    selected: isSelected,
-    onPressed: onPressed,
-  );
+  }) => AppChip(label: Text(label), selected: isSelected, onPressed: onPressed);
 
   Widget _artistsChip({required bool isSelected}) => Consumer(
     builder: (context, ref, child) {
@@ -588,7 +586,9 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
           backgroundColor: AppChip.color(context, selected: isSelected),
           onPressed: () => currentView.value = ItemList.artists,
           deleteIcon: const Icon(Icons.expand_more, size: 16),
-          deleteButtonTooltipMessage: 'Choose which artists to browse',
+          deleteButtonTooltipMessage: context.tr(
+            'Choose which artists to browse',
+          ),
           onDeleted: _artistScope.toggle,
         ),
       );
@@ -648,8 +648,8 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
       );
 
   String _artistScopeLabel(ArtistScope scope) => switch (scope) {
-    ArtistScope.albumArtists => 'Album Artists',
-    ArtistScope.allArtists => 'Artists',
+    ArtistScope.albumArtists => context.tr('Album Artists'),
+    ArtistScope.allArtists => context.tr('Artists'),
   };
 
   Widget _filterButton() => ValueListenableBuilder(
@@ -691,10 +691,8 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
     valueListenable: currentView,
     builder: (context, currentView, child) => AnimatedSwitcher(
       duration: const Duration(milliseconds: 100),
-      transitionBuilder: (child, animation) => ScaleTransition(
-        scale: animation,
-        child: child,
-      ),
+      transitionBuilder: (child, animation) =>
+          ScaleTransition(scale: animation, child: child),
       child: currentView == ItemList.songs
           ? _shuffleAllButton()
           : _layoutDropdown(),
@@ -708,7 +706,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
         onPressed: busy ? null : () => unawaited(onShuffleAll()),
         iconSize: _headerIconSize ?? 24,
         color: Theme.of(context).colorScheme.onPrimary,
-        tooltip: 'Play shuffle',
+        tooltip: context.tr('Play shuffle'),
         icon: const Icon(JPlayer.mix),
       );
     },
@@ -743,8 +741,8 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
   };
 
   String _layoutLabel(BrowseLayout layout) => switch (layout) {
-    BrowseLayout.cards => 'Cards',
-    BrowseLayout.rows => 'Rows',
+    BrowseLayout.cards => context.tr('Cards'),
+    BrowseLayout.rows => context.tr('Rows'),
   };
 
   Widget _navigationBarContent() => LayoutBuilder(
@@ -837,10 +835,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
       const SizedBox(height: _barRowsSpacing),
       SizedBox(
         height: _chipsRowHeight,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: _pageViewToggle(),
-        ),
+        child: Align(alignment: Alignment.centerLeft, child: _pageViewToggle()),
       ),
     ],
   );
@@ -851,7 +846,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
     onPressed: _openSearch,
     iconSize: _headerIconSize ?? 24,
     color: Theme.of(context).colorScheme.onPrimary,
-    tooltip: 'Search',
+    tooltip: context.tr('Search'),
     icon: const Icon(JPlayer.search),
   );
 
@@ -892,7 +887,7 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
         padding: EdgeInsets.zero,
         icon: const Icon(JPlayer.close),
       ),
-      hintText: 'Search',
+      hintText: context.tr('Search'),
     ),
   );
 
@@ -900,10 +895,8 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
     valueListenable: currentView,
     builder: (context, currentView, child) => AnimatedSwitcher(
       duration: const Duration(milliseconds: 100),
-      transitionBuilder: (child, animation) => ScaleTransition(
-        scale: animation,
-        child: child,
-      ),
+      transitionBuilder: (child, animation) =>
+          ScaleTransition(scale: animation, child: child),
       child: switch (currentView) {
         ItemList.playlists => AppDropdown<bool>(
           icon: Icons.add,
@@ -912,9 +905,12 @@ class _BrowsePageState extends ConsumerState<BrowsePage>
           onChanged: (smart) => smart
               ? unawaited(_onCreateSmartPlaylist())
               : _onCreateNewPlaylist(),
-          entries: const [
-            AppDropdownEntry(value: false, label: 'New playlist'),
-            AppDropdownEntry(value: true, label: 'New smart playlist'),
+          entries: [
+            AppDropdownEntry(value: false, label: context.tr('New playlist')),
+            AppDropdownEntry(
+              value: true,
+              label: context.tr('New smart playlist'),
+            ),
           ],
         ),
         _ => const SizedBox.shrink(),

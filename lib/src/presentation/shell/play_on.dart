@@ -26,6 +26,7 @@ import 'package:jplayer/src/providers/diagnostics_provider.dart';
 import 'package:native_route_picker/native_route_picker.dart';
 import 'package:optional_features/jellybox_cloud.dart';
 import 'package:optional_features/upnp_quirks.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 typedef PlayOnTap = void Function(BuildContext row);
 
@@ -181,17 +182,17 @@ class _PlayOnHostState extends ConsumerState<PlayOnHost> {
 
   String _deviceSubtitle(ConductorDevice device, CloudState conductor) {
     if (conductor.handingOffTo == device.id) {
-      return device.isOnline ? 'Connecting…' : 'Waking up…';
+      return device.isOnline ? tr('Connecting…') : tr('Waking up…');
     }
     if (_failedHandoff == device.id) {
-      return conductor.error ?? 'Could not take over';
+      return conductor.error ?? tr('Could not take over');
     }
     if (device.isRenderer && _sessionFromAnotherServer) {
-      return 'Playing on a different server';
+      return tr('Playing on a different server');
     }
-    if (_onAnotherServer(device)) return 'Connected to a different server';
-    if (device.isRenderer) return 'Playing';
-    return device.isOnline ? 'Your device' : 'Asleep';
+    if (_onAnotherServer(device)) return tr('Connected to a different server');
+    if (device.isRenderer) return tr('Playing');
+    return device.isOnline ? tr('Your device') : tr('Asleep');
   }
 
   bool _onAnotherServer(ConductorDevice device) =>
@@ -282,7 +283,7 @@ class _PlayOnHostState extends ConsumerState<PlayOnHost> {
 
     await diagnostics.report(upnpDeviceReportMessage, data: payload);
     messenger?.showSnackBar(
-      const SnackBar(content: Text('Device list sent. Thank you!')),
+      SnackBar(content: Text(tr('Device list sent. Thank you!'))),
     );
   }
 
@@ -317,7 +318,7 @@ class _PlayOnHostState extends ConsumerState<PlayOnHost> {
       if (route == null)
         PlayOnTarget(
           icon: _thisDeviceIcon,
-          title: 'This device',
+          title: tr('This device'),
           selected: onThisDevice,
           onTap: (_) => _selectLocal(),
         ),
@@ -327,8 +328,8 @@ class _PlayOnHostState extends ConsumerState<PlayOnHost> {
           !ref.watch(settingProvider(AppSetting.hideContinuityInCastPicker)))
         PlayOnTarget(
           icon: Icons.cloud_off_outlined,
-          title: 'Continuity not available',
-          subtitle: 'Tap to connect',
+          title: tr('Continuity not available'),
+          subtitle: tr('Tap to connect'),
           selected: false,
           onTap: (_) => _connectCloud(),
         ),
@@ -385,8 +386,8 @@ class _PlayOnHostState extends ConsumerState<PlayOnHost> {
           badge: _dlnaBadge,
           title: saved.name,
           subtitle: discovery.scanning
-              ? 'Looking for it at ${saved.host}…'
-              : 'Not reachable at ${saved.host}',
+              ? tr('Looking for it at {host}…', {'host': saved.host})
+              : tr('Not reachable at {host}', {'host': saved.host}),
           selected: false,
           action: PlayOnAction(
             kind: PlayOnActionKind.forget,
@@ -401,13 +402,13 @@ class _PlayOnHostState extends ConsumerState<PlayOnHost> {
           !scanning)
         PlayOnEmpty(
           castSupported
-              ? 'No Cast or DLNA devices found on this network.'
-              : 'No DLNA devices found on this network.',
+              ? tr('No Cast or DLNA devices found on this network.')
+              : tr('No DLNA devices found on this network.'),
         ),
       if (_manualDevices && widget.addRenderer != null)
         PlayOnTarget(
           icon: Icons.add,
-          title: 'Add DLNA device by address',
+          title: tr('Add DLNA device by address'),
           selected: false,
           onTap: (_) => _addByAddress(),
         ),
@@ -696,9 +697,7 @@ IconData rendererIcon(UpnpRenderer renderer) {
 const upnpDeviceReportMessage = 'upnp device report';
 
 Map<String, Object?> deviceReportPayload(List<UpnpRenderer> renderers) => {
-  'devices': [
-    for (final renderer in renderers) _reportEntry(renderer),
-  ],
+  'devices': [for (final renderer in renderers) _reportEntry(renderer)],
 };
 
 Map<String, Object?> _reportEntry(UpnpRenderer renderer) {
@@ -710,9 +709,7 @@ Map<String, Object?> _reportEntry(UpnpRenderer renderer) {
     'deviceType': fingerprint.deviceType,
     'hasFriendlyName': fingerprint.friendlyName != null,
     'hasRoomName': renderer.device.roomName != null,
-    'services': {
-      for (final service in fingerprint.services) service: true,
-    },
+    'services': {for (final service in fingerprint.services) service: true},
     'actions': {for (final action in fingerprint.actions) action: true},
     'sinkMimeTypes': {
       for (final mimeType in fingerprint.sinkMimeTypes) mimeType: true,

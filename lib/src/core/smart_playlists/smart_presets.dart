@@ -1,10 +1,7 @@
 import 'package:jplayer/src/core/smart_playlists/smart_rules.dart';
 
 class SmartPreset {
-  const SmartPreset({
-    required this.name,
-    required this.rules,
-  });
+  const SmartPreset({required this.name, required this.rules});
 
   final String name;
   final SmartRules rules;

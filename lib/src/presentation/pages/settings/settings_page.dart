@@ -12,6 +12,7 @@ import 'package:jplayer/src/presentation/pages/settings/support_settings.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 export 'settings_section.dart';
 
@@ -64,7 +65,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   bottom: 20,
                 ),
                 child: Text(
-                  'Settings',
+                  context.tr('Settings'),
                   style: TextStyle(
                     fontSize: device.isMobile ? 24 : 36,
                     fontWeight: FontWeight.w600,
@@ -98,7 +99,7 @@ class _SettingsPageState extends State<SettingsPage> {
       for (final section in SettingsSection.visible)
         SettingsSectionTile(
           section: section,
-          subtitle: section.summary(mobile: device.isMobile),
+          subtitle: context.tr(section.summary(mobile: device.isMobile)),
           onTap: () => context.open(SettingsDestination(section: section.name)),
         ),
     ],
@@ -166,7 +167,7 @@ class SettingsSectionPage extends StatelessWidget {
               const PageBackButton(),
               const SizedBox(width: 12),
               Text(
-                section.title,
+                context.tr(section.title),
                 style: TextStyle(
                   fontSize: device.isMobile ? 22 : 26,
                   fontWeight: FontWeight.w600,
@@ -261,7 +262,7 @@ class _SettingsSectionTileState extends State<SettingsSectionTile> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.section.title,
+                        context.tr(widget.section.title),
                         style: TextStyle(
                           fontSize: _compact ? 14 : 16,
                           fontWeight: FontWeight.w600,
@@ -273,7 +274,7 @@ class _SettingsSectionTileState extends State<SettingsSectionTile> {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
-                            subtitle,
+                            context.tr(subtitle),
                             style: TextStyle(
                               fontSize: 13,
                               height: 1.3,

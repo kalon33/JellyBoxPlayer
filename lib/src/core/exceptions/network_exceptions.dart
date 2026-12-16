@@ -1,4 +1,5 @@
 import 'package:jplayer/src/core/enums/network_exceptions.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class NetworkException implements Exception {
   NetworkException.badResponse({this.statusCode, this.message})
@@ -36,19 +37,19 @@ class NetworkException implements Exception {
 
     switch (type) {
       case NetworkExceptionType.badResponse:
-        return 'Bad response status: $statusCode';
+        return tr('Bad response status: {code}', {'code': statusCode});
 
       case NetworkExceptionType.cancel:
-        return 'Network request canceled';
+        return tr('Network request canceled');
 
       case NetworkExceptionType.connection:
-        return 'Network connection error';
+        return tr('Network connection error');
 
       case NetworkExceptionType.timeout:
-        return 'Network connection timeout';
+        return tr('Network connection timeout');
 
       case NetworkExceptionType.other:
-        return 'Unknown network error';
+        return tr('Unknown network error');
     }
   }
 }

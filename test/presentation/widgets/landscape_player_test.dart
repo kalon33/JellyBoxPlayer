@@ -147,30 +147,21 @@ void main() {
 
     const iOS = TargetPlatformVariant({TargetPlatform.iOS});
 
-    testWidgets(
-      '- keeps the phone in portrait while the queue is empty',
-      (tester) async {
-        final requested = await pumpScope(
-          tester,
-          state: PlaybackState.initial(),
-        );
+    testWidgets('- keeps the phone in portrait while the queue is empty', (
+      tester,
+    ) async {
+      final requested = await pumpScope(tester, state: PlaybackState.initial());
 
-        expect(requested.last, ['DeviceOrientation.portraitUp']);
-        expect(find.byType(LandscapePlayer), findsNothing);
-      },
-      variant: iOS,
-    );
+      expect(requested.last, ['DeviceOrientation.portraitUp']);
+      expect(find.byType(LandscapePlayer), findsNothing);
+    }, variant: iOS);
 
-    testWidgets(
-      '- opens landscape up once a track is loaded',
-      (tester) async {
-        final requested = await pumpScope(tester, state: _state);
+    testWidgets('- opens landscape up once a track is loaded', (tester) async {
+      final requested = await pumpScope(tester, state: _state);
 
-        expect(requested.last, contains('DeviceOrientation.landscapeLeft'));
-        expect(requested.last, contains('DeviceOrientation.landscapeRight'));
-      },
-      variant: iOS,
-    );
+      expect(requested.last, contains('DeviceOrientation.landscapeLeft'));
+      expect(requested.last, contains('DeviceOrientation.landscapeRight'));
+    }, variant: iOS);
   });
 
   group('LandscapePlayer', () {
@@ -205,9 +196,7 @@ void main() {
       verify(() => client.setFavorite('song-1', favorite: true)).called(1);
       verify(
         () => playback.updateSong(
-          _song.copyWith(
-            userData: _song.userData.copyWith(isFavorite: true),
-          ),
+          _song.copyWith(userData: _song.userData.copyWith(isFavorite: true)),
         ),
       ).called(1);
     });
@@ -249,9 +238,7 @@ void main() {
       expect(buttons.opacity, lessThan(1));
     });
 
-    testWidgets('- lays out without overflow on a small phone', (
-      tester,
-    ) async {
+    testWidgets('- lays out without overflow on a small phone', (tester) async {
       await pumpLandscapePlayer(tester, size: const Size(1280, 720));
 
       expect(find.text('Roads'), findsOneWidget);

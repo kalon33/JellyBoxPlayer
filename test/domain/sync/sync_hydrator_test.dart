@@ -129,9 +129,7 @@ void main() {
       when(
         () => client.getItem('album-1', kind: ItemKind.album),
       ).thenThrow(Exception('down'));
-      when(
-        () => client.getItemsByIds(any()),
-      ).thenThrow(Exception('down'));
+      when(() => client.getItemsByIds(any())).thenThrow(Exception('down'));
 
       expect(await hydrator.hydrateResumePoints(), isFalse);
       expect(await resume.recent(), isEmpty);
@@ -248,9 +246,9 @@ void main() {
           kind: ItemKind.album,
         ),
       );
-      when(() => client.getItemsByIds(any())).thenAnswer(
-        (_) async => [song('s1'), song('s2')],
-      );
+      when(
+        () => client.getItemsByIds(any()),
+      ).thenAnswer((_) async => [song('s1'), song('s2')]);
 
       expect(await mixes.getMixes(), isEmpty);
       expect(await hydrator.hydrateInstantMixes(), isTrue);

@@ -114,6 +114,12 @@ class ClassicSkin extends Skin {
                         _screens.instantMixPage(context, state),
                   ),
                   GoRoute(
+                    path: Routes.homeStats.path,
+                    name: Routes.homeStats.name,
+                    pageBuilder: (context, state) =>
+                        _screens.statsPage(context, state),
+                  ),
+                  GoRoute(
                     path: Routes.homeOnRepeat.path,
                     name: Routes.homeOnRepeat.name,
                     pageBuilder: (context, state) =>
@@ -250,6 +256,30 @@ class ClassicSkin extends Skin {
                 name: Routes.support.name,
                 pageBuilder: (context, state) =>
                     _screens.supportPage(context, state),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.podcasts.path,
+                name: Routes.podcasts.name,
+                pageBuilder: (context, state) =>
+                    _screens.podcastsPage(context, state),
+                routes: [
+                  GoRoute(
+                    path: Routes.podcastChannel.path,
+                    name: Routes.podcastChannel.name,
+                    pageBuilder: (context, state) =>
+                        _screens.podcastChannelPage(context, state),
+                  ),
+                  GoRoute(
+                    path: Routes.podcastStats.path,
+                    name: Routes.podcastStats.name,
+                    pageBuilder: (context, state) =>
+                        _screens.podcastStatsPage(context, state),
+                  ),
+                ],
               ),
             ],
           ),

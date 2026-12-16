@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/lastfm/lastfm_client.dart';
 import 'package:jplayer/src/domain/providers/lastfm_account_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/labeled_text_field.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -93,28 +94,32 @@ class _LastFmConnectFormState extends ConsumerState<LastFmConnectForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ModalFormHeader('Connect Last.fm'),
+          ModalFormHeader(context.tr('Connect Last.fm')),
           const SizedBox(height: 8),
           Text(
             authorizing
-                ? 'Allow JellyBox on the Last.fm page that opened, then come back and press Done.'
-                : 'Enter the API key and shared secret of your Last.fm API account. When creating it, leave the callback URL and application homepage empty. JellyBox then opens last.fm so you can allow it to scrobble.',
+                ? context.tr(
+                    'Allow JellyBox on the Last.fm page that opened, then come back and press Done.',
+                  )
+                : context.tr(
+                    'Enter the API key and shared secret of your Last.fm API account. When creating it, leave the callback URL and application homepage empty. JellyBox then opens last.fm so you can allow it to scrobble.',
+                  ),
             style: TextStyle(fontSize: 14, color: muted),
           ),
           if (!authorizing) ...[
             const SizedBox(height: 16),
             LabeledTextField(
               controller: _apiKeyController,
-              label: 'API key',
-              placeholder: 'API key',
+              label: context.tr('API key'),
+              placeholder: context.tr('API key'),
               autofocus: true,
               textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 12),
             LabeledTextField(
               controller: _apiSecretController,
-              label: 'Shared secret',
-              placeholder: 'Shared secret',
+              label: context.tr('Shared secret'),
+              placeholder: context.tr('Shared secret'),
               obscureText: true,
               textInputAction: TextInputAction.done,
             ),
@@ -142,16 +147,18 @@ class _LastFmConnectFormState extends ConsumerState<LastFmConnectForm> {
                       ),
                 style: ModalFormActions.buttonStyle(context),
                 child: Text(
-                  authorizing
-                      ? 'Open last.fm again'
-                      : 'Create an API account on last.fm',
+                  context.tr(
+                    authorizing
+                        ? 'Open last.fm again'
+                        : 'Create an API account on last.fm',
+                  ),
                 ),
               ),
             ),
           ),
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: authorizing ? 'Done' : 'Open last.fm',
+            submitLabel: context.tr(authorizing ? 'Done' : 'Open last.fm'),
             onSubmit: () => unawaited(authorizing ? _done() : _open()),
             busy: _busy,
           ),

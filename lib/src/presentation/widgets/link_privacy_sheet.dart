@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 
 class LinkPrivacySheet extends StatelessWidget {
@@ -47,13 +48,13 @@ class LinkPrivacySheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ModalFormHeader('What Link sees'),
+          ModalFormHeader(context.tr('What Link sees')),
           const SizedBox(height: 8),
           for (final (title, lines) in _sections) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
-                title,
+                context.tr(title),
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
@@ -77,7 +78,7 @@ class LinkPrivacySheet extends StatelessWidget {
                     ),
                     Expanded(
                       child: Text(
-                        line,
+                        context.tr(line),
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.3,
@@ -95,7 +96,7 @@ class LinkPrivacySheet extends StatelessWidget {
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(),
               style: ModalFormActions.buttonStyle(context, primary: true),
-              child: const Text('Got it'),
+              child: Text(context.tr('Got it')),
             ),
           ),
         ],

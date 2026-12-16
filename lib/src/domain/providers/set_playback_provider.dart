@@ -21,11 +21,7 @@ import 'package:optional_features/genre_playlists.dart';
 const _setSongsLimit = 300;
 const _favouriteSongsLimit = 500;
 
-enum SetPlaybackResult {
-  started,
-  empty,
-  busy,
-}
+enum SetPlaybackResult { started, empty, busy }
 
 class SetPlaybackNotifier extends StateNotifier<String?> {
   SetPlaybackNotifier(this._ref, {Random? random})
@@ -50,16 +46,14 @@ class SetPlaybackNotifier extends StateNotifier<String?> {
       ItemKind.playlist when isGeneratedPlaylistId(item.id) =>
         playGeneratedPlaylist(item),
       ItemKind.playlist => playPlaylist(item),
-      ItemKind.song || ItemKind.library || ItemKind.unknown => Future.value(
-        SetPlaybackResult.busy,
-      ),
+      ItemKind.song ||
+      ItemKind.library ||
+      ItemKind.unknown => Future.value(SetPlaybackResult.busy),
     };
   }
 
-  Future<SetPlaybackResult> playAlbum(LibraryItem album) => _play(
-    setItem: album,
-    fetchSongs: () => albumSongs(album.id),
-  );
+  Future<SetPlaybackResult> playAlbum(LibraryItem album) =>
+      _play(setItem: album, fetchSongs: () => albumSongs(album.id));
 
   Future<List<LibraryItem>> albumSongs(String albumId) async {
     if (!_ref.read(isOfflineProvider)) {
@@ -155,10 +149,8 @@ class SetPlaybackNotifier extends StateNotifier<String?> {
   Future<List<LibraryItem>> generatedPlaylistSongs(String playlistId) =>
       _ref.read(playlistSongsSourceProvider).songsOf(playlistId);
 
-  Future<SetPlaybackResult> playPlaylist(LibraryItem playlist) => _play(
-    setItem: playlist,
-    fetchSongs: () => playlistSongs(playlist.id),
-  );
+  Future<SetPlaybackResult> playPlaylist(LibraryItem playlist) =>
+      _play(setItem: playlist, fetchSongs: () => playlistSongs(playlist.id));
 
   Future<List<LibraryItem>> playlistSongs(String playlistId) async {
     final source = _ref.read(playlistSongsSourceProvider);

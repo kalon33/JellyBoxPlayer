@@ -14,6 +14,7 @@ import 'package:jplayer/src/presentation/widgets/playlist_cover_editor.dart';
 import 'package:jplayer/src/presentation/widgets/smart_playlist/smart_playlist_bar.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class PlaylistPage extends ConsumerStatefulWidget {
   const PlaylistPage({required this.playlist, super.key});
@@ -129,12 +130,11 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
                           ? MouseCursor.defer
                           : SystemMouseCursors.click,
                       child: Tooltip(
-                        message: _editCover == null ? '' : 'Edit cover',
+                        message: _editCover == null
+                            ? ''
+                            : context.tr('Edit cover'),
                         waitDuration: const Duration(milliseconds: 600),
-                        child: Image(
-                          image: albumCover,
-                          height: 254,
-                        ),
+                        child: Image(image: albumCover, height: 254),
                       ),
                     ),
                   ),
@@ -165,9 +165,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
               right: _device.isMobile ? 16 : 30,
               bottom: _device.isMobile ? 0 : 18,
             ),
-            sliver: SliverToBoxAdapter(
-              child: _albumPanelMobile(),
-            ),
+            sliver: SliverToBoxAdapter(child: _albumPanelMobile()),
           ),
         ],
         SliverPadding(
@@ -205,14 +203,14 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
             ),
           ),
         if (songsLoaded && songs.isEmpty)
-          const SliverFillRemaining(
+          SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: Text("There's no songs yet.")),
+            child: Center(child: Text(context.tr("There's no songs yet."))),
           ),
         if (songs.isNotEmpty && shown.isEmpty)
-          const SliverFillRemaining(
+          SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: Text('No songs match.')),
+            child: Center(child: Text(context.tr('No songs match.'))),
           ),
         SliverFixedExtentList.builder(
           itemExtent: SongRowView.numberedHeight,
@@ -235,7 +233,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
                     ContextMenuAction(
                       entry: ContextMenuEntry.removeFromPlaylist,
                       icon: const Icon(Icons.playlist_remove),
-                      label: const Text('Remove from playlist'),
+                      label: Text(context.tr('Remove from playlist')),
                       run: () => onRemoveFromPlaylist(song),
                     ),
                   ...contextMenuActions(
@@ -363,10 +361,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
     isPlayLoading: isPlayLoading,
     resume: ResumeSetButton(item: widget.playlist),
     download: _downloadAlbumButton(),
-    sort: PlaylistSortButton(
-      order: order,
-      onChanged: (next) => order = next,
-    ),
+    sort: PlaylistSortButton(order: order, onChanged: (next) => order = next),
     onSearchChanged: (query) => searchQuery = query,
   );
 
@@ -414,7 +409,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
             padding: EdgeInsets.only(right: 6),
             child: Icon(JPlayer.music, size: 14),
           ),
-          Text('$soundsCount songs'),
+          Text(trn(soundsCount, '{count} song', '{count} songs')),
           if (year != null) ...[
             divider,
             Text(

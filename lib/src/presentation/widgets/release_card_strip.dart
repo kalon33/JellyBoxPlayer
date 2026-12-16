@@ -16,6 +16,7 @@ import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/horizontal_scroll_region.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class ReleaseCardStrip extends StatelessWidget {
   const ReleaseCardStrip({
@@ -145,14 +146,14 @@ class ReleaseCardStrip extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            'Could not load this section.',
+            tr('Could not load this section.'),
             style: TextStyle(
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
             ),
           ),
         ),
         if (showRetry && onRetry != null)
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(onPressed: onRetry, child: Text(tr('Retry'))),
       ],
     ),
   );

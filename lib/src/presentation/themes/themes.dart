@@ -26,11 +26,7 @@ abstract class Themes {
     color: color,
     borderRadius: BorderRadius.circular(6),
     boxShadow: const [
-      BoxShadow(
-        color: Colors.black54,
-        blurRadius: 8,
-        offset: Offset(0, 2),
-      ),
+      BoxShadow(color: Colors.black54, blurRadius: 8, offset: Offset(0, 2)),
     ],
   );
 
@@ -95,10 +91,7 @@ abstract class Themes {
               surface: colors.surfaceRaised,
               onSurface: colors.text,
             )
-          : ColorScheme.dark(
-              primary: colors.primary,
-              onPrimary: Colors.white,
-            ),
+          : ColorScheme.dark(primary: colors.primary, onPrimary: Colors.white),
       extensions: [colors],
       scaffoldBackgroundColor: background,
       iconTheme: light ? IconThemeData(color: colors.text) : null,
@@ -171,19 +164,14 @@ abstract class Themes {
         labelPadding: const EdgeInsets.symmetric(horizontal: 11),
         backgroundColor: colors.chip,
         selectedColor: colors.accent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         side: BorderSide.none,
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           padding: EdgeInsets.zero,
           foregroundColor: colors.text,
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         ).copyWith(mouseCursor: WidgetStateMouseCursor.clickable),
       ),
       tooltipTheme: TooltipThemeData(

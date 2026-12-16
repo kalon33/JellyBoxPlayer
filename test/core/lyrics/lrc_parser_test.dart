@@ -38,7 +38,9 @@ void main() {
   });
 
   test('keeps empty timestamped lines as gaps', () {
-    final lyrics = lyricsFromLrc('[00:01.00] First\n[00:09.00]\n[00:12.00] Next');
+    final lyrics = lyricsFromLrc(
+      '[00:01.00] First\n[00:09.00]\n[00:12.00] Next',
+    );
 
     expect(lyrics!.lines, hasLength(3));
     expect(lyrics.lines[1].text, isEmpty);
@@ -66,10 +68,7 @@ void main() {
     expect(line.cues[1].endPosition, 11);
     expect(line.cues[2].position, 12);
     expect(line.cues[2].endPosition, 16);
-    expect(
-      line.cues[2].end,
-      const Duration(seconds: 11, milliseconds: 800),
-    );
+    expect(line.cues[2].end, const Duration(seconds: 11, milliseconds: 800));
   });
 
   test('returns null for text without timestamps', () {

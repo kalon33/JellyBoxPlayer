@@ -104,26 +104,22 @@ class CarPlayHandler {
           'query': next ?? '',
         }).ignore(),
       )
-      ..listen(
-        playbackProvider,
-        fireImmediately: true,
-        (previous, next) {
-          final index = next.currentMediaIndex;
-          final song = index != null ? next.songs.elementAtOrNull(index) : null;
-          _notifyPlaybackState(
-            setId: next.album?.id,
-            songId: song?.id,
-            playing: next.status.isPlaying,
-          );
-          if (next.status.isPlaying) _notifyAlbumPlayed(song?.albumId);
-          final liked = song?.userData.isFavorite ?? false;
-          if (next.shuffleEnabled != _shuffle || liked != _liked) {
-            _shuffle = next.shuffleEnabled;
-            _liked = liked;
-            _notifyModes();
-          }
-        },
-      );
+      ..listen(playbackProvider, fireImmediately: true, (previous, next) {
+        final index = next.currentMediaIndex;
+        final song = index != null ? next.songs.elementAtOrNull(index) : null;
+        _notifyPlaybackState(
+          setId: next.album?.id,
+          songId: song?.id,
+          playing: next.status.isPlaying,
+        );
+        if (next.status.isPlaying) _notifyAlbumPlayed(song?.albumId);
+        final liked = song?.userData.isFavorite ?? false;
+        if (next.shuffleEnabled != _shuffle || liked != _liked) {
+          _shuffle = next.shuffleEnabled;
+          _liked = liked;
+          _notifyModes();
+        }
+      });
     ref.read(playerProvider).loopModeStream.listen((mode) {
       final value = switch (mode) {
         LoopMode.off => 'off',
@@ -218,9 +214,7 @@ class CarPlayHandler {
     };
   }
 
-  static Future<Map<String, dynamic>> _search(
-    Map<String, dynamic> args,
-  ) async {
+  static Future<Map<String, dynamic>> _search(Map<String, dynamic> args) async {
     final results = await _content.search(args['query'] as String? ?? '');
     return {
       'albums': _maps(results.albums),

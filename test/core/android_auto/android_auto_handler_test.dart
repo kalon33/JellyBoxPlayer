@@ -112,14 +112,8 @@ void main() {
       ).thenAnswer((_) async => [song('s1')]);
       await env.container.read(availableUserPlaylistsProvider.future);
 
-      expect(await ids(handler, AutoMediaId.home), [
-        liked,
-        'playlist/p1',
-      ]);
-      expect(await ids(handler, AutoMediaId.playlists), [
-        liked,
-        'playlist/p1',
-      ]);
+      expect(await ids(handler, AutoMediaId.home), [liked, 'playlist/p1']);
+      expect(await ids(handler, AutoMediaId.playlists), [liked, 'playlist/p1']);
       expect(await ids(handler, liked), [
         '$liked/all',
         AutoMediaId(
@@ -134,9 +128,7 @@ void main() {
 
       await handler.playFromMediaId('$liked/all');
 
-      verify(
-        () => env.setPlayback.playFavouriteSongs(likedPlaylist),
-      ).called(1);
+      verify(() => env.setPlayback.playFavouriteSongs(likedPlaylist)).called(1);
       verifyNever(() => env.setPlayback.playPlaylist(any()));
     });
   });
@@ -404,35 +396,30 @@ void main() {
           (c) => c.customAction?.name == AndroidAutoHandler.instantMixAction,
         );
 
-    test(
-      '- starts a mix seeded from the current song and moves to its first '
-      'new song',
-      () async {
-        final (env, handler) = build(
-          playback: playbackState([song('s1'), song('s2')], 0),
-        );
-        final mix = mixOf(song('s1'));
-        when(
-          () => env.instantMixes.create(any()),
-        ).thenAnswer((_) async => mix);
-        when(() => env.setPlayback.playInstantMix(mix)).thenAnswer((_) async {
-          env.playbackNotifier.emit(playbackState(mix.songs, 0));
-          return SetPlaybackResult.started;
-        });
+    test('- starts a mix seeded from the current song and moves to its first '
+        'new song', () async {
+      final (env, handler) = build(
+        playback: playbackState([song('s1'), song('s2')], 0),
+      );
+      final mix = mixOf(song('s1'));
+      when(() => env.instantMixes.create(any())).thenAnswer((_) async => mix);
+      when(() => env.setPlayback.playInstantMix(mix)).thenAnswer((_) async {
+        env.playbackNotifier.emit(playbackState(mix.songs, 0));
+        return SetPlaybackResult.started;
+      });
 
-        expect(hasMixButton(handler), isTrue);
-        await handler.customAction(AndroidAutoHandler.instantMixAction, null);
+      expect(hasMixButton(handler), isTrue);
+      await handler.customAction(AndroidAutoHandler.instantMixAction, null);
 
-        final seed =
-            verify(() => env.instantMixes.create(captureAny())).captured.single
-                as LibraryItem;
-        expect(seed.id, 's1');
-        verifyInOrder([
-          () => env.setPlayback.playInstantMix(mix),
-          () => env.playbackNotifier.next(),
-        ]);
-      },
-    );
+      final seed =
+          verify(() => env.instantMixes.create(captureAny())).captured.single
+              as LibraryItem;
+      expect(seed.id, 's1');
+      verifyInOrder([
+        () => env.setPlayback.playInstantMix(mix),
+        () => env.playbackNotifier.next(),
+      ]);
+    });
 
     test('- stays on the song when the mix brings nothing new', () async {
       final (env, handler) = build(playback: playbackState([song('s1')], 0));

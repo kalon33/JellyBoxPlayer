@@ -36,6 +36,7 @@ import 'package:jplayer/src/presentation/widgets/studio_tuning_panel.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class StudioMode extends ConsumerWidget {
   const StudioMode({super.key});
@@ -434,7 +435,7 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
                                 onPressed: _toggleTuning,
                                 color: Colors.white,
                                 iconSize: 24,
-                                tooltip: 'Flow tuning',
+                                tooltip: context.tr('Flow tuning'),
                                 isSelected: ref.watch(
                                   studioTuningPanelProvider,
                                 ),
@@ -448,7 +449,7 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
                               onPressed: _close,
                               color: Colors.white,
                               iconSize: 24,
-                              tooltip: 'Exit studio mode',
+                              tooltip: context.tr('Exit studio mode'),
                               icon: const Icon(Icons.fullscreen_exit),
                             ),
                           ],
@@ -479,14 +480,8 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
   }) => AnimatedSwitcher(
     duration: const Duration(milliseconds: 500),
     child: videoShown && !coverOverVideo && !lyricsShown
-        ? KeyedSubtree(
-            key: const ValueKey(true),
-            child: _motionFace(),
-          )
-        : KeyedSubtree(
-            key: const ValueKey(false),
-            child: _nowPlayingFace(),
-          ),
+        ? KeyedSubtree(key: const ValueKey(true), child: _motionFace())
+        : KeyedSubtree(key: const ValueKey(false), child: _nowPlayingFace()),
   );
 
   void _onControlsHeight(double height) {
@@ -630,10 +625,10 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
         disabledColor: Colors.white.withValues(alpha: 0.3),
         iconSize: 24,
         tooltip: switch ((hasLyrics, showLyrics)) {
-          (_, true) => 'Hide lyrics',
-          (true, false) => 'Lyrics',
-          (false, false) when isLookingUp => 'Looking for lyrics',
-          (false, false) => 'No lyrics for this track',
+          (_, true) => context.tr('Hide lyrics'),
+          (true, false) => context.tr('Lyrics'),
+          (false, false) when isLookingUp => context.tr('Looking for lyrics'),
+          (false, false) => context.tr('No lyrics for this track'),
         },
         icon: isLookingUp
             ? const LyricsLookupIndicator(icon: Icon(Icons.lyrics_outlined))

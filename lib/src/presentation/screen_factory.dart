@@ -35,10 +35,7 @@ class ScreenFactory {
   static LocalKey _pageKey(GoRouterState router, String kind, String id) =>
       ValueKey('${router.pageKey.value}:$kind:$id');
 
-  Page<void> albumPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> albumPage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
     final album = params['album'] is LibraryItem
         ? params['album'] as LibraryItem
@@ -53,10 +50,7 @@ class ScreenFactory {
   @protected
   Widget albumView(LibraryItem album) => AlbumPage(album: album);
 
-  Page<void> artistPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> artistPage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
     final artist = params['artist'] is LibraryItem
         ? params['artist'] as LibraryItem
@@ -71,30 +65,21 @@ class ScreenFactory {
   @protected
   Widget artistView(LibraryItem artist) => ArtistPage(artist: artist);
 
-  Page<void> catalogArtistPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> catalogArtistPage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
     return pushedPage(
       child: CatalogArtistPage(artist: params['artist'] as CatalogArtist),
     );
   }
 
-  Page<void> catalogAlbumPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> catalogAlbumPage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
     return pushedPage(
       child: CatalogAlbumPage(album: params['album'] as CatalogAlbum),
     );
   }
 
-  Page<void> genrePage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> genrePage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
     final genre = params['genre'] is LibraryItem
         ? params['genre'] as LibraryItem
@@ -106,10 +91,7 @@ class ScreenFactory {
     );
   }
 
-  Page<void> generatedPlaylistPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> generatedPlaylistPage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
     final playlist = params['playlist'] is LibraryItem
         ? params['playlist'] as LibraryItem
@@ -121,10 +103,7 @@ class ScreenFactory {
     );
   }
 
-  Page<void> instantMixPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> instantMixPage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
     final mix = params['mix'] is LibraryItem
         ? params['mix'] as LibraryItem
@@ -136,100 +115,65 @@ class ScreenFactory {
     );
   }
 
-  Page<void> downloadsPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: DownloadsPage(),
-    );
-  }
+  Page<void> statsPage(BuildContext context, GoRouterState router) =>
+      pushedPage(child: const StatsPage());
 
-  Page<void> initialPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> podcastsPage(BuildContext context, GoRouterState router) =>
+      const NoTransitionPage(child: PodcastsPage());
+
+  Page<void> podcastStatsPage(BuildContext context, GoRouterState router) =>
+      pushedPage(child: const PodcastStatsPage());
+
+  Page<void> podcastChannelPage(BuildContext context, GoRouterState router) {
+    final params = router.extra! as Map<String, dynamic>;
+    final channel = params['channel']! as PodcastChannel;
     return pushedPage(
-      child: const InitialPage(),
+      key: _pageKey(router, 'podcast', channel.id),
+      child: PodcastChannelPage(channel: channel),
     );
   }
 
-  Page<void> libraryPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: LibraryPage(),
-    );
+  Page<void> downloadsPage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: DownloadsPage());
   }
 
-  Page<void> browsePage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: BrowsePage(),
-    );
+  Page<void> initialPage(BuildContext context, GoRouterState router) {
+    return pushedPage(child: const InitialPage());
   }
 
-  Page<void> favouritesPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return pushedPage(
-      child: const FavouritesPage(),
-    );
+  Page<void> libraryPage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: LibraryPage());
   }
 
-  Page<void> favouriteSongsPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return pushedPage(
-      child: const FavouriteSongsPage(),
-    );
+  Page<void> browsePage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: BrowsePage());
   }
 
-  Page<void> onRepeatPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return pushedPage(
-      child: const OnRepeatPage(),
-    );
+  Page<void> favouritesPage(BuildContext context, GoRouterState router) {
+    return pushedPage(child: const FavouritesPage());
   }
 
-  Page<void> homePage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: HomeAutoRefresh(child: HomePage()),
-    );
+  Page<void> favouriteSongsPage(BuildContext context, GoRouterState router) {
+    return pushedPage(child: const FavouriteSongsPage());
   }
 
-  Page<void> profilesPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: ProfilesPage(),
-    );
+  Page<void> onRepeatPage(BuildContext context, GoRouterState router) {
+    return pushedPage(child: const OnRepeatPage());
   }
 
-  Page<void> loginPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return pushedPage(
-      child: const LoginPage(),
-    );
+  Page<void> homePage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: HomeAutoRefresh(child: HomePage()));
   }
 
-  Page<void> addServerPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> profilesPage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: ProfilesPage());
+  }
+
+  Page<void> loginPage(BuildContext context, GoRouterState router) {
+    return pushedPage(child: const LoginPage());
+  }
+
+  Page<void> addServerPage(BuildContext context, GoRouterState router) {
     final prefill = router.extra is Map<String, Object?>
         ? router.extra! as Map<String, Object?>
         : const <String, Object?>{};
@@ -243,13 +187,8 @@ class ScreenFactory {
     );
   }
 
-  Page<void> nowPlayingPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return pushedPage(
-      child: const TvNowPlayingPage(),
-    );
+  Page<void> nowPlayingPage(BuildContext context, GoRouterState router) {
+    return pushedPage(child: const TvNowPlayingPage());
   }
 
   Page<void> mainPage(
@@ -257,42 +196,22 @@ class ScreenFactory {
     GoRouterState router,
     StatefulNavigationShell shell,
   ) {
-    return pushedPage(
-      child: MainPage(shell: shell),
-    );
+    return pushedPage(child: MainPage(shell: shell));
   }
 
-  Page<void> queueCachePage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: QueueCachePage(),
-    );
+  Page<void> queueCachePage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: QueueCachePage());
   }
 
-  Page<void> devQueuesPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: DevQueuesPage(),
-    );
+  Page<void> devQueuesPage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: DevQueuesPage());
   }
 
-  Page<void> palettePage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: ColorPalettePage(),
-    );
+  Page<void> palettePage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: ColorPalettePage());
   }
 
-  Page<void> playlistPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> playlistPage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
     final playlist = params['playlist'] is LibraryItem
         ? params['playlist'] as LibraryItem
@@ -304,10 +223,7 @@ class ScreenFactory {
     );
   }
 
-  Page<void> searchResultsPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> searchResultsPage(BuildContext context, GoRouterState router) {
     final params = router.extra! as Map<String, dynamic>;
 
     return pushedPage(
@@ -315,19 +231,11 @@ class ScreenFactory {
     );
   }
 
-  Page<void> settingsPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return const NoTransitionPage(
-      child: SettingsPage(),
-    );
+  Page<void> settingsPage(BuildContext context, GoRouterState router) {
+    return const NoTransitionPage(child: SettingsPage());
   }
 
-  Page<void> settingsSectionPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
+  Page<void> settingsSectionPage(BuildContext context, GoRouterState router) {
     final section =
         SettingsSection.byName(router.pathParameters['section']) ??
         SettingsSection.servers;
@@ -337,12 +245,7 @@ class ScreenFactory {
     );
   }
 
-  Page<void> supportPage(
-    BuildContext context,
-    GoRouterState router,
-  ) {
-    return pushedPage(
-      child: const SupportPage(),
-    );
+  Page<void> supportPage(BuildContext context, GoRouterState router) {
+    return pushedPage(child: const SupportPage());
   }
 }

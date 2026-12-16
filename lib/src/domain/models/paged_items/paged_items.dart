@@ -74,9 +74,7 @@ abstract class PagedItems with _$PagedItems {
   PagedItems keepPagesAround(int focusPage, {required int keep}) {
     if (pages.length <= keep) return this;
     final kept = pages.keys.toList()
-      ..sort(
-        (a, b) => (a - focusPage).abs().compareTo((b - focusPage).abs()),
-      );
+      ..sort((a, b) => (a - focusPage).abs().compareTo((b - focusPage).abs()));
     return copyWith(
       pages: {for (final page in kept.take(keep)) page: pages[page]!},
     );

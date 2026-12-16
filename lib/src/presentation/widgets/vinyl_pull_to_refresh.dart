@@ -331,12 +331,7 @@ class _SleevePainter extends CustomPainter {
 
   void _paintEdgeShadow(Canvas canvas, Rect sleeve, Offset recordCenter) {
     final width = radius * 0.35;
-    final strip = Rect.fromLTWH(
-      sleeve.right,
-      sleeve.top,
-      width,
-      sleeve.height,
-    );
+    final strip = Rect.fromLTWH(sleeve.right, sleeve.top, width, sleeve.height);
     canvas
       ..save()
       ..clipPath(
@@ -394,17 +389,11 @@ class _SleevePainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Colors.white.withValues(alpha: 0.1),
-              Colors.transparent,
-            ],
+            colors: [Colors.white.withValues(alpha: 0.1), Colors.transparent],
           ).createShader(sleeve),
       )
       ..restore()
-      ..drawRRect(
-        body,
-        edge..color = Colors.white.withValues(alpha: 0.12),
-      )
+      ..drawRRect(body, edge..color = Colors.white.withValues(alpha: 0.12))
       ..drawLine(
         sleeve.topRight.translate(-edge.strokeWidth, radius * 0.06),
         sleeve.bottomRight.translate(-edge.strokeWidth, -radius * 0.06),

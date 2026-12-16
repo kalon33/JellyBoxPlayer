@@ -145,9 +145,6 @@ void main() {
     SubsonicEnvelopeInterceptor.install(dio);
     SubsonicEnvelopeInterceptor.install(dio);
 
-    expect(
-      dio.interceptors.whereType<SubsonicEnvelopeInterceptor>().length,
-      1,
-    );
+    expect(dio.interceptors.whereType<SubsonicEnvelopeInterceptor>().length, 1);
   });
 }

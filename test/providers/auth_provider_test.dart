@@ -364,17 +364,14 @@ void main() {
       expect(container.read(baseUrlProvider), 'https://relay.test/r/key');
     });
 
-    test(
-      '- stays signed in when a block page answers 403 for home',
-      () async {
-        final container = await restoreWith(
-          answer: (uri) async =>
-              uri.host == 'jelly.local' ? denied(403) : artists(),
-        );
+    test('- stays signed in when a block page answers 403 for home', () async {
+      final container = await restoreWith(
+        answer: (uri) async =>
+            uri.host == 'jelly.local' ? denied(403) : artists(),
+      );
 
-        expect(container.read(baseUrlProvider), isNot('http://jelly.local'));
-      },
-    );
+      expect(container.read(baseUrlProvider), isNot('http://jelly.local'));
+    });
 
     test('- signs out when every address rejects the token', () async {
       await restoreWith(
@@ -396,80 +393,74 @@ void main() {
       expect(container.read(baseUrlProvider), 'http://jelly.local');
     });
 
-    test(
-      '- migrates a token stored under the pre-refactor key name so '
-      'upgrading does not force a re-login',
-      () async {
-        when(
-          () => mockStorage.read(key: 'serverUrl'),
-        ).thenAnswer((_) async => 'http://jelly.local');
-        when(
-          () => mockStorage.read(key: 'userId'),
-        ).thenAnswer((_) async => 'user-1');
-        when(
-          () => mockStorage.read(key: 'authToken'),
-        ).thenAnswer((_) async => null);
-        when(
-          () => mockStorage.read(key: 'x-mediabrowser-token'),
-        ).thenAnswer((_) async => 'legacy-token');
-        when(() => mockAdapter.fetch(any(), any(), any())).thenAnswer(
-          (_) async => ResponseBody.fromString(
-            jsonEncode({'Items': <dynamic>[], 'TotalRecordCount': 0}),
-            200,
-            headers: {
-              Headers.contentTypeHeader: [Headers.jsonContentType],
-            },
-          ),
-        );
+    test('- migrates a token stored under the pre-refactor key name so '
+        'upgrading does not force a re-login', () async {
+      when(
+        () => mockStorage.read(key: 'serverUrl'),
+      ).thenAnswer((_) async => 'http://jelly.local');
+      when(
+        () => mockStorage.read(key: 'userId'),
+      ).thenAnswer((_) async => 'user-1');
+      when(
+        () => mockStorage.read(key: 'authToken'),
+      ).thenAnswer((_) async => null);
+      when(
+        () => mockStorage.read(key: 'x-mediabrowser-token'),
+      ).thenAnswer((_) async => 'legacy-token');
+      when(() => mockAdapter.fetch(any(), any(), any())).thenAnswer(
+        (_) async => ResponseBody.fromString(
+          jsonEncode({'Items': <dynamic>[], 'TotalRecordCount': 0}),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      );
 
-        final container = createProviderContainer(
-          overrides: [secureStorageProvider.overrideWithValue(mockStorage)],
-        );
-        container.read(dioProvider).httpClientAdapter = mockAdapter;
+      final container = createProviderContainer(
+        overrides: [secureStorageProvider.overrideWithValue(mockStorage)],
+      );
+      container.read(dioProvider).httpClientAdapter = mockAdapter;
 
-        final restored = await container.read(authProvider.future);
+      final restored = await container.read(authProvider.future);
 
-        expect(restored, isTrue);
-        verify(
-          () => mockStorage.write(key: 'authToken', value: 'legacy-token'),
-        ).called(1);
-      },
-    );
+      expect(restored, isTrue);
+      verify(
+        () => mockStorage.write(key: 'authToken', value: 'legacy-token'),
+      ).called(1);
+    });
 
-    test(
-      '- does not re-read the legacy key once a token exists under the '
-      'current one',
-      () async {
-        when(
-          () => mockStorage.read(key: 'serverUrl'),
-        ).thenAnswer((_) async => 'http://jelly.local');
-        when(
-          () => mockStorage.read(key: 'userId'),
-        ).thenAnswer((_) async => 'user-1');
-        when(
-          () => mockStorage.read(key: 'authToken'),
-        ).thenAnswer((_) async => 'current-token');
-        when(() => mockAdapter.fetch(any(), any(), any())).thenAnswer(
-          (_) async => ResponseBody.fromString(
-            jsonEncode({'Items': <dynamic>[], 'TotalRecordCount': 0}),
-            200,
-            headers: {
-              Headers.contentTypeHeader: [Headers.jsonContentType],
-            },
-          ),
-        );
+    test('- does not re-read the legacy key once a token exists under the '
+        'current one', () async {
+      when(
+        () => mockStorage.read(key: 'serverUrl'),
+      ).thenAnswer((_) async => 'http://jelly.local');
+      when(
+        () => mockStorage.read(key: 'userId'),
+      ).thenAnswer((_) async => 'user-1');
+      when(
+        () => mockStorage.read(key: 'authToken'),
+      ).thenAnswer((_) async => 'current-token');
+      when(() => mockAdapter.fetch(any(), any(), any())).thenAnswer(
+        (_) async => ResponseBody.fromString(
+          jsonEncode({'Items': <dynamic>[], 'TotalRecordCount': 0}),
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      );
 
-        final container = createProviderContainer(
-          overrides: [secureStorageProvider.overrideWithValue(mockStorage)],
-        );
-        container.read(dioProvider).httpClientAdapter = mockAdapter;
+      final container = createProviderContainer(
+        overrides: [secureStorageProvider.overrideWithValue(mockStorage)],
+      );
+      container.read(dioProvider).httpClientAdapter = mockAdapter;
 
-        final restored = await container.read(authProvider.future);
+      final restored = await container.read(authProvider.future);
 
-        expect(restored, isTrue);
-        verifyNever(() => mockStorage.read(key: 'x-mediabrowser-token'));
-      },
-    );
+      expect(restored, isTrue);
+      verifyNever(() => mockStorage.read(key: 'x-mediabrowser-token'));
+    });
   });
 
   group('AuthNotifier.updateHomeUrl', () {
@@ -547,23 +538,17 @@ void main() {
       expect(container.read(baseUrlProvider), 'http://jelly.new');
     });
 
-    test(
-      '- leaves the active connection alone when it is not home',
-      () async {
-        final container = await restoreWith(homeAnswers: false);
-        expect(container.read(baseUrlProvider), 'http://100.64.0.5:8096');
+    test('- leaves the active connection alone when it is not home', () async {
+      final container = await restoreWith(homeAnswers: false);
+      expect(container.read(baseUrlProvider), 'http://100.64.0.5:8096');
 
-        await container
-            .read(authProvider.notifier)
-            .updateHomeUrl('http://jelly.new');
+      await container
+          .read(authProvider.notifier)
+          .updateHomeUrl('http://jelly.new');
 
-        expect(container.read(baseUrlProvider), 'http://100.64.0.5:8096');
-        expect(
-          container.read(serverAddressesProvider)?.home,
-          'http://jelly.new',
-        );
-      },
-    );
+      expect(container.read(baseUrlProvider), 'http://100.64.0.5:8096');
+      expect(container.read(serverAddressesProvider)?.home, 'http://jelly.new');
+    });
 
     test('- does nothing when the address did not change', () async {
       final container = await restoreWith();
@@ -668,9 +653,9 @@ void main() {
 
   group('AuthNotifier server id backfill', () {
     Future<ProviderContainer> restoreSession({String? storedServerId}) async {
-      when(
-        () => mockStorage.read(key: any(named: 'key')),
-      ).thenAnswer((invocation) async {
+      when(() => mockStorage.read(key: any(named: 'key'))).thenAnswer((
+        invocation,
+      ) async {
         return switch (invocation.namedArguments[const Symbol('key')]) {
           'serverUrl' => 'http://jelly.local',
           'userId' => 'user-1',
@@ -884,10 +869,7 @@ void main() {
 
       final request = await container
           .read(authProvider.notifier)
-          .beginQuickConnect(
-            'http://emby.local',
-            serverType: ServerType.emby,
-          );
+          .beginQuickConnect('http://emby.local', serverType: ServerType.emby);
 
       expect(request, isNull);
       expect(requests, isEmpty);

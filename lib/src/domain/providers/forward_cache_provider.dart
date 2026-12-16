@@ -13,12 +13,9 @@ import 'package:jplayer/src/providers/connectivity_provider.dart';
 
 class ForwardCacheNotifier extends StateNotifier<Set<String>> {
   ForwardCacheNotifier(this._ref) : super(const {}) {
-    _ref.listen<ForwardCacheLimit>(
-      forwardCacheLimitProvider,
-      (previous, next) {
-        if (previous != next) unawaited(_onLimitChanged(next));
-      },
-    );
+    _ref.listen<ForwardCacheLimit>(forwardCacheLimitProvider, (previous, next) {
+      if (previous != next) unawaited(_onLimitChanged(next));
+    });
     _ref.listen<ForwardCacheWindow>(forwardCacheWindowProvider, (
       previous,
       next,

@@ -12,6 +12,7 @@ import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
   AlbumPageKeys? get testKeys;
@@ -111,7 +112,9 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     return DiscHeader(
       title:
           section.title ??
-          (section.discNumber != null ? 'Disc ${section.discNumber}' : 'Other'),
+          (section.discNumber != null
+              ? context.tr('Disc {number}', {'number': section.discNumber})
+              : context.tr('Other')),
       fontSize: discHeaderFontSize,
       edgePadding: edgePadding,
       leading: coverArt != null && coverArt != album.images.primary
@@ -127,7 +130,7 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
           : null,
       trailing: HoverIconButton(
         icon: const Icon(Icons.play_arrow_outlined),
-        tooltip: 'Play disc',
+        tooltip: context.tr('Play disc'),
         color: headerColor,
         onPressed: () => _playDisc(section),
       ),
@@ -162,16 +165,18 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     }
 
     if (!loadFailed && !ref.watch(isOfflineProvider)) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: Text('No songs in this album')),
+        child: Center(child: Text(context.tr('No songs in this album'))),
       );
     }
 
     return OfflineNotice(
-      message: ref.watch(isOfflineProvider)
-          ? "You're offline and this album isn't downloaded."
-          : 'Could not load this album.',
+      message: context.tr(
+        ref.watch(isOfflineProvider)
+            ? "You're offline and this album isn't downloaded."
+            : 'Could not load this album.',
+      ),
     );
   }
 
@@ -291,7 +296,7 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     return [
       SliverToBoxAdapter(
         child: SectionHeading(
-          label: 'About',
+          label: context.tr('About'),
           fontSize: sectionTitleFontSize,
           padding: EdgeInsets.only(
             left: edgePadding,
@@ -353,7 +358,9 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Text(
-                      descriptionExpanded ? 'Show less' : 'Read more',
+                      context.tr(
+                        descriptionExpanded ? 'Show less' : 'Read more',
+                      ),
                       style: style.copyWith(
                         fontWeight: FontWeight.bold,
                         color: theme.colorScheme.onPrimary,
@@ -374,7 +381,9 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     final albums = ref.watch(moreFromArtistProvider(key)).valueOrNull;
     if (albums == null || albums.isEmpty) return const [];
     return _albumRowSlivers(
-      title: 'More from ${album.albumArtists.first.name}',
+      title: context.tr('More from {name}', {
+        'name': album.albumArtists.first.name,
+      }),
       albums: albums,
       onLike: _onMoreFromArtistLikePressed,
     );
@@ -384,7 +393,7 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     final albums = ref.watch(similarAlbumsProvider(album.id)).valueOrNull;
     if (albums == null || albums.isEmpty) return const [];
     return _albumRowSlivers(
-      title: 'You may also like',
+      title: context.tr('You may also like'),
       albums: albums,
       onLike: _onSuggestedAlbumLikePressed,
     );

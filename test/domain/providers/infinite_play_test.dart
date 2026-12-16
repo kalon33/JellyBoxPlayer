@@ -122,11 +122,7 @@ void main() {
   group('pickInfinitePlaySeeds', () {
     test('- takes the set, the tail of the queue and a spread of the rest', () {
       final queue = [for (var i = 0; i < 10; i++) _song('s$i')];
-      final seeds = pickInfinitePlaySeeds(
-        queue,
-        set: album,
-        random: Random(1),
-      );
+      final seeds = pickInfinitePlaySeeds(queue, set: album, random: Random(1));
       expect(_ids(seeds).take(4), ['album', 's9', 's8', 's7']);
       expect(seeds, hasLength(6));
       expect(_ids(seeds).toSet(), hasLength(6));
@@ -229,9 +225,7 @@ void main() {
       );
       when(() => client.reportPlaybackStarted(any())).thenAnswer((_) async {});
       when(() => client.reportPlaybackStopped(any())).thenAnswer((_) async {});
-      when(
-        () => client.reportPlaybackProgress(any()),
-      ).thenAnswer((_) async {});
+      when(() => client.reportPlaybackProgress(any())).thenAnswer((_) async {});
       when(
         () => client.getInstantMix(any(), limit: any(named: 'limit')),
       ).thenAnswer(

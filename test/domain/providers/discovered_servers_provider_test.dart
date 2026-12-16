@@ -47,9 +47,9 @@ void main() {
   );
 
   void announces(List<ServerAnnouncement> announcements) {
-    when(() => mockDiscovery.discover()).thenAnswer(
-      (_) => Stream.fromIterable(announcements),
-    );
+    when(
+      () => mockDiscovery.discover(),
+    ).thenAnswer((_) => Stream.fromIterable(announcements));
   }
 
   ServerDiscoveryNotifier notifierUnderTest() {

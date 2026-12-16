@@ -63,7 +63,9 @@ void main() {
   test('- a bare "play" resumes the current queue', () async {
     final (env, siri) = build(playback: playbackState([song('s1')], 0));
 
-    final resolved = await siri.handle(const MethodCall('resolve', <String, Object?>{}));
+    final resolved = await siri.handle(
+      const MethodCall('resolve', <String, Object?>{}),
+    );
     expect(resolved, containsPair('type', 'resume'));
 
     await siri.handle(const MethodCall('play', {'type': 'resume'}));
@@ -75,9 +77,8 @@ void main() {
   test('- asks to sign in when there is no user', () async {
     final (_, siri) = build(signedIn: false);
 
-    expect(
-      await siri.handle(const MethodCall('resolve', {'name': 'Creep'})),
-      {'status': 'signedOut'},
-    );
+    expect(await siri.handle(const MethodCall('resolve', {'name': 'Creep'})), {
+      'status': 'signedOut',
+    });
   });
 }

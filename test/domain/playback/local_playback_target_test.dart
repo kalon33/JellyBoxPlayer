@@ -130,9 +130,9 @@ void main() {
     });
     when(player.play).thenAnswer((_) async {});
     when(player.stop).thenAnswer((_) async {});
-    when(
-      () => player.seek(any(), index: any(named: 'index')),
-    ).thenAnswer((invocation) async {
+    when(() => player.seek(any(), index: any(named: 'index'))).thenAnswer((
+      invocation,
+    ) async {
       final index = invocation.namedArguments[#index] as int?;
       if (index != null) currentSlot = index;
     });
@@ -721,9 +721,9 @@ void main() {
           loads = [];
           sequence = [];
           when(() => player.sequence).thenAnswer((_) => sequence);
-          when(() => player.effectiveIndices).thenAnswer(
-            (_) => [for (var i = 0; i < sequence.length; i++) i],
-          );
+          when(
+            () => player.effectiveIndices,
+          ).thenAnswer((_) => [for (var i = 0; i < sequence.length; i++) i]);
           when(
             () => player.setAudioSources(
               any(),
@@ -1916,9 +1916,7 @@ void main() {
     });
 
     group('with repeat-all', () {
-      List<String> ids() => [
-        for (final source in sequence) idOf(source),
-      ];
+      List<String> ids() => [for (final source in sequence) idOf(source)];
 
       Future<void> playIndex(int index) async {
         final slot = sequence.indexWhere(
@@ -2077,10 +2075,7 @@ void main() {
               )
               as ProgressiveAudioSource;
       reportPlayer(playing: true, processingState: ProcessingState.ready);
-      sequence = [
-        streaming,
-        AudioSource.uri(Uri.parse('http://navi.local/b')),
-      ];
+      sequence = [streaming, AudioSource.uri(Uri.parse('http://navi.local/b'))];
       currentSlot = 0;
     });
 
@@ -2620,9 +2615,9 @@ void main() {
     test(
       '- absorbs the dead channel a stopped service leaves behind',
       () async {
-        when(() => player.setVolume(any())).thenThrow(
-          MissingPluginException('setVolume'),
-        );
+        when(
+          () => player.setVolume(any()),
+        ).thenThrow(MissingPluginException('setVolume'));
 
         final target = LocalPlaybackTarget(player);
         addTearDown(target.dispose);

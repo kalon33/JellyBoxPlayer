@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:jplayer/resources/resources.dart';
@@ -24,9 +25,7 @@ class ServerUrlField extends StatefulWidget {
 
   static const label = 'Server URL';
   static const discoveringPlaceholder = 'Auto discovering...';
-  static const ValueKey<String> surfaceKey = ValueKey(
-    'serverUrlFieldSurface',
-  );
+  static const ValueKey<String> surfaceKey = ValueKey('serverUrlFieldSurface');
   static const radius = 10.0;
 
   final ServerUrlFieldMode mode;
@@ -55,9 +54,9 @@ class _ServerUrlFieldState extends State<ServerUrlField> {
     final server = widget.selected;
     if (widget.mode != ServerUrlFieldMode.selected || server == null) {
       return LabeledTextField(
-        label: ServerUrlField.label,
+        label: context.tr(ServerUrlField.label),
         placeholder: widget.mode == ServerUrlFieldMode.discovering
-            ? ServerUrlField.discoveringPlaceholder
+            ? context.tr(ServerUrlField.discoveringPlaceholder)
             : null,
         keyboardType: TextInputType.url,
         controller: widget.controller,
@@ -72,9 +71,9 @@ class _ServerUrlFieldState extends State<ServerUrlField> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          ServerUrlField.label,
-          style: TextStyle(fontFamily: FontFamily.inter, fontSize: 12),
+        Text(
+          context.tr(ServerUrlField.label),
+          style: const TextStyle(fontFamily: FontFamily.inter, fontSize: 12),
         ),
         const SizedBox(height: 4),
         _selectedServer(server),
@@ -116,7 +115,7 @@ class _ServerUrlFieldState extends State<ServerUrlField> {
             IconButton(
               onPressed: widget.onEdit,
               visualDensity: VisualDensity.compact,
-              tooltip: 'Enter a server address',
+              tooltip: context.tr('Enter a server address'),
               icon: const Icon(
                 Icons.edit,
                 color: AppColors.onFieldHint,

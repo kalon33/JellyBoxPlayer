@@ -70,9 +70,7 @@ void main() {
 
   setUp(() {
     client = _MockClient();
-    when(
-      () => client.capabilities,
-    ).thenReturn(const MediaServerCapabilities());
+    when(() => client.capabilities).thenReturn(const MediaServerCapabilities());
     downloads = _MockDownloads();
     generated = _MockGenerated();
     mixesDb = _MockMixes();
@@ -80,9 +78,9 @@ void main() {
     when(
       () => mixesDb.saveMix(any(), keep: any(named: 'keep')),
     ).thenAnswer((_) async {});
-    when(() => downloads.getDownloadedPlaylistSongs(any())).thenAnswer(
-      (_) async => const [],
-    );
+    when(
+      () => downloads.getDownloadedPlaylistSongs(any()),
+    ).thenAnswer((_) async => const []);
     when(
       () => generated.getSongs(
         playlistId: any(named: 'playlistId'),
@@ -119,9 +117,9 @@ void main() {
   }
 
   test('- a server playlist comes straight from the server', () async {
-    when(() => client.getPlaylistSongs('p1')).thenAnswer(
-      (_) async => LibraryPage(items: [_song('a'), _song('b')]),
-    );
+    when(
+      () => client.getPlaylistSongs('p1'),
+    ).thenAnswer((_) async => LibraryPage(items: [_song('a'), _song('b')]));
 
     final songs = await source().songsOf('p1');
 
@@ -163,9 +161,9 @@ void main() {
   test('- a mix that left the recents plays from its download', () async {
     hydrates();
     final id = EphemeralPlaylistId.instantMix('album-1', at);
-    when(() => downloads.getDownloadedPlaylistSongs(id)).thenAnswer(
-      (_) async => [_downloaded('x'), _downloaded('y')],
-    );
+    when(
+      () => downloads.getDownloadedPlaylistSongs(id),
+    ).thenAnswer((_) async => [_downloaded('x'), _downloaded('y')]);
 
     final songs = await source().songsOf(id);
 
@@ -210,9 +208,9 @@ void main() {
   test('- an old genre playlist still plays from its download', () async {
     hydrates();
     final id = genreDiscoveryId(['jazz'], at: at);
-    when(() => downloads.getDownloadedPlaylistSongs(id)).thenAnswer(
-      (_) async => [_downloaded('j1')],
-    );
+    when(
+      () => downloads.getDownloadedPlaylistSongs(id),
+    ).thenAnswer((_) async => [_downloaded('j1')]);
 
     final songs = await source().songsOf(id);
 

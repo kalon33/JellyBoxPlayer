@@ -101,9 +101,9 @@ void main() {
     when(
       () => client.imageUri(any(), kind: any(named: 'kind')),
     ).thenReturn(null);
-    when(() => client.getPlaylistSongs(any())).thenAnswer(
-      (_) async => LibraryPage(items: serverSongs),
-    );
+    when(
+      () => client.getPlaylistSongs(any()),
+    ).thenAnswer((_) async => LibraryPage(items: serverSongs));
   });
 
   tearDown(() async {
@@ -161,10 +161,9 @@ void main() {
       await downloadPlaylist(container, ['a', 'b']);
       final removedFile = await database.getDownloadedSongPath('b');
 
-      await container.read(downloadManagerProvider).syncPlaylist(
-        playlist,
-        [_song('a')],
-      );
+      await container.read(downloadManagerProvider).syncPlaylist(playlist, [
+        _song('a'),
+      ]);
 
       expect(await localIds(), ['a']);
       expect(await database.isSongDownloaded('b'), isFalse);
@@ -175,15 +174,13 @@ void main() {
       final container = createContainer();
       await downloadPlaylist(container, ['a', 'b']);
       final other = playlist.copyWith(id: 'other');
-      await container.read(downloadManagerProvider).downloadPlaylist(
-        other,
-        [_song('b')],
-      );
+      await container.read(downloadManagerProvider).downloadPlaylist(other, [
+        _song('b'),
+      ]);
 
-      await container.read(downloadManagerProvider).syncPlaylist(
-        playlist,
-        [_song('a')],
-      );
+      await container.read(downloadManagerProvider).syncPlaylist(playlist, [
+        _song('a'),
+      ]);
 
       expect(await localIds(), ['a']);
       expect(await database.isSongDownloaded('b'), isTrue);
@@ -256,10 +253,7 @@ void main() {
 
       await container
           .read(downloadManagerProvider)
-          .downloadPlaylist(
-            playlist,
-            ['a'].map(_song).toList(),
-          );
+          .downloadPlaylist(playlist, ['a'].map(_song).toList());
 
       expect(fetched, isEmpty);
     });
@@ -387,10 +381,8 @@ void main() {
         () => client.capabilities,
       ).thenReturn(const MediaServerCapabilities());
       when(() => client.getAllSongs(any())).thenAnswer(
-        (_) async => LibraryPage(
-          items: favourites,
-          totalRecordCount: favourites.length,
-        ),
+        (_) async =>
+            LibraryPage(items: favourites, totalRecordCount: favourites.length),
       );
       await container.read(downloadManagerProvider).downloadPlaylist(liked, [
         _song('x'),

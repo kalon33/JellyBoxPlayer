@@ -5,6 +5,7 @@ import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
@@ -38,7 +39,9 @@ class _SearchResultsPageState extends ConsumerState<SearchResultsPage> {
   Widget _error(WidgetRef ref, Object error) => SliverToBoxAdapter(
     child: ref.watch(isOfflineProvider)
         ? OfflineNotice(
-            message: "You're offline, so search needs a connection.",
+            message: context.tr(
+              "You're offline, so search needs a connection.",
+            ),
             showDownloadsLink: true,
           )
         : Text(error.toString()),
@@ -145,9 +148,7 @@ class _SearchResultsPageState extends ConsumerState<SearchResultsPage> {
         slivers: [
           Consumer(
             builder: (context, ref, child) {
-              final provider = ref.watch(
-                searchItemsProvider(widget.category),
-              );
+              final provider = ref.watch(searchItemsProvider(widget.category));
               return provider.when(
                 data: (list) => switch (widget.category) {
                   ItemList.songs => const SearchSongsSliver(),

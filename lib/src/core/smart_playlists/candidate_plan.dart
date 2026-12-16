@@ -168,10 +168,7 @@ List<CandidateSource>? _planRule(
     case SmartField.dateAdded when op == RuleOperator.inLast:
       if (!support.songScanSorts.contains(ScanOrder.dateAdded)) return null;
       return [
-        ScannedSongs(
-          ScanOrder.dateAdded,
-          since: rule.period!.startBefore(now),
-        ),
+        ScannedSongs(ScanOrder.dateAdded, since: rule.period!.startBefore(now)),
       ];
     case SmartField.lastPlayed when op == RuleOperator.inLast:
       final server = support.songScanSorts.contains(ScanOrder.lastPlayed)

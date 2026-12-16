@@ -17,10 +17,10 @@ void main() {
     });
 
     test('- leave All libraries out when it is turned off', () {
-      expect(
-        LibrarySelection.choices([rock, jazz], includeAll: false),
-        [rock, jazz],
-      );
+      expect(LibrarySelection.choices([rock, jazz], includeAll: false), [
+        rock,
+        jazz,
+      ]);
     });
   });
 

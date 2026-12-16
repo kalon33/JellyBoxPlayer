@@ -65,28 +65,24 @@ void main() {
   });
 
   group('GenreAlbumsPage', () {
-    testWidgets(
-      '- displays the genre name in the header',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(genre: mockGenre));
-        await widgetTester.pump(Duration.zero);
-        expect(find.text(mockGenre.name), findsOneWidget);
-      },
-    );
+    testWidgets('- displays the genre name in the header', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(getWidgetUT(genre: mockGenre));
+      await widgetTester.pump(Duration.zero);
+      expect(find.text(mockGenre.name), findsOneWidget);
+    });
 
-    testWidgets(
-      '- displays the albums for the genre',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(genre: mockGenre));
-        await widgetTester.pump(Duration.zero);
-        final albumUT = mockAlbums.items.first;
-        final albumFinder = find.byType(AlbumView);
-        expect(albumFinder, findsWidgets);
-        expect(
-          find.descendant(of: albumFinder, matching: find.text(albumUT.name)),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('- displays the albums for the genre', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT(genre: mockGenre));
+      await widgetTester.pump(Duration.zero);
+      final albumUT = mockAlbums.items.first;
+      final albumFinder = find.byType(AlbumView);
+      expect(albumFinder, findsWidgets);
+      expect(
+        find.descendant(of: albumFinder, matching: find.text(albumUT.name)),
+        findsOneWidget,
+      );
+    });
   });
 }

@@ -111,14 +111,11 @@ class _TvBackdropState extends State<TvBackdrop> {
   void _load() {
     final image = widget.image;
     unawaited(
-      TvBackdrop.of(image).then(
-        (rendered) {
-          if (mounted && widget.image == image) {
-            setState(() => _image = rendered);
-          }
-        },
-        onError: (Object _) {},
-      ),
+      TvBackdrop.of(image).then((rendered) {
+        if (mounted && widget.image == image) {
+          setState(() => _image = rendered);
+        }
+      }, onError: (Object _) {}),
     );
   }
 

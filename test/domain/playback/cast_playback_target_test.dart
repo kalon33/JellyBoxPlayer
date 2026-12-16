@@ -473,10 +473,7 @@ void main() {
     await skipThroughQueue();
 
     final loads = verify(
-      () => client.queueLoadItems(
-        any(),
-        options: captureAny(named: 'options'),
-      ),
+      () => client.queueLoadItems(any(), options: captureAny(named: 'options')),
     ).captured.cast<GoogleCastQueueLoadOptions>();
     expect(loads, hasLength(2));
     expect(loads.last.startIndex, 0);
@@ -712,10 +709,8 @@ void main() {
       currentIndex: 0,
     );
     verify(
-      () => client.queueReorderItems(
-        itemsIds: [12, 10],
-        beforeItemWithId: null,
-      ),
+      () =>
+          client.queueReorderItems(itemsIds: [12, 10], beforeItemWithId: null),
     ).called(1);
   });
 
@@ -735,10 +730,8 @@ void main() {
     verify(() => client.queueRemoveItemsWithIds([10, 12])).called(1);
     final inserted =
         verify(
-              () => client.queueInsertItems(
-                captureAny(),
-                beforeItemWithId: null,
-              ),
+              () =>
+                  client.queueInsertItems(captureAny(), beforeItemWithId: null),
             ).captured.single
             as List<GoogleCastQueueItem>;
     expect(

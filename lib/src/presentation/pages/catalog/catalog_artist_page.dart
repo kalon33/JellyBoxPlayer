@@ -9,6 +9,7 @@ import 'package:jplayer/src/presentation/pages/artist_page.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class CatalogArtistPage extends ConsumerStatefulWidget {
   const CatalogArtistPage({required this.artist, super.key});
@@ -124,7 +125,7 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
                   0,
                 ),
                 child: Text(
-                  'Could not load albums.',
+                  context.tr('Could not load albums.'),
                   style: TextStyle(
                     color: _theme.colorScheme.onPrimary.withValues(alpha: 0.7),
                   ),
@@ -136,9 +137,7 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: _headingPadding,
-                child: SectionHeaderShimmer(
-                  height: _device.isMobile ? 20 : 24,
-                ),
+                child: SectionHeaderShimmer(height: _device.isMobile ? 20 : 24),
               ),
             ),
             SliverPadding(
@@ -188,8 +187,9 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
         const SizedBox(height: 12),
         Text(
           [
-            if (_artist.fans > 0) '${_formatFans(_artist.fans)} fans',
-            'Not in your library',
+            if (_artist.fans > 0)
+              context.tr('{count} fans', {'count': _formatFans(_artist.fans)}),
+            context.tr('Not in your library'),
           ].join(' · '),
           style: TextStyle(fontSize: _device.isMobile ? 14 : 16, color: faded),
         ),
@@ -199,10 +199,8 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
     );
   }
 
-  EdgeInsets get _headingPadding => EdgeInsets.only(
-    left: _device.isMobile ? 8 : _horizontalPadding,
-    top: 8,
-  );
+  EdgeInsets get _headingPadding =>
+      EdgeInsets.only(left: _device.isMobile ? 8 : _horizontalPadding, top: 8);
 
   EdgeInsets get _gridPadding => EdgeInsets.only(
     top: 16,
@@ -224,7 +222,7 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
     return [
       SliverToBoxAdapter(
         child: SectionHeading(
-          label: _sectionLabels[type]!,
+          label: context.tr(_sectionLabels[type]!),
           fontSize: _device.isMobile ? 20 : 24,
           padding: _headingPadding,
         ),

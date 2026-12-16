@@ -20,5 +20,6 @@ export 'library_item/playback_user_data.dart';
 export 'lyrics/lyrics.dart';
 export 'paged_items/paged_items.dart';
 export 'playback_state/playback_state.dart';
+export 'podcast/podcast.dart';
 export 'resume_point/resume_point.dart';
 export 'smart_playlist/smart_playlist.dart';

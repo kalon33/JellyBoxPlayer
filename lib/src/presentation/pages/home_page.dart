@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
@@ -11,6 +13,8 @@ import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/dev_tools_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/presentation/themes/app_colors.dart';
 
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
@@ -106,12 +110,11 @@ class _HomePageState extends ConsumerState<HomePage> {
     mainAxisSize: MainAxisSize.min,
     children: [
       IconButton(
-        onPressed: () => unawaited(
-          ref.read(todaysPlaylistsProvider.notifier).forgetToday(),
-        ),
+        onPressed: () =>
+            unawaited(ref.read(todaysPlaylistsProvider.notifier).forgetToday()),
         icon: const Icon(Icons.delete_outline),
         iconSize: 20,
-        tooltip: 'Forget mixes, restart to re-sync (debug)',
+        tooltip: context.tr('Forget mixes, restart to re-sync (debug)'),
         color: Theme.of(context).colorScheme.onPrimary,
       ),
       IconButton(
@@ -119,7 +122,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             unawaited(ref.read(todaysPlaylistsProvider.notifier).regenerate()),
         icon: const Icon(Icons.refresh),
         iconSize: 20,
-        tooltip: 'Rebuild mixes (debug)',
+        tooltip: context.tr('Rebuild mixes (debug)'),
         color: Theme.of(context).colorScheme.onPrimary,
       ),
     ],
@@ -197,14 +200,28 @@ class _HomePageState extends ConsumerState<HomePage> {
         SliverToBoxAdapter(
           child: SeasonalGreeting(horizontalPadding: _horizontalPadding),
         ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              _horizontalPadding,
+              0,
+              _horizontalPadding,
+              12,
+            ),
+            child: _StatsShortcut(
+              onTap: () => context.pushNamed(Routes.homeStats.name),
+            ),
+          ),
+        ),
         if (isOffline)
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
               child: OfflineNotice(
-                message:
-                    "You're offline. Your library will be back "
-                    'once the server is reachable.',
+                message: context.tr(
+                  "You're offline. Your library will be back "
+                  'once the server is reachable.',
+                ),
                 showDownloadsLink: true,
               ),
             ),
@@ -213,6 +230,54 @@ class _HomePageState extends ConsumerState<HomePage> {
           for (final section in homeSections(ref, notify: _notify))
             SliverToBoxAdapter(child: _section(section)),
       ],
+    );
+  }
+}
+
+class _StatsShortcut extends StatelessWidget {
+  const _StatsShortcut({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.from(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.card,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(Icons.insights, color: scheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.tr('Your listening statistics'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
+                    Text(
+                      context.tr('Top songs, artists, hours, streaks and more'),
+                      style: TextStyle(fontSize: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: colors.muted),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

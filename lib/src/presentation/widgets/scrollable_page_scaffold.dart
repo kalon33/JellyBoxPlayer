@@ -113,15 +113,10 @@ class _ScrollablePageScaffoldState extends State<ScrollablePageScaffold> {
     child: ValueListenableBuilder(
       valueListenable: _blurAppBar,
       builder: (context, blur, child) => BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: blur ? 8 : 0,
-          sigmaY: blur ? 8 : 0,
-        ),
+        filter: ImageFilter.blur(sigmaX: blur ? 8 : 0, sigmaY: blur ? 8 : 0),
         child: child,
       ),
-      child: GradientPanelDecoration(
-        child: widget.navigationBar,
-      ),
+      child: GradientPanelDecoration(child: widget.navigationBar),
     ),
   );
 

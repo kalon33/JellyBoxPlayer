@@ -85,11 +85,7 @@ void main() {
     when(libraryNotifier.build).thenAnswer(
       (_) async => libraryId == null
           ? null
-          : LibraryItem(
-              id: libraryId,
-              name: libraryId,
-              kind: ItemKind.library,
-            ),
+          : LibraryItem(id: libraryId, name: libraryId, kind: ItemKind.library),
     );
 
     return ProviderContainer(

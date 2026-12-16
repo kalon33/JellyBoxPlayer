@@ -5,6 +5,7 @@ import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 ImageProvider pinnedItemCover(
   WidgetRef ref,
@@ -18,10 +19,10 @@ ImageProvider pinnedItemCover(
 }
 
 String pinnedItemKindLabel(ItemKind kind) => switch (kind) {
-  ItemKind.song => 'Song',
-  ItemKind.album => 'Album',
-  ItemKind.artist => 'Artist',
-  ItemKind.playlist => 'Playlist',
+  ItemKind.song => tr('Song'),
+  ItemKind.album => tr('Album'),
+  ItemKind.artist => tr('Artist'),
+  ItemKind.playlist => tr('Playlist'),
   _ => '',
 };
 
@@ -32,7 +33,7 @@ Future<LibraryItem?> resolvePinnedItem(
 }) async {
   notify ??= (_) {};
   if (ref.read(isOfflineProvider)) {
-    notify('Not available offline');
+    notify(tr('Not available offline'));
     return null;
   }
   try {
@@ -40,7 +41,7 @@ Future<LibraryItem?> resolvePinnedItem(
         .read(libraryActionsProvider)
         .lookup(pin.itemId, kind: pin.kind);
   } on Object {
-    notify('Could not open "${pin.name}"');
+    notify(tr('Could not open "{name}"', {'name': pin.name}));
     return null;
   }
 }

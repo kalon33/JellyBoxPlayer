@@ -95,10 +95,8 @@ class _VolumeHudState extends ConsumerState<VolumeHud> {
                 geometry.levelAt(details.localPosition),
                 settle: false,
               ),
-              onVerticalDragEnd: (_) => _setLevel(
-                ref.read(deviceVolumeProvider).level,
-                settle: true,
-              ),
+              onVerticalDragEnd: (_) =>
+                  _setLevel(ref.read(deviceVolumeProvider).level, settle: true),
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: volume.effectiveLevel),
                 duration: _fillDuration,

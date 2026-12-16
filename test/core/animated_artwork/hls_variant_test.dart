@@ -167,9 +167,9 @@ known.m3u8
     });
 
     void respond(int status, String body) {
-      when(() => adapter.fetch(any(), any(), any())).thenAnswer(
-        (_) async => ResponseBody.fromString(body, status),
-      );
+      when(
+        () => adapter.fetch(any(), any(), any()),
+      ).thenAnswer((_) async => ResponseBody.fromString(body, status));
     }
 
     test('- rewrites a master playlist to the chosen variant', () async {

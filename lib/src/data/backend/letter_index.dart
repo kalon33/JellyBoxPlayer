@@ -81,13 +81,10 @@ Future<LetterOffset> letterOffsetInKeys(
   List<String> sortKeys, {
   required String letter,
   required SortDirection direction,
-}) =>
-    letterOffsetWith(
-      letter: letter,
-      direction: direction,
-      countBefore: (bound) async =>
-          sortKeys.where((key) => key.compareTo(bound) < 0).length,
-      total: () async => sortKeys.length,
-    ).then(
-      (offset) => LetterOffset(offset.index, total: sortKeys.length),
-    );
+}) => letterOffsetWith(
+  letter: letter,
+  direction: direction,
+  countBefore: (bound) async =>
+      sortKeys.where((key) => key.compareTo(bound) < 0).length,
+  total: () async => sortKeys.length,
+).then((offset) => LetterOffset(offset.index, total: sortKeys.length));

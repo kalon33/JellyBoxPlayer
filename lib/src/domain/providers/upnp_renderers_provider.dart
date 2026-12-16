@@ -24,9 +24,7 @@ class UpnpRenderersNotifier extends StateNotifier<UpnpDiscoveryState> {
   StreamSubscription<UpnpRenderer>? _subscription;
   var _generation = 0;
 
-  Future<void> refresh({
-    Duration timeout = const Duration(seconds: 4),
-  }) async {
+  Future<void> refresh({Duration timeout = const Duration(seconds: 4)}) async {
     final generation = ++_generation;
     await _subscription?.cancel();
     if (!mounted) return;
@@ -122,15 +120,13 @@ final upnpControlPointProvider = Provider<UpnpControlPoint>(
 );
 
 final upnpRenderersProvider =
-    StateNotifierProvider<UpnpRenderersNotifier, UpnpDiscoveryState>(
-      (ref) {
-        final controlPoint = ref.watch(upnpControlPointProvider);
-        return UpnpRenderersNotifier(
-          controlPoint,
-          saved: () async =>
-              ref.read(settingProvider(AppSetting.manualDlnaDevices))
-              ? ref.read(savedRenderersProvider.notifier).reach(controlPoint)
-              : const <UpnpRenderer>[],
-        );
-      },
-    );
+    StateNotifierProvider<UpnpRenderersNotifier, UpnpDiscoveryState>((ref) {
+      final controlPoint = ref.watch(upnpControlPointProvider);
+      return UpnpRenderersNotifier(
+        controlPoint,
+        saved: () async =>
+            ref.read(settingProvider(AppSetting.manualDlnaDevices))
+            ? ref.read(savedRenderersProvider.notifier).reach(controlPoint)
+            : const <UpnpRenderer>[],
+      );
+    });

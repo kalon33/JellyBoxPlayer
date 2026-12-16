@@ -15,7 +15,5 @@ extension SubtitleTrackMapping on SubtitleTrackDTO {
 
 SubtitleTrackDTO parseSubtitleTrack(String body) {
   final trimmed = body.startsWith(_byteOrderMark) ? body.substring(1) : body;
-  return SubtitleTrackDTO.fromJson(
-    jsonDecode(trimmed) as Map<String, dynamic>,
-  );
+  return SubtitleTrackDTO.fromJson(jsonDecode(trimmed) as Map<String, dynamic>);
 }

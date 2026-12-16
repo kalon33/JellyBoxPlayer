@@ -162,18 +162,14 @@ void main() {
   ItemListNotifier createItemListMock() {
     final mock = MockItemListNotifier();
     when(() => mock.loadMore()).thenAnswer((_) async {});
-    when(
-      () => mock.build(ItemList.albums),
-    ).thenAnswer((_) async => mockAlbums);
+    when(() => mock.build(ItemList.albums)).thenAnswer((_) async => mockAlbums);
     when(
       () => mock.build(ItemList.artists),
     ).thenAnswer((_) async => mockArtists);
     when(
       () => mock.build(ItemList.playlists),
     ).thenAnswer((_) async => mockPlaylists);
-    when(
-      () => mock.build(ItemList.genres),
-    ).thenAnswer((_) async => mockGenres);
+    when(() => mock.build(ItemList.genres)).thenAnswer((_) async => mockGenres);
     when(() => mock.build(ItemList.songs)).thenAnswer((_) async => mockSongs);
     return mock;
   }
@@ -306,37 +302,33 @@ void main() {
   });
 
   group('BrowsePage', () {
-    testWidgets(
-      '- displays list of albums',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT());
-        await widgetTester.pump(Duration.zero);
-        final albumUT = mockAlbums.items.first;
-        final albumFinder = find.byType(AlbumView);
-        expect(albumFinder, findsWidgets);
-        expect(
-          find.descendant(of: albumFinder, matching: find.text(albumUT.name)),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('- displays list of albums', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT());
+      await widgetTester.pump(Duration.zero);
+      final albumUT = mockAlbums.items.first;
+      final albumFinder = find.byType(AlbumView);
+      expect(albumFinder, findsWidgets);
+      expect(
+        find.descendant(of: albumFinder, matching: find.text(albumUT.name)),
+        findsOneWidget,
+      );
+    });
 
-    testWidgets(
-      '- displays list of genres when the Genres tab is selected',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT());
-        await widgetTester.pump(Duration.zero);
-        await widgetTester.tap(find.widgetWithText(ActionChip, 'Genres'));
-        await widgetTester.pumpAndSettle();
-        final genreUT = mockGenres.items.first;
-        final genreFinder = find.byType(AlbumView);
-        expect(genreFinder, findsWidgets);
-        expect(
-          find.descendant(of: genreFinder, matching: find.text(genreUT.name)),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('- displays list of genres when the Genres tab is selected', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(getWidgetUT());
+      await widgetTester.pump(Duration.zero);
+      await widgetTester.tap(find.widgetWithText(ActionChip, 'Genres'));
+      await widgetTester.pumpAndSettle();
+      final genreUT = mockGenres.items.first;
+      final genreFinder = find.byType(AlbumView);
+      expect(genreFinder, findsWidgets);
+      expect(
+        find.descendant(of: genreFinder, matching: find.text(genreUT.name)),
+        findsOneWidget,
+      );
+    });
 
     testWidgets(
       '- reveals a search field with clear button when search is tapped',
@@ -360,22 +352,19 @@ void main() {
       },
     );
 
-    testWidgets(
-      '- displays view toggles',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT());
-        await widgetTester.pump(Duration.zero);
-        const views = {'Albums', 'Artists', 'Genres', 'Playlists', 'Songs'};
-        final chipFinder = find.byType(RawChip);
-        expect(chipFinder, findsNWidgets(views.length));
-        for (final label in views) {
-          expect(
-            find.descendant(of: chipFinder, matching: find.text(label)),
-            findsOneWidget,
-          );
-        }
-      },
-    );
+    testWidgets('- displays view toggles', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT());
+      await widgetTester.pump(Duration.zero);
+      const views = {'Albums', 'Artists', 'Genres', 'Playlists', 'Songs'};
+      final chipFinder = find.byType(RawChip);
+      expect(chipFinder, findsNWidgets(views.length));
+      for (final label in views) {
+        expect(
+          find.descendant(of: chipFinder, matching: find.text(label)),
+          findsOneWidget,
+        );
+      }
+    });
   });
 
   group('BrowsePage artist scope', () {

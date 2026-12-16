@@ -39,15 +39,9 @@ void main() {
       ).toLyricsDTO();
 
       expect(lyrics.isSynced, isTrue);
-      expect(lyrics.lyrics.map((line) => line.text), [
-        'Yeah!',
-        'second line',
-      ]);
+      expect(lyrics.lyrics.map((line) => line.text), ['Yeah!', 'second line']);
       expect(lyrics.lyrics.first.startTime, const Duration(milliseconds: 2400));
-      expect(
-        lyrics.lyrics.last.startTime,
-        const Duration(milliseconds: 16760),
-      );
+      expect(lyrics.lyrics.last.startTime, const Duration(milliseconds: 16760));
     });
 
     test('- yields empty unsynced lyrics for an empty track', () {

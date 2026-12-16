@@ -32,9 +32,9 @@ void main() {
     fake = await FakeCompanion.start();
     stored = {};
     storage = MockSecureStorage();
-    when(() => storage.read(key: any(named: 'key'))).thenAnswer(
-      (i) async => stored[i.namedArguments[#key] as String],
-    );
+    when(
+      () => storage.read(key: any(named: 'key')),
+    ).thenAnswer((i) async => stored[i.namedArguments[#key] as String]);
     when(
       () => storage.write(
         key: any(named: 'key'),

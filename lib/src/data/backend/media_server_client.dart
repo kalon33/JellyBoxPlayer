@@ -55,10 +55,7 @@ abstract class MediaServerClient {
     int limit,
   });
 
-  Future<List<LibraryItem>> getMostPlayedAlbums({
-    String? libraryId,
-    int limit,
-  });
+  Future<List<LibraryItem>> getMostPlayedAlbums({String? libraryId, int limit});
 
   Future<List<GeneratedPlaylist>> generateTodaysPlaylists({
     String? libraryId,

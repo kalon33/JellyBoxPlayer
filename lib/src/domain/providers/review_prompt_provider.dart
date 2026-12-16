@@ -88,7 +88,6 @@ class ReviewPromptNotifier extends StateNotifier<bool> {
 }
 
 final reviewPromptProvider = StateNotifierProvider<ReviewPromptNotifier, bool>(
-  (ref) => ReviewPromptNotifier(
-    ref.watch(sharedPreferencesProvider).valueOrNull,
-  ),
+  (ref) =>
+      ReviewPromptNotifier(ref.watch(sharedPreferencesProvider).valueOrNull),
 );

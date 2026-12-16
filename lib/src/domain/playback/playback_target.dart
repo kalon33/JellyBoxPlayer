@@ -167,10 +167,7 @@ mixin ImpreciseStreams implements PlaybackTarget {
 
   bool get playingImpreciseStream;
 
-  Future<bool> seekWithin(
-    Duration position,
-    Future<TargetTrack?> replacement,
-  );
+  Future<bool> seekWithin(Duration position, Future<TargetTrack?> replacement);
 }
 
 typedef TrackLoadFailure = ({

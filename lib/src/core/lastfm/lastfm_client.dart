@@ -162,11 +162,7 @@ class LastFmClient {
     String method,
     Map<String, String> params,
   ) {
-    final signed = {
-      ...params,
-      'method': method,
-      'api_key': credentials.apiKey,
-    };
+    final signed = {...params, 'method': method, 'api_key': credentials.apiKey};
     final keys = signed.keys.toList()..sort();
     final buffer = StringBuffer();
     for (final key in keys) {

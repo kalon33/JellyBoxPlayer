@@ -15,6 +15,7 @@ import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/device_type.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 enum ContextMenuScope { browse, albumPage, playlistPage, nowPlaying, queue }
 
@@ -399,12 +400,13 @@ class _ItemActions {
     entry: ContextMenuEntry.play,
     icon: const ItemGlyph(Icons.play_arrow),
     label: switch (item.kind) {
-      ItemKind.album => 'Play album',
-      ItemKind.artist => 'Play artist',
-      ItemKind.playlist =>
-        isInstantMixId(item.id) ? 'Play mix' : 'Play playlist',
-      ItemKind.genre => 'Play genre',
-      _ => 'Play',
+      ItemKind.album => context.tr('Play album'),
+      ItemKind.artist => context.tr('Play artist'),
+      ItemKind.playlist => context.tr(
+        isInstantMixId(item.id) ? tr('Play mix') : tr('Play playlist'),
+      ),
+      ItemKind.genre => context.tr('Play genre'),
+      _ => context.tr('Play'),
     },
     run: () async {
       final notifier = ref.read(setPlaybackProvider.notifier);
@@ -432,7 +434,7 @@ class _ItemActions {
   ItemAction resume(ResumePoint point) => ItemAction(
     entry: ContextMenuEntry.resume,
     icon: const ItemGlyph(Icons.play_circle_outline),
-    label: 'Resume · ${point.songName}',
+    label: tr('Resume · {song}', {'song': point.songName}),
     run: () async {
       if (!await resumeSetPlayback(ref, point)) {
         _say('Nothing to resume in "${point.item.name}"');
@@ -443,14 +445,14 @@ class _ItemActions {
   ItemAction finishedListening() => ItemAction(
     entry: ContextMenuEntry.finishedListening,
     icon: const ItemGlyph(Icons.check_circle_outline),
-    label: 'Finished listening',
+    label: tr('Finished listening'),
     run: () => ref.read(playbackProvider.notifier).finishResumePoint(item.id),
   );
 
   ItemAction addToPlaylist() => ItemAction(
     entry: ContextMenuEntry.addToPlaylist,
     icon: const ItemGlyph(CupertinoIcons.text_badge_plus),
-    label: 'Add to playlist',
+    label: tr('Add to playlist'),
     run: () async {
       if (_guardOffline()) return;
       final playlist = await dialogs.pickPlaylist!(context);
@@ -474,8 +476,8 @@ class _ItemActions {
       }
       _say(
         item.kind == ItemKind.song
-            ? 'Successfully added to playlist'
-            : 'Added $added songs to playlist',
+            ? context.tr('Successfully added to playlist')
+            : context.tr('Added {count} songs to playlist', {'count': added}),
       );
     },
   );
@@ -483,7 +485,7 @@ class _ItemActions {
   ItemAction removeMix() => ItemAction(
     entry: ContextMenuEntry.removeMix,
     icon: const ItemGlyph(Icons.delete_outline),
-    label: 'Remove mix',
+    label: tr('Remove mix'),
     run: () async {
       ref.read(instantMixesProvider.notifier).remove(item.id);
       _say('Removed "${item.name}"');
@@ -493,7 +495,7 @@ class _ItemActions {
   ItemAction editCover() => ItemAction(
     entry: ContextMenuEntry.editCover,
     icon: const ItemGlyph(Icons.palette_outlined),
-    label: 'Edit cover',
+    label: tr('Edit cover'),
     run: () async {
       if (!_mounted) return;
       await dialogs.editCover!(context, item);
@@ -503,7 +505,7 @@ class _ItemActions {
   ItemAction editSmartRules() => ItemAction(
     entry: ContextMenuEntry.editSmartRules,
     icon: const ItemGlyph(Icons.tune),
-    label: 'Edit rules',
+    label: tr('Edit rules'),
     run: () async {
       if (!_mounted) return;
       await dialogs.editSmartRules!(context, ref, item);
@@ -513,7 +515,7 @@ class _ItemActions {
   ItemAction saveSmartAsPlaylist() => ItemAction(
     entry: ContextMenuEntry.saveSmartAsPlaylist,
     icon: const ItemGlyph(Icons.playlist_add),
-    label: 'Save as playlist',
+    label: tr('Save as playlist'),
     run: () async {
       if (!_mounted) return;
       await dialogs.saveSmartAsPlaylist!(context, ref, item);
@@ -523,7 +525,7 @@ class _ItemActions {
   ItemAction deleteSmartPlaylist() => ItemAction(
     entry: ContextMenuEntry.deleteSmartPlaylist,
     icon: const ItemGlyph(Icons.delete_outline),
-    label: 'Delete smart playlist',
+    label: tr('Delete smart playlist'),
     run: () async {
       if (!_mounted) return;
       await dialogs.deleteSmartPlaylist!(context, ref, item);
@@ -533,14 +535,14 @@ class _ItemActions {
   ItemAction playNext() => ItemAction(
     entry: ContextMenuEntry.playNext,
     icon: const ItemGlyph(Icons.playlist_play),
-    label: 'Play next',
+    label: tr('Play next'),
     run: () => _enqueue(playNext: true),
   );
 
   ItemAction addToQueue() => ItemAction(
     entry: ContextMenuEntry.addToQueue,
     icon: const ItemGlyph(Icons.playlist_add),
-    label: 'Add to queue',
+    label: tr('Add to queue'),
     run: () => _enqueue(playNext: false),
   );
 
@@ -584,9 +586,9 @@ class _ItemActions {
     entry: ContextMenuEntry.instantMix,
     icon: const ItemSvg(SvgPictures.compassIcon),
     label: switch (item.kind) {
-      ItemKind.album => 'Start album mix',
-      ItemKind.artist => 'Start artist mix',
-      _ => 'Start song mix',
+      ItemKind.album => context.tr('Start album mix'),
+      ItemKind.artist => context.tr('Start artist mix'),
+      _ => context.tr('Start song mix'),
     },
     run: () async {
       if (_guardOffline()) return;
@@ -608,8 +610,8 @@ class _ItemActions {
     entry: ContextMenuEntry.genreMix,
     icon: const ItemSvg(SvgPictures.compassIcon),
     label: ref.read(serverCapabilitiesProvider).soundSearch
-        ? 'Start genre radio'
-        : 'Start genre mix',
+        ? tr('Start genre radio')
+        : tr('Start genre mix'),
     run: () async {
       if (_guardOffline()) return;
       try {
@@ -638,7 +640,7 @@ class _ItemActions {
         };
     ItemActionLook look(bool downloaded) => (
       icon: ItemGlyph(downloaded ? Icons.delete_outline : JPlayer.download),
-      label: downloaded ? 'Remove download' : 'Download',
+      label: downloaded ? tr('Remove download') : tr('Download'),
     );
     return ItemAction.live(
       entry: ContextMenuEntry.download,
@@ -665,7 +667,9 @@ class _ItemActions {
     return ItemAction(
       entry: ContextMenuEntry.like,
       icon: ItemGlyph(isFavorite ? Icons.favorite : Icons.favorite_border),
-      label: isFavorite ? 'Remove from favourites' : 'Add to favourites',
+      label: isFavorite
+          ? tr('Remove from favourites')
+          : tr('Add to favourites'),
       run: () async {
         if (_guardOffline()) return;
         await onLike(item);
@@ -691,7 +695,7 @@ class _ItemActions {
   ItemAction goToArtist() => ItemAction(
     entry: ContextMenuEntry.goToArtist,
     icon: const ItemGlyph(CupertinoIcons.person),
-    label: 'Go to artist',
+    label: tr('Go to artist'),
     run: () async {
       final artistId = item.effectiveArtists.first.id;
       final target = await ref
@@ -704,7 +708,7 @@ class _ItemActions {
   ItemAction goToAlbum() => ItemAction(
     entry: ContextMenuEntry.goToAlbum,
     icon: const ItemGlyph(Icons.album_outlined),
-    label: 'Go to album',
+    label: tr('Go to album'),
     run: () async {
       final target = await ref
           .read(libraryActionsProvider)
@@ -720,7 +724,7 @@ class _ItemActions {
     return ItemAction(
       entry: ContextMenuEntry.metadataLinks,
       icon: const ItemGlyph(Icons.link),
-      label: 'View on',
+      label: tr('View on'),
       children: [
         for (final link in links)
           ItemAction(

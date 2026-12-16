@@ -102,9 +102,9 @@ void main() {
     kind: ItemKind.playlist,
   );
 
-  File newSongFile() => File(
-    join(tempDir.path, '${faker.datatype.uuid()}.flac'),
-  )..writeAsBytesSync(List.generate(512, (i) => i % 256));
+  File newSongFile() =>
+      File(join(tempDir.path, '${faker.datatype.uuid()}.flac'))
+        ..writeAsBytesSync(List.generate(512, (i) => i % 256));
 
   LibraryItem buildAlbum() => LibraryItem(
     id: faker.datatype.uuid(),
@@ -120,31 +120,24 @@ void main() {
   );
 
   group('DownloadDatabase (lyrics)', () {
-    test(
-      '- keeps lyrics with the download',
-      () async {
-        final db = DownloadDatabase(serverId: 'server-a');
-        final withLyrics = buildSong();
-        final without = buildSong();
-        const lyrics = Lyrics(
-          isSynced: true,
-          lines: [LyricLine(text: 'hello', start: Duration(seconds: 1))],
-        );
+    test('- keeps lyrics with the download', () async {
+      final db = DownloadDatabase(serverId: 'server-a');
+      final withLyrics = buildSong();
+      final without = buildSong();
+      const lyrics = Lyrics(
+        isSynced: true,
+        lines: [LyricLine(text: 'hello', start: Duration(seconds: 1))],
+      );
 
-        await db.insertDownloadedSong(
-          withLyrics,
-          file: songFile,
-          lyrics: lyrics,
-        );
-        await db.insertDownloadedSong(without, file: newSongFile());
+      await db.insertDownloadedSong(withLyrics, file: songFile, lyrics: lyrics);
+      await db.insertDownloadedSong(without, file: newSongFile());
 
-        final stored = await db.lyricsOf(withLyrics.id);
-        expect(stored?.isSynced, isTrue);
-        expect(stored?.lines.single.text, 'hello');
-        expect(stored?.lines.single.start, const Duration(seconds: 1));
-        expect(await db.lyricsOf(without.id), isNull);
-      },
-    );
+      final stored = await db.lyricsOf(withLyrics.id);
+      expect(stored?.isSynced, isTrue);
+      expect(stored?.lines.single.text, 'hello');
+      expect(stored?.lines.single.start, const Duration(seconds: 1));
+      expect(await db.lyricsOf(without.id), isNull);
+    });
   });
 
   group('DownloadDatabase (server scoping)', () {
@@ -373,11 +366,7 @@ void main() {
       final file = newSongFile();
 
       await db.insertDownloadedSong(song, file: file);
-      await db.insertDownloadedPlaylist(
-        playlist,
-        songs: [song],
-        files: [file],
-      );
+      await db.insertDownloadedPlaylist(playlist, songs: [song], files: [file]);
 
       final playlists = await db.getDownloadedPlaylists();
       expect(playlists, hasLength(1));
@@ -439,11 +428,7 @@ void main() {
       final file = newSongFile();
 
       await db.insertDownloadedSong(song, file: file);
-      await db.insertDownloadedPlaylist(
-        playlist,
-        songs: [song],
-        files: [file],
-      );
+      await db.insertDownloadedPlaylist(playlist, songs: [song], files: [file]);
 
       await db.deleteDownloadedPlaylist(playlist.id);
 
@@ -473,10 +458,7 @@ void main() {
 
       expect(await db.isSongDownloaded(shared.id), isTrue);
       expect(file.existsSync(), isTrue);
-      expect(
-        await db.getDownloadedPlaylistSongs(keeper.id),
-        hasLength(1),
-      );
+      expect(await db.getDownloadedPlaylistSongs(keeper.id), hasLength(1));
     });
 
     test('- keeps songs that belong to a downloaded album', () async {
@@ -488,11 +470,7 @@ void main() {
 
       await db.insertDownloadedSong(song, file: file);
       await db.insertDownloadedAlbum(album, files: [file]);
-      await db.insertDownloadedPlaylist(
-        playlist,
-        songs: [song],
-        files: [file],
-      );
+      await db.insertDownloadedPlaylist(playlist, songs: [song], files: [file]);
 
       await db.deleteDownloadedPlaylist(playlist.id);
 

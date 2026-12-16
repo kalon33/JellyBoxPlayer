@@ -50,9 +50,7 @@ void main() {
         isOfflineProvider.overrideWithValue(isOffline),
         currentLibraryProvider.overrideWith(() => library),
         serverCapabilitiesProvider.overrideWithValue(
-          const MediaServerCapabilities(
-            artistScopes: {ArtistScope.allArtists},
-          ),
+          const MediaServerCapabilities(artistScopes: {ArtistScope.allArtists}),
         ),
         artistBrowseScopeProvider.overrideWithValue(ArtistScope.allArtists),
       ],
@@ -142,9 +140,9 @@ void main() {
     });
 
     test('- artists are scoped to the selected library', () async {
-      when(() => mockApi.getArtists(any())).thenAnswer(
-        (_) async => const LibraryPage(),
-      );
+      when(
+        () => mockApi.getArtists(any()),
+      ).thenAnswer((_) async => const LibraryPage());
       final library = MockCurrentLibraryNotifier();
       when(library.build).thenReturn(
         const LibraryItem(id: 'lib-1', name: 'Music', kind: ItemKind.library),

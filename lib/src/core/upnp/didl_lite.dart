@@ -36,9 +36,7 @@ String buildDidlLite({
     buffer.write('<upnp:album>${_escape(album)}</upnp:album>');
   }
   if (artUri != null) {
-    buffer.write(
-      '<upnp:albumArtURI>${_escape('$artUri')}</upnp:albumArtURI>',
-    );
+    buffer.write('<upnp:albumArtURI>${_escape('$artUri')}</upnp:albumArtURI>');
   }
 
   buffer

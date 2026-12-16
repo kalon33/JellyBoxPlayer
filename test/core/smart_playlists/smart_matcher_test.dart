@@ -170,9 +170,7 @@ void main() {
         MatchContext(
           now: now,
           signals: {
-            's1': SongSignal(
-              lastPlayed: now.subtract(const Duration(days: 2)),
-            ),
+            's1': SongSignal(lastPlayed: now.subtract(const Duration(days: 2))),
           },
         ),
       ),

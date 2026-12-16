@@ -5,22 +5,18 @@ import 'package:jplayer/src/presentation/shell/downloads_overview.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 @visibleForTesting
 class DownloadsPageKeys {
   @visibleForTesting
-  const DownloadsPageKeys({
-    required this.counterText,
-  });
+  const DownloadsPageKeys({required this.counterText});
 
   final Key counterText;
 }
 
 class DownloadsPage extends StatelessWidget {
-  const DownloadsPage({
-    @visibleForTesting this.testKeys,
-    super.key,
-  });
+  const DownloadsPage({@visibleForTesting this.testKeys, super.key});
 
   final DownloadsPageKeys? testKeys;
 
@@ -71,7 +67,7 @@ class DownloadsPage extends StatelessWidget {
         child: Row(
           children: [
             Text(
-              'Downloads',
+              context.tr('Downloads'),
               style: TextStyle(
                 fontSize: device.isMobile ? 24 : 36,
                 fontWeight: FontWeight.w600,
@@ -108,7 +104,11 @@ class DownloadsPage extends StatelessWidget {
             switch (downloads.state) {
               case DownloadsState.failed:
                 return SliverToBoxAdapter(
-                  child: Center(child: Text('Error: ${downloads.error}')),
+                  child: Center(
+                    child: Text(
+                      context.tr('Error: {error}', {'error': downloads.error}),
+                    ),
+                  ),
                 );
               case DownloadsState.loading:
                 return AlbumCardsGridShimmer(
@@ -116,8 +116,8 @@ class DownloadsPage extends StatelessWidget {
                   gridDelegate: _gridDelegate(device),
                 );
               case DownloadsState.empty:
-                return const SliverToBoxAdapter(
-                  child: Center(child: Text('No downloads yet')),
+                return SliverToBoxAdapter(
+                  child: Center(child: Text(context.tr('No downloads yet'))),
                 );
               case DownloadsState.ready:
             }
@@ -130,7 +130,8 @@ class DownloadsPage extends StatelessWidget {
             return SliverMainAxisGroup(
               slivers: [
                 if (playlistItems.isNotEmpty) ...[
-                  if (sections > 1) _sectionHeader(device, 'Playlists'),
+                  if (sections > 1)
+                    _sectionHeader(device, context.tr('Playlists')),
                   SliverGrid.builder(
                     gridDelegate: _gridDelegate(device),
                     itemBuilder: (context, index) => DownloadedPlaylistView(
@@ -145,7 +146,8 @@ class DownloadsPage extends StatelessWidget {
                   ),
                 ],
                 if (albumItems.isNotEmpty) ...[
-                  if (sections > 1) _sectionHeader(device, 'Albums'),
+                  if (sections > 1)
+                    _sectionHeader(device, context.tr('Albums')),
                   SliverGrid.builder(
                     gridDelegate: _gridDelegate(device),
                     itemBuilder: (context, index) => DownloadedAlbumView(
@@ -162,7 +164,7 @@ class DownloadsPage extends StatelessWidget {
                   if (sections > 1)
                     SliverPadding(
                       padding: const EdgeInsets.only(top: 24),
-                      sliver: _sectionHeader(device, 'Songs'),
+                      sliver: _sectionHeader(device, context.tr('Songs')),
                     ),
                   SongListSliver(
                     songs: songItems,

@@ -122,12 +122,9 @@ class _SsdpSearch {
         _selectMulticastInterface(socket, address);
         socket
           ..multicastHops = 2
-          ..listen(
-            (event) {
-              if (event == RawSocketEvent.read) _receive(socket);
-            },
-            onError: (Object _) {},
-          );
+          ..listen((event) {
+            if (event == RawSocketEvent.read) _receive(socket);
+          }, onError: (Object _) {});
         _sockets.add(socket);
       } on Object {
         continue;

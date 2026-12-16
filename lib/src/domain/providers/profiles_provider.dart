@@ -9,14 +9,10 @@ import 'package:jplayer/src/providers/accounts_provider.dart';
 
 final ProviderFamily<String?, ServerAccount> profileImageUrlProvider =
     Provider.family<String?, ServerAccount>(
-      (ref, account) =>
-          authenticatorFor(
-            account.serverType,
-            dio: ref.watch(dioProvider),
-          ).userImageUrl(
-            serverUrl: account.url,
-            userId: account.userId,
-          ),
+      (ref, account) => authenticatorFor(
+        account.serverType,
+        dio: ref.watch(dioProvider),
+      ).userImageUrl(serverUrl: account.url, userId: account.userId),
     );
 
 final AutoDisposeFutureProviderFamily<List<PublicUser>, String>

@@ -58,6 +58,7 @@ class TvSkin extends Skin {
                     _pages.generatedPlaylistPage,
                   ),
                   _route(Routes.homeOnRepeat, _pages.onRepeatPage),
+                  _route(Routes.homeStats, _pages.statsPage),
                   _route(Routes.homeFavouriteSongs, _pages.favouriteSongsPage),
                 ],
               ),
@@ -84,6 +85,19 @@ class TvSkin extends Skin {
                 path: Routes.settings.path,
                 name: Routes.settings.name,
                 pageBuilder: _pages.settingsPage,
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.podcasts.path,
+                name: Routes.podcasts.name,
+                pageBuilder: _pages.podcastsPage,
+                routes: [
+                  _route(Routes.podcastChannel, _pages.podcastChannelPage),
+                  _route(Routes.podcastStats, _pages.podcastStatsPage),
+                ],
               ),
             ],
           ),

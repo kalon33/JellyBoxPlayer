@@ -117,9 +117,7 @@ void main() {
   test('- shows downloading while the download runs', () async {
     gate = Completer<void>();
     final albumDownload = manager().downloadAlbum(album, [_song('a')]);
-    final playlistDownload = manager().downloadPlaylist(playlist, [
-      _song('b'),
-    ]);
+    final playlistDownload = manager().downloadPlaylist(playlist, [_song('b')]);
     await Future<void>.delayed(Duration.zero);
 
     expect(await badgeFor(album), DownloadBadge.downloading);
@@ -188,18 +186,12 @@ void main() {
   test('- does not mix up an album and a playlist sharing an id', () async {
     await manager().downloadPlaylist(playlist, [_song('b')]);
 
-    expect(
-      await badgeFor(album.copyWith(id: playlist.id)),
-      isNull,
-    );
+    expect(await badgeFor(album.copyWith(id: playlist.id)), isNull);
   });
 
   test('- never badges artists', () async {
     await manager().downloadAlbum(album, [_song('a')]);
 
-    expect(
-      await badgeFor(album.copyWith(kind: ItemKind.artist)),
-      isNull,
-    );
+    expect(await badgeFor(album.copyWith(kind: ItemKind.artist)), isNull);
   });
 }

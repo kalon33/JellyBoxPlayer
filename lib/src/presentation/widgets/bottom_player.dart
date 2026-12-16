@@ -26,6 +26,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const _sheetHorizontalPadding = 30.0;
 
@@ -226,7 +227,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
       onPressed: () => _queueShown.value = !isShown,
       color: _theme.colorScheme.onPrimary,
       iconSize: _isMobile ? 26 : 24,
-      tooltip: isShown ? 'Hide queue' : 'Queue',
+      tooltip: context.tr(isShown ? 'Hide queue' : 'Queue'),
       icon: const Icon(Icons.queue_music),
       selectedIcon: const Icon(Icons.queue_music),
       isSelected: isShown,
@@ -325,10 +326,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
             children: [
               _randomQueueButton(size: _isMobile ? 20 : 24),
               _prevTrackButton(size: _isMobile ? 40 : 44),
-              SizedBox.square(
-                dimension: 72,
-                child: _playPauseButton(),
-              ),
+              SizedBox.square(dimension: 72, child: _playPauseButton()),
               _nextTrackButton(size: _isMobile ? 40 : 44),
               _repeatTrackButton(size: _isMobile ? 20 : 24),
             ],
@@ -563,9 +561,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
                                     fontSize: _isMobile || floating ? 12 : 18,
                                     height: 1.2,
                                   ),
-                                  child: Text(
-                                    currentSong?.artist ?? '',
-                                  ),
+                                  child: Text(currentSong?.artist ?? ''),
                                 ),
                               ),
                         // Text(
@@ -611,9 +607,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
               ValueListenableBuilder(
                 valueListenable: _dynamicColors,
                 builder: (context, colorScheme, child) => Theme(
-                  data: Theme.of(context).copyWith(
-                    colorScheme: colorScheme,
-                  ),
+                  data: Theme.of(context).copyWith(colorScheme: colorScheme),
                   child: Positioned(
                     left: floating ? sliderInset : -25,
                     top: -22,
@@ -731,7 +725,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     if (saved) return;
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This action needs a connection')),
+        SnackBar(content: Text(context.tr('This action needs a connection'))),
       );
     }
     throw StateError('Rating not saved');
@@ -741,7 +735,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     final saved = await ref.read(barControlsProvider).toggleFavourite(song);
     if (!saved && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This action needs a connection')),
+        SnackBar(content: Text(context.tr('This action needs a connection'))),
       );
     }
   }
@@ -848,7 +842,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
             padding: WidgetStatePropertyAll(EdgeInsets.zero),
           ),
           iconSize: _barIconSize,
-          tooltip: isShown ? 'Hide queue' : 'Queue',
+          tooltip: context.tr(isShown ? 'Hide queue' : 'Queue'),
           icon: const Icon(Icons.queue_music),
           selectedIcon: const Icon(Icons.queue_music),
           isSelected: isShown,
@@ -868,7 +862,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     },
     color: _theme.colorScheme.onPrimary,
     iconSize: _barIconSize,
-    tooltip: 'Studio mode',
+    tooltip: context.tr('Studio mode'),
     icon: const Icon(Icons.fullscreen),
   );
 
@@ -894,13 +888,11 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
           ? const _RepeatOneIcon()
           : const Icon(JPlayer.repeat);
       return HoverIconButton(
-        onPressed: () => ref.read(barControlsProvider).setRepeat(
-          switch (mode) {
-            LoopMode.off => LoopMode.all,
-            LoopMode.all => LoopMode.one,
-            LoopMode.one => LoopMode.off,
-          },
-        ),
+        onPressed: () => ref.read(barControlsProvider).setRepeat(switch (mode) {
+          LoopMode.off => LoopMode.all,
+          LoopMode.all => LoopMode.one,
+          LoopMode.one => LoopMode.off,
+        }),
         color: _theme.colorScheme.onPrimary,
         iconSize: size,
         icon: icon,
@@ -910,19 +902,15 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     },
   );
 
-  Widget _sleepTimerButton({double size = 24}) => SleepTimerButton(
-    color: _theme.colorScheme.onPrimary,
-    iconSize: size,
-  );
+  Widget _sleepTimerButton({double size = 24}) =>
+      SleepTimerButton(color: _theme.colorScheme.onPrimary, iconSize: size);
 
-  Widget _playbackTargetButton({
-    double? size,
-    bool showsDeviceName = false,
-  }) => PlaybackTargetButton(
-    size: size,
-    color: _theme.colorScheme.onPrimary,
-    showsDeviceName: showsDeviceName,
-  );
+  Widget _playbackTargetButton({double? size, bool showsDeviceName = false}) =>
+      PlaybackTargetButton(
+        size: size,
+        color: _theme.colorScheme.onPrimary,
+        showsDeviceName: showsDeviceName,
+      );
 
   Widget _lyricsButton({double size = 24}) => Consumer(
     builder: (context, ref, _) {
@@ -941,10 +929,10 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
         disabledColor: _theme.colorScheme.onPrimary.withOpacity(0.3),
         iconSize: size,
         tooltip: switch ((hasLyrics, isShown)) {
-          (_, true) => 'Hide lyrics',
-          (true, false) => 'Lyrics',
-          (false, false) when isLookingUp => 'Looking for lyrics',
-          (false, false) => 'No lyrics for this track',
+          (_, true) => context.tr('Hide lyrics'),
+          (true, false) => context.tr('Lyrics'),
+          (false, false) when isLookingUp => context.tr('Looking for lyrics'),
+          (false, false) => context.tr('No lyrics for this track'),
         },
         icon: isLookingUp
             ? const LyricsLookupIndicator(icon: Icon(Icons.lyrics_outlined))

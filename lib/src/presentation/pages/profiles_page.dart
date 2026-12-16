@@ -10,6 +10,7 @@ import 'package:jplayer/src/presentation/widgets/profiles.dart';
 import 'package:jplayer/src/providers/accounts_provider.dart';
 import 'package:jplayer/src/providers/profile_gate_provider.dart';
 import 'package:window_manager/window_manager.dart' show kWindowCaptionHeight;
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class ProfilesPage extends ConsumerWidget {
   const ProfilesPage({super.key});
@@ -30,7 +31,7 @@ class ProfilesPage extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Who's listening?",
+                context.tr("Who's listening?"),
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -54,7 +55,7 @@ class ProfilesPage extends ConsumerWidget {
                       ),
                     ),
                   ProfileTile(
-                    label: 'Add profile',
+                    label: context.tr('Add profile'),
                     muted: muted,
                     avatar: CircleAvatar(
                       radius: 44,
@@ -100,7 +101,7 @@ class ProfilesPage extends ConsumerWidget {
 String? _detail(Profile profile, List<ServerAccount> accounts) {
   final own = accountsOf(profile, accounts);
   if (own.isNotEmpty && own.every((account) => account.needsReauth)) {
-    return 'Sign in again';
+    return tr('Sign in again');
   }
   return null;
 }

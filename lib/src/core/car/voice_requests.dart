@@ -133,11 +133,7 @@ class VoiceRequests {
 
     VoiceMatch? song(CarEntry? entry) => entry == null
         ? null
-        : VoiceMatch(
-            'song',
-            entry,
-            songContext: CarContent.searchContext,
-          );
+        : VoiceMatch('song', entry, songContext: CarContent.searchContext);
 
     switch (focus) {
       case VoiceFocus.artist:

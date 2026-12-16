@@ -419,9 +419,7 @@ class JellyfinClient implements MediaServerClient {
     );
     final byId = {
       for (final item in response.data.items)
-        item.id: item.toJellyfinLibraryItem().copyWith(
-          playlistItemId: item.id,
-        ),
+        item.id: item.toJellyfinLibraryItem().copyWith(playlistItemId: item.id),
     };
     return [
       for (final id in ids)
@@ -547,10 +545,7 @@ class JellyfinClient implements MediaServerClient {
 
   @override
   Future<LibraryItem> getItem(String itemId, {required ItemKind kind}) async {
-    final response = await _api.getItem(
-      itemId: itemId,
-      fields: _itemFields,
-    );
+    final response = await _api.getItem(itemId: itemId, fields: _itemFields);
     return response.data.toJellyfinLibraryItem();
   }
 
@@ -703,10 +698,7 @@ class JellyfinClient implements MediaServerClient {
     required String playlistId,
     required List<String> itemIds,
   }) async {
-    await _api.updatePlaylist(
-      playlistId: playlistId,
-      values: {'Ids': itemIds},
-    );
+    await _api.updatePlaylist(playlistId: playlistId, values: {'Ids': itemIds});
   }
 
   @override

@@ -119,9 +119,7 @@ class StreamTargetProfile {
         toFile: true,
       );
 
-  factory StreamTargetProfile.renderer({
-    required Set<String> sinkMimeTypes,
-  }) {
+  factory StreamTargetProfile.renderer({required Set<String> sinkMimeTypes}) {
     final containers = {
       for (final mimeType in sinkMimeTypes) ...containersForMimeType(mimeType),
     };

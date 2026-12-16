@@ -1,7 +1,1 @@
-enum Layout {
-  mobile,
-  tablet,
-  desktop,
-
-  tv,
-}
+enum Layout { mobile, tablet, desktop, tv }

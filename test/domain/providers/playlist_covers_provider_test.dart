@@ -58,12 +58,7 @@ void main() {
   );
 
   PlaylistCoversNotifier notifierFor(PlaylistCoverDatabase database) =>
-      PlaylistCoversNotifier(
-        database,
-        files,
-        render: render,
-        now: () => clock,
-      );
+      PlaylistCoversNotifier(database, files, render: render, now: () => clock);
 
   PlaylistCoverDesign design(String title) =>
       PlaylistCoverDesign.initial(title, seed: 7);

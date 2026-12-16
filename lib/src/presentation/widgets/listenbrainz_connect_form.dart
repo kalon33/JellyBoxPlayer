@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_client.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_service.dart';
 import 'package:jplayer/src/domain/providers/listenbrainz_account_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/labeled_text_field.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -82,28 +83,32 @@ class _ListenBrainzConnectFormState
     final theme = Theme.of(context);
     final service = widget.service;
     final tokenLabel = service == ListenBrainzService.listenBrainz
-        ? 'User token'
-        : 'API key';
+        ? context.tr('User token')
+        : context.tr('API key');
     final (intro, urlLabel, tokenPage, tokenLink) = switch (service) {
       ListenBrainzService.listenBrainz => (
-        'Paste the user token from your ListenBrainz settings.',
-        'API URL',
+        context.tr('Paste the user token from your ListenBrainz settings.'),
+        context.tr('API URL'),
         ListenBrainzConnectForm.tokenPageUri,
-        'Get your token from listenbrainz.org',
+        context.tr('Get your token from listenbrainz.org'),
       ),
       ListenBrainzService.koito => (
-        'Create an API key in Koito under Settings → API Keys '
-            'and paste it here.',
-        'Server URL',
+        context.tr(
+          'Create an API key in Koito under Settings → API Keys '
+          'and paste it here.',
+        ),
+        context.tr('Server URL'),
         null,
         null,
       ),
       ListenBrainzService.rocksky => (
-        'Create an API key on rocksky.app under API Applications '
-            'and paste it here.',
-        'API URL',
+        context.tr(
+          'Create an API key on rocksky.app under API Applications '
+          'and paste it here.',
+        ),
+        context.tr('API URL'),
         ListenBrainzConnectForm.rockskyKeysUri,
-        'Create a key on rocksky.app',
+        context.tr('Create a key on rocksky.app'),
       ),
     };
     return SafeArea(
@@ -113,7 +118,9 @@ class _ListenBrainzConnectFormState
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader('Connect ${service.name}'),
+          ModalFormHeader(
+            context.tr('Connect {service}', {'service': service.name}),
+          ),
           const SizedBox(height: 8),
           Text(
             intro,
@@ -176,7 +183,7 @@ class _ListenBrainzConnectFormState
           ),
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: 'Connect',
+            submitLabel: context.tr('Connect'),
             onSubmit: () => unawaited(_submit()),
             busy: _submitting,
           ),

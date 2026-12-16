@@ -8,6 +8,7 @@ import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class GenreAlbumsPage extends ConsumerStatefulWidget {
   const GenreAlbumsPage({required this.genre, super.key});
@@ -116,8 +117,9 @@ class _GenreAlbumsPageState extends ConsumerState<GenreAlbumsPage>
                 error: (error, stackTrace) => SliverToBoxAdapter(
                   child: ref.watch(isOfflineProvider)
                       ? OfflineNotice(
-                          message:
-                              "You're offline. This genre needs a connection.",
+                          message: context.tr(
+                            "You're offline. This genre needs a connection.",
+                          ),
                           showDownloadsLink: true,
                         )
                       : Text(error.toString()),

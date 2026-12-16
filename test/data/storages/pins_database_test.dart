@@ -114,10 +114,9 @@ void main() {
     await pinsFor(serverId: 'server-2').pin(pin('elsewhere'));
 
     expect((await pinsFor().getPins()).map((p) => p.itemId), ['mine']);
-    expect(
-      (await pinsFor(userId: 'user-2').getPins()).map((p) => p.itemId),
-      ['theirs'],
-    );
+    expect((await pinsFor(userId: 'user-2').getPins()).map((p) => p.itemId), [
+      'theirs',
+    ]);
   });
 
   test('- without a user nothing is stored or read', () async {

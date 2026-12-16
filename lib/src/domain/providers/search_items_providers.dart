@@ -83,6 +83,4 @@ final searchItemsProvider =
       SearchItemsNotifier,
       ItemsPage,
       ItemList
-    >(
-      SearchItemsNotifier.new,
-    );
+    >(SearchItemsNotifier.new);

@@ -148,7 +148,10 @@ Comparator<SubsonicAlbumDTO>? subsonicAlbumComparator(ItemSort sort) =>
     switch (sort) {
       ItemSort.random => null,
       ItemSort.dateCreated || ItemSort.dateLastContentAdded =>
-        (a, b) => _compareNullable(a.created, b.created),
+        (
+          a,
+          b,
+        ) => _compareNullable(a.created, b.created),
       ItemSort.releaseDate => (a, b) => _compareNullable(
         _albumReleaseDate(a),
         _albumReleaseDate(b),

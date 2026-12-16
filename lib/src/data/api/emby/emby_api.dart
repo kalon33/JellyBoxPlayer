@@ -7,10 +7,7 @@ part 'emby_api.g.dart';
 
 @RestApi(parser: Parser.JsonSerializable)
 abstract class EmbyApi {
-  factory EmbyApi(
-    Dio client, {
-    String baseUrl,
-  }) = _EmbyApi;
+  factory EmbyApi(Dio client, {String baseUrl}) = _EmbyApi;
 
   @GET('/System/Info/Public')
   Future<HttpResponse<PublicSystemInfoDTO>> getPublicSystemInfo();

@@ -19,23 +19,17 @@ void main() {
           song(
             's1',
             'Glory Box',
-            ids: {
-              ExternalIdProvider.musicBrainzRecording: 'mb-glory',
-            },
+            ids: {ExternalIdProvider.musicBrainzRecording: 'mb-glory'},
           ),
           song(
             's2',
             'Roads',
-            ids: {
-              ExternalIdProvider.musicBrainzTrack: 'mb-roads',
-            },
+            ids: {ExternalIdProvider.musicBrainzTrack: 'mb-roads'},
           ),
           song(
             's3',
             'Unknown Tune',
-            ids: {
-              ExternalIdProvider.musicBrainzRecording: 'mb-nowhere',
-            },
+            ids: {ExternalIdProvider.musicBrainzRecording: 'mb-nowhere'},
           ),
         ],
         [recording('mb-roads', 'Roads'), recording('mb-glory', 'Glory Box')],
@@ -65,9 +59,7 @@ void main() {
           song(
             'album-copy',
             'Roads',
-            ids: {
-              ExternalIdProvider.musicBrainzRecording: 'mb-roads',
-            },
+            ids: {ExternalIdProvider.musicBrainzRecording: 'mb-roads'},
           ),
           song('compilation-copy', 'Roads'),
         ],
@@ -85,9 +77,7 @@ void main() {
             song(
               's1',
               'Roads',
-              ids: {
-                ExternalIdProvider.musicBrainzRecording: 'mb-live',
-              },
+              ids: {ExternalIdProvider.musicBrainzRecording: 'mb-live'},
             ),
           ],
           [recording('mb-roads', 'Roads'), recording('mb-live', 'Roads')],

@@ -58,9 +58,7 @@ void main() {
 
     await expectLater(
       resolveLyrics([first, second], request),
-      throwsA(
-        isA<StateError>().having((e) => e.message, 'message', 'first'),
-      ),
+      throwsA(isA<StateError>().having((e) => e.message, 'message', 'first')),
     );
   });
 

@@ -9,6 +9,7 @@ import 'package:jplayer/src/presentation/shell/sleep_timer_data.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class SleepTimerButton extends ConsumerWidget {
   const SleepTimerButton({this.color, this.iconSize, this.style, super.key});
@@ -26,7 +27,7 @@ class SleepTimerButton extends ConsumerWidget {
       selectedColor: Colors.redAccent,
       iconSize: iconSize,
       style: style,
-      tooltip: 'Sleep timer',
+      tooltip: context.tr('Sleep timer'),
       icon: const Icon(Icons.schedule),
       selectedIcon: const Icon(Icons.watch_later),
       isSelected: isActive,
@@ -101,7 +102,7 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ModalFormHeader('Stop in'),
+        ModalFormHeader(context.tr('Stop in')),
         const SizedBox(height: 8),
         RadioGroup<SleepTimerMode>(
           groupValue: sleepMode,
@@ -113,7 +114,7 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
                   const Radio(value: SleepTimerMode.tracks),
                   SizedBox(width: 64, child: _tracksField()),
                   const SizedBox(width: 10),
-                  const Text('tracks'),
+                  Text(context.tr('tracks')),
                 ],
               ),
               const SizedBox(height: 8),
@@ -140,7 +141,7 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
               Row(
                 children: [
                   const Radio(value: SleepTimerMode.time),
-                  const Text('at'),
+                  Text(context.tr('at')),
                   const SizedBox(width: 10),
                   _timeButton(),
                 ],
@@ -155,14 +156,12 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
             TextButton(
               onPressed: _cancel,
               style: ModalFormActions.buttonStyle(context),
-              child: Text(
-                sleepTimerRunning ? 'Stop timer' : 'Cancel',
-              ),
+              child: Text(sleepTimerRunning ? 'Stop timer' : 'Cancel'),
             ),
             TextButton(
               onPressed: _canSave ? _save : null,
               style: ModalFormActions.buttonStyle(context, primary: true),
-              child: const Text('Save'),
+              child: Text(context.tr('Save')),
             ),
           ],
         ),

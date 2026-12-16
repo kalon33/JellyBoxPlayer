@@ -30,10 +30,8 @@ void main() {
   ResumePointDatabase pointsFor({
     String serverId = 'server-1',
     String? userId = 'user-1',
-  }) => ResumePointDatabase(
-    DownloadDatabase(serverId: serverId),
-    userId: userId,
-  );
+  }) =>
+      ResumePointDatabase(DownloadDatabase(serverId: serverId), userId: userId);
 
   ResumePoint point(
     String id, {
@@ -133,10 +131,7 @@ void main() {
       await points.save(point('$i', daysAgo: i));
     }
 
-    expect(
-      (await points.recent(limit: 2)).map((p) => p.item.id),
-      ['0', '1'],
-    );
+    expect((await points.recent(limit: 2)).map((p) => p.item.id), ['0', '1']);
   });
 
   test('- delete removes only that source', () async {
@@ -156,10 +151,9 @@ void main() {
     await pointsFor(serverId: 'server-2').save(point('elsewhere'));
 
     expect((await pointsFor().recent()).map((p) => p.item.id), ['mine']);
-    expect(
-      (await pointsFor(userId: 'user-2').recent()).map((p) => p.item.id),
-      ['theirs'],
-    );
+    expect((await pointsFor(userId: 'user-2').recent()).map((p) => p.item.id), [
+      'theirs',
+    ]);
     expect(await pointsFor().get('theirs'), isNull);
   });
 

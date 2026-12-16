@@ -13,6 +13,7 @@ import 'package:jplayer/src/presentation/widgets/marquee_text.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:responsive_builder/responsive_builder.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class SongRowViewKeys {
   const SongRowViewKeys({
@@ -340,7 +341,7 @@ class _CachedBadgeState extends State<_CachedBadge> {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Cached track',
+    message: context.tr('Cached track'),
     child: MouseRegion(
       onEnter: (_) => _setHovered(true),
       onExit: (_) => _setHovered(false),

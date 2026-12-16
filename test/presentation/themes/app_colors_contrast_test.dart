@@ -31,10 +31,7 @@ void main() {
       });
 
       test('text on the tint is readable', () {
-        expect(
-          _contrast(colors.text, colors.tint),
-          greaterThanOrEqualTo(4.5),
-        );
+        expect(_contrast(colors.text, colors.tint), greaterThanOrEqualTo(4.5));
       });
 
       test('text on the background and panels is readable', () {
@@ -70,10 +67,7 @@ void main() {
       });
 
       test('primary icons on the tint stand out', () {
-        expect(
-          _contrast(colors.primary, colors.tint),
-          greaterThanOrEqualTo(3),
-        );
+        expect(_contrast(colors.primary, colors.tint), greaterThanOrEqualTo(3));
       });
     });
   }

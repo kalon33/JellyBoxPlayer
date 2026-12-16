@@ -556,11 +556,8 @@ class UpnpPlaybackTarget implements PlaybackTarget {
   }
 
   @override
-  Future<void> insert(
-    int index,
-    TargetTrack track, {
-    bool playNext = false,
-  }) => insertAll(index, [track], playNext: playNext);
+  Future<void> insert(int index, TargetTrack track, {bool playNext = false}) =>
+      insertAll(index, [track], playNext: playNext);
 
   @override
   Future<void> insertAll(

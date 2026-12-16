@@ -10,11 +10,7 @@ import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 
 class MobileAlbumPage extends ConsumerStatefulWidget {
-  const MobileAlbumPage({
-    required this.album,
-    this.testKeys,
-    super.key,
-  });
+  const MobileAlbumPage({required this.album, this.testKeys, super.key});
 
   final LibraryItem album;
   final AlbumPageKeys? testKeys;

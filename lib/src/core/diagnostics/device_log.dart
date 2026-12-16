@@ -81,10 +81,7 @@ class DeviceLog {
     final rotated = File(
       '${file.parent.path}${Platform.pathSeparator}$rotatedFileName',
     );
-    return [
-      if (rotated.existsSync()) rotated,
-      if (file.existsSync()) file,
-    ];
+    return [if (rotated.existsSync()) rotated, if (file.existsSync()) file];
   }
 
   Future<void> _drain() async {

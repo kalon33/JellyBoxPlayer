@@ -110,13 +110,13 @@ final AutoDisposeFutureProvider<PaletteGenerator?> artworkPaletteProvider =
       }
     });
 
-final AutoDisposeProvider<Color> accentColorProvider = Provider.autoDispose(
-  (ref) {
-    final appAccent = AppColors.of(ref.watch(colorThemeProvider)).primary;
-    if (!ref.watch(settingProvider(AppSetting.artworkAccent))) return appAccent;
-    return ref.watch(artworkSchemeProvider).valueOrNull?.primary ?? appAccent;
-  },
-);
+final AutoDisposeProvider<Color> accentColorProvider = Provider.autoDispose((
+  ref,
+) {
+  final appAccent = AppColors.of(ref.watch(colorThemeProvider)).primary;
+  if (!ref.watch(settingProvider(AppSetting.artworkAccent))) return appAccent;
+  return ref.watch(artworkSchemeProvider).valueOrNull?.primary ?? appAccent;
+});
 
 final AutoDisposeFutureProviderFamily<Color?, LibraryItem>
 coverEdgeColorProvider = FutureProvider.autoDispose.family<Color?, LibraryItem>(
@@ -132,10 +132,7 @@ coverEdgeColorProvider = FutureProvider.autoDispose.family<Color?, LibraryItem>(
 );
 
 final AutoDisposeFutureProviderFamily<Color?, Uri> artworkEdgeColorProvider =
-    FutureProvider.autoDispose.family<Color?, Uri>((
-      ref,
-      uri,
-    ) async {
+    FutureProvider.autoDispose.family<Color?, Uri>((ref, uri) async {
       try {
         return await bottomEdgeColor(
           ref.read(imageServiceProvider).artworkImage(uri),

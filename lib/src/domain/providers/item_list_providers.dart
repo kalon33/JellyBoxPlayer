@@ -211,9 +211,7 @@ final itemListProvider =
       ItemListNotifier,
       PagedItems,
       ItemList
-    >(
-      ItemListNotifier.new,
-    );
+    >(ItemListNotifier.new);
 
 class LibraryPaneNotifier extends ItemListNotifier {
   @override

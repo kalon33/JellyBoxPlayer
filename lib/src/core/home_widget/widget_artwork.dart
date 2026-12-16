@@ -27,10 +27,9 @@ Future<String?> widgetArtworkSource(Uri? uri) async {
 
 Future<WidgetArtwork?> widgetArtworkColors(List<int> pixels) async {
   if (pixels.isEmpty) return null;
-  final quantized = await QuantizerCelebi().quantize(
-    [for (final pixel in pixels) pixel & 0xFFFFFFFF],
-    128,
-  );
+  final quantized = await QuantizerCelebi().quantize([
+    for (final pixel in pixels) pixel & 0xFFFFFFFF,
+  ], 128);
   final seed = Score.score(quantized.colorToCount, desired: 1).first;
   final scheme = ColorScheme.fromSeed(
     seedColor: Color(seed),

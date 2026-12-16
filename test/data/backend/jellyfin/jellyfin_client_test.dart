@@ -364,24 +364,21 @@ void main() {
       );
     });
 
-    test(
-      '- falls back to a progressive stream when HLS is not preferred, '
-      'even for a source that would otherwise transcode to HLS',
-      () async {
-        final source = await client.resolveStreamSource(
-          songWith(container: 'ogg', codec: 'vorbis'),
-          playSessionId: 'session-1',
-          target: StreamTargetProfile.download(isAndroid: false),
-        );
+    test('- falls back to a progressive stream when HLS is not preferred, '
+        'even for a source that would otherwise transcode to HLS', () async {
+      final source = await client.resolveStreamSource(
+        songWith(container: 'ogg', codec: 'vorbis'),
+        playSessionId: 'session-1',
+        target: StreamTargetProfile.download(isAndroid: false),
+      );
 
-        expect(source.isHls, isFalse);
-        expect(source.uri.path, '/Audio/song-1/universal');
-        expect(source.uri.queryParameters['TranscodingContainer'], 'aac');
-        expect(source.outputContainer, 'aac');
-        expect(source.mimeType, 'audio/aac');
-        expect(source.delivered?.container, 'aac');
-      },
-    );
+      expect(source.isHls, isFalse);
+      expect(source.uri.path, '/Audio/song-1/universal');
+      expect(source.uri.queryParameters['TranscodingContainer'], 'aac');
+      expect(source.outputContainer, 'aac');
+      expect(source.mimeType, 'audio/aac');
+      expect(source.delivered?.container, 'aac');
+    });
 
     test('- downloads Dolby Digital in m4a on Android as ADTS', () async {
       final source = await client.resolveStreamSource(
@@ -408,22 +405,19 @@ void main() {
       expect(source.outputContainer, 'm4a');
       expect(source.uri.queryParameters['Container'], contains('m4a|eac3'));
     });
-    test(
-      '- routes ALAC on Android through a lossless HLS transcode',
-      () async {
-        final source = await client.resolveStreamSource(
-          songWith(container: 'm4a', codec: 'alac'),
-          playSessionId: 'session-1',
-          target: StreamTargetProfile.localPlayer(isAndroid: true),
-        );
+    test('- routes ALAC on Android through a lossless HLS transcode', () async {
+      final source = await client.resolveStreamSource(
+        songWith(container: 'm4a', codec: 'alac'),
+        playSessionId: 'session-1',
+        target: StreamTargetProfile.localPlayer(isAndroid: true),
+      );
 
-        expect(source.isHls, isTrue);
-        expect(source.outputContainer, 'flac');
-        expect(source.uri.path, '/Audio/song-1/main.m3u8');
-        expect(source.uri.queryParameters['AudioCodec'], 'flac');
-        expect(source.uri.queryParameters['SegmentContainer'], 'mp4');
-      },
-    );
+      expect(source.isHls, isTrue);
+      expect(source.outputContainer, 'flac');
+      expect(source.uri.path, '/Audio/song-1/main.m3u8');
+      expect(source.uri.queryParameters['AudioCodec'], 'flac');
+      expect(source.uri.queryParameters['SegmentContainer'], 'mp4');
+    });
 
     test('- downloads ALAC on Android as progressive FLAC', () async {
       final source = await client.resolveStreamSource(
@@ -704,10 +698,7 @@ void main() {
       expect(uri.path, '/Items/album-1/InstantMix');
       expect(uri.queryParameters['userId'], 'user-1');
       expect(uri.queryParameters['Limit'], '25');
-      expect(uri.queryParametersAll['Fields'], [
-        'MediaSources',
-        'ProviderIds',
-      ]);
+      expect(uri.queryParametersAll['Fields'], ['MediaSources', 'ProviderIds']);
       expect(uri.queryParameters['EnableUserData'], 'true');
       expect(uri.queryParameters['EnableImages'], 'true');
       expect(uri.queryParametersAll['EnableImageTypes'], ['Primary']);
@@ -790,10 +781,7 @@ void main() {
       final hydrations = requests.skip(1).toList();
       expect(hydrations, hasLength(7));
       expect(hydrations.first.uri.path, '/Users/user-1/Items');
-      expect(
-        hydrations.first.uri.queryParameters['Ids'],
-        ids(100).join(','),
-      );
+      expect(hydrations.first.uri.queryParameters['Ids'], ids(100).join(','));
       expect(hydrations.first.uri.queryParametersAll['Fields'], [
         'MediaSources',
         'ArtistItems',
@@ -1100,10 +1088,10 @@ void main() {
 
       expect(offset, const LetterOffset(780, total: 1200));
       expect(requests.map((uri) => uri.path), ['/Artists', '/Artists']);
-      expect(
-        requests.map((uri) => uri.queryParameters['NameLessThan']),
-        [isNull, 'n'],
-      );
+      expect(requests.map((uri) => uri.queryParameters['NameLessThan']), [
+        isNull,
+        'n',
+      ]);
     });
 
     test('- songs count by the same SortName they are listed by', () async {
@@ -1114,10 +1102,10 @@ void main() {
         'B',
       );
 
-      expect(
-        requests.map((uri) => uri.queryParameters['SortBy']),
-        ['SortName', 'SortName'],
-      );
+      expect(requests.map((uri) => uri.queryParameters['SortBy']), [
+        'SortName',
+        'SortName',
+      ]);
       expect(requests.last.queryParameters['IncludeItemTypes'], 'Audio');
     });
 
@@ -1508,9 +1496,7 @@ void main() {
       expect(loads.first.uri.queryParameters['SortBy'], 'SortName');
       expect(
         loads.first.uri.queryParametersAll['Fields'],
-        isNot(
-          contains('Overview'),
-        ),
+        isNot(contains('Overview')),
       );
     });
 

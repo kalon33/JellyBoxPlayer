@@ -1,3 +1,5 @@
+import 'package:jplayer/src/l10n/app_language.dart';
+
 enum EntityFilter {
   sortName('Name', defaultDescending: false),
   albumArtist('Album Artist', defaultDescending: false),
@@ -7,13 +9,11 @@ enum EntityFilter {
   random('Random', defaultDescending: false),
   rating('Rating', defaultDescending: true);
 
-  const EntityFilter(this.label, {required this.defaultDescending});
+  const EntityFilter(this._label, {required this.defaultDescending});
 
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final bool defaultDescending;
 }
 
-enum ArtistFilter {
-  sortName,
-  dateCreated,
-}
+enum ArtistFilter { sortName, dateCreated }

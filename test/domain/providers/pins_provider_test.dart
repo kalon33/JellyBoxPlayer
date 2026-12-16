@@ -100,10 +100,10 @@ void main() {
     await notifier.toggle(album);
     await notifier.toggle(artist);
 
-    expect(
-      container.read(pinsProvider).map((p) => p.itemId),
-      ['artist-1', 'album-1'],
-    );
+    expect(container.read(pinsProvider).map((p) => p.itemId), [
+      'artist-1',
+      'album-1',
+    ]);
     expect(container.read(isPinnedProvider('album-1')), isTrue);
     expect(
       container.read(pinsProvider).last.imageUrl,
@@ -118,10 +118,7 @@ void main() {
     final restartedNotifier = restarted.read(pinsProvider.notifier);
     await restartedNotifier.restored;
 
-    expect(
-      restarted.read(pinsProvider).map((p) => p.itemId),
-      ['artist-1'],
-    );
+    expect(restarted.read(pinsProvider).map((p) => p.itemId), ['artist-1']);
     expect(restarted.read(pinsProvider).single.pinnedAt, now);
   });
 

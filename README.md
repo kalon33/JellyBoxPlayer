@@ -135,6 +135,10 @@ JellyBox is a music client for [Jellyfin](https://jellyfin.org), [Emby](https://
 - [x] Genre mixes on the home page, built from the genres you actually play - see
   [Normalizing your music genres](./docs/normalizing-genres.md) if your genre tags are messy
 - [x] Home page with recently played, recently added and personalised mixes
+- [x] Podcasts tab - OpenSubsonic podcast shows and episodes (Navidrome with a podcast plugin streams them directly), plus RSS feeds kept on the device, add/remove from the UI, resume position saved - see [Podcasts](./docs/podcasts.md)
+- [x] Listening statistics - top songs/artists/albums, hours, weekdays, streaks, genres, heatmap - see [Statistics](./docs/statistics.md)
+- [x] Podcast statistics - time listened per show, per day and hour, episodes finished, streaks - see [Podcast statistics](./docs/podcast-statistics.md)
+- [x] Podcasts on Android TV and a French interface with a manual language setting - see [TV and French](./docs/tv-and-language.md)
 
 **Playback**
 - [x] Playback memory - app remembers your queue and playback position between restarts

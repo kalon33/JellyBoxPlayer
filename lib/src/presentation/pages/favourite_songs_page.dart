@@ -7,6 +7,7 @@ import 'package:jplayer/src/presentation/shell/song_set.dart';
 import 'package:jplayer/src/presentation/widgets/song_set_page.dart';
 import 'package:jplayer/src/presentation/widgets/sort_menu_button.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class FavouriteSongsPage extends ConsumerStatefulWidget {
   const FavouriteSongsPage({super.key});
@@ -31,9 +32,8 @@ class _FavouriteSongsPageState extends ConsumerState<FavouriteSongsPage> {
               options: likedSongsSortOptions(capabilities),
               selected: filter.orderBy,
               descending: filter.desc,
-              onSelected: (field) => setState(
-                () => _chosen = nextLikedSongsFilter(field, filter),
-              ),
+              onSelected: (field) =>
+                  setState(() => _chosen = nextLikedSongsFilter(field, filter)),
             ),
     );
   }

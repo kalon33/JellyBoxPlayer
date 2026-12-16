@@ -21,7 +21,7 @@ class DownloadDatabase {
     @visibleForTesting Database? db,
   }) : _db = db;
 
-  static const _schemaVersion = 22;
+  static const _schemaVersion = 24;
 
   static const _owners = 'DownloadOwners';
   static const _songKind = 'song';
@@ -108,6 +108,8 @@ class DownloadDatabase {
     await _migrateToV20(db);
     await _migrateToV21(db);
     await _migrateToV22(db);
+    await _migrateToV23(db);
+    await _migrateToV24(db);
   }
 
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
@@ -132,6 +134,21 @@ class DownloadDatabase {
     if (oldVersion < 20) await _migrateToV20(db);
     if (oldVersion < 21) await _migrateToV21(db);
     if (oldVersion < 22) await _migrateToV22(db);
+    if (oldVersion < 23) await _migrateToV23(db);
+    if (oldVersion < 24) await _migrateToV24(db);
+  }
+
+  Future<void> _migrateToV24(Database db) async {
+    await db.execute(
+      await rootBundle.loadString(DbMigrations.podcastListensV24),
+    );
+  }
+
+  Future<void> _migrateToV23(Database db) async {
+    await db.execute(await rootBundle.loadString(DbMigrations.podcastsV23));
+    await db.execute(
+      await rootBundle.loadString(DbMigrations.podcastProgressV23),
+    );
   }
 
   Future<void> _migrateToV22(Database db) async {
@@ -736,9 +753,7 @@ class DownloadDatabase {
   Future<bool> isPlaylistDownloaded(String playlistId) =>
       _owns(_playlistKind, playlistId);
 
-  Future<List<DownloadedSong>> getDownloadedSongs([
-    String? albumId,
-  ]) async {
+  Future<List<DownloadedSong>> getDownloadedSongs([String? albumId]) async {
     final db = await database;
     final results = await db.rawQuery(
       'SELECT d.* FROM Downloads d WHERE d.ServerId = ? '

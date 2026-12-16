@@ -11,14 +11,8 @@ void main() {
       expect(android.directPlayContainers, isNot(contains('alac')));
       expect(desktop.directPlayContainers, contains('m4a|alac'));
 
-      expect(
-        android.canDirectPlay(container: 'm4a', codec: 'alac'),
-        isFalse,
-      );
-      expect(
-        desktop.canDirectPlay(container: 'm4a', codec: 'alac'),
-        isTrue,
-      );
+      expect(android.canDirectPlay(container: 'm4a', codec: 'alac'), isFalse);
+      expect(desktop.canDirectPlay(container: 'm4a', codec: 'alac'), isTrue);
     });
 
     test('- direct-plays Dolby Digital in m4a everywhere but Android', () {

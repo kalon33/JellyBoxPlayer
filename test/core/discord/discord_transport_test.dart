@@ -36,10 +36,7 @@ void main() {
         environment: const {'TMPDIR': '/tmp/', 'TMP': '/tmp'},
       );
 
-      expect(
-        paths.where((path) => path == '/tmp/discord-ipc-0'),
-        hasLength(1),
-      );
+      expect(paths.where((path) => path == '/tmp/discord-ipc-0'), hasLength(1));
     });
   });
 }

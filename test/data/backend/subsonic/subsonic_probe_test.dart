@@ -60,9 +60,7 @@ void main() {
   });
 
   test('- ignores unreachable hosts', () async {
-    when(
-      () => adapter.fetch(any(), any(), any()),
-    ).thenThrow(
+    when(() => adapter.fetch(any(), any(), any())).thenThrow(
       DioException.connectionError(
         requestOptions: RequestOptions(path: '/'),
         reason: 'refused',

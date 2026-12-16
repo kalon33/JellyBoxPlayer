@@ -18,6 +18,7 @@ import 'package:jplayer/src/presentation/widgets/profiles.dart';
 import 'package:jplayer/src/providers/auth_provider.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class TvMainPage extends ConsumerStatefulWidget {
   const TvMainPage({required this.shell, super.key});
@@ -31,6 +32,7 @@ class TvMainPage extends ConsumerStatefulWidget {
 class _TvMainPageState extends ConsumerState<TvMainPage> {
   static const _browseBranch = 1;
   static const _settingsBranch = 2;
+  static const _podcastsBranch = 3;
 
   final _homeNode = FocusNode(debugLabel: 'rail:Home');
   final _signOutNode = FocusNode(debugLabel: 'rail:Sign out');
@@ -224,41 +226,52 @@ class _TvMainPageState extends ConsumerState<TvMainPage> {
                 if (ref.watch(settingProvider(AppSetting.multiUser)))
                   TvRailItem(
                     avatar: const ActiveProfileAvatar(size: 32),
-                    label: 'Switch profile',
+                    label: context.tr('Switch profile'),
                     onSelect: () => context.go(Routes.profiles.path),
                   ),
                 TvRailItem(
                   icon: Icons.home_outlined,
-                  label: 'Home',
+                  label: context.tr('Home'),
                   selected: widget.shell.currentIndex == 0,
                   focusNode: _homeNode,
                   onSelect: _goHome,
                 ),
                 TvRailItem(
                   icon: Icons.grid_view_rounded,
-                  label: 'Browse',
+                  label: context.tr('Browse'),
                   selected: widget.shell.currentIndex == _browseBranch,
                   onSelect: () => widget.shell.goBranch(
                     _browseBranch,
                     initialLocation: widget.shell.currentIndex == _browseBranch,
                   ),
                 ),
+                if (ref.watch(podcastsAvailableProvider))
+                  TvRailItem(
+                    icon: Icons.podcasts,
+                    label: context.tr('Podcasts'),
+                    selected: widget.shell.currentIndex == _podcastsBranch,
+                    onSelect: () => widget.shell.goBranch(
+                      _podcastsBranch,
+                      initialLocation:
+                          widget.shell.currentIndex == _podcastsBranch,
+                    ),
+                  ),
                 TvRailItem(
                   icon: JPlayer.play_circle_outlined,
-                  label: 'Now playing',
+                  label: context.tr('Now playing'),
                   onSelect: () => context.open(const NowPlayingDestination()),
                 ),
               ],
               footer: [
                 TvRailItem(
                   icon: Icons.settings_outlined,
-                  label: 'Settings',
+                  label: context.tr('Settings'),
                   selected: widget.shell.currentIndex == _settingsBranch,
                   onSelect: () => widget.shell.goBranch(_settingsBranch),
                 ),
                 TvRailItem(
                   icon: JPlayer.log_out,
-                  label: 'Sign out',
+                  label: context.tr('Sign out'),
                   focusNode: _signOutNode,
                   onSelect: () =>
                       unawaited(ref.read(authProvider.notifier).logout()),
@@ -305,19 +318,25 @@ class _OfflineScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
+    return ColoredBox(
       color: TvTokens.pageBackground,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off_rounded, size: 56, color: Colors.white54),
-            SizedBox(height: 20),
-            Text("You're offline", style: TvTokens.title),
-            SizedBox(height: 8),
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 56,
+              color: Colors.white54,
+            ),
+            const SizedBox(height: 20),
+            Text(context.tr("You're offline"), style: TvTokens.title),
+            const SizedBox(height: 8),
             Text(
-              'JellyBox will reconnect when your server is reachable.',
-              style: TextStyle(fontSize: 15, color: Colors.white70),
+              context.tr(
+                'JellyBox will reconnect when your server is reachable.',
+              ),
+              style: const TextStyle(fontSize: 15, color: Colors.white70),
             ),
           ],
         ),

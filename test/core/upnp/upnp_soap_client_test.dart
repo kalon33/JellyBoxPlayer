@@ -28,9 +28,7 @@ void main() {
   });
 
   void respondWith(String body, {int statusCode = 200}) {
-    when(
-      () => adapter.fetch(any(), any(), any()),
-    ).thenAnswer(
+    when(() => adapter.fetch(any(), any(), any())).thenAnswer(
       (_) async => ResponseBody.fromString(
         body,
         statusCode,
@@ -129,9 +127,9 @@ void main() {
     });
 
     test('- gives up after one retry and names the action', () async {
-      when(() => adapter.fetch(any(), any(), any())).thenThrow(
-        const HttpException('Connection closed before full header'),
-      );
+      when(
+        () => adapter.fetch(any(), any(), any()),
+      ).thenThrow(const HttpException('Connection closed before full header'));
 
       await expectLater(
         transport.transportInfo(),

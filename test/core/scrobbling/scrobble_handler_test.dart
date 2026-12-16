@@ -312,9 +312,10 @@ void main() {
     });
 
     test("disconnecting clears only that profile's listens", () async {
-      await ScrobbleQueue('primary', profile: ben).add(
-        Listen(song: song, album: album, listenedAt: DateTime.utc(2026)),
-      );
+      await ScrobbleQueue(
+        'primary',
+        profile: ben,
+      ).add(Listen(song: song, album: album, listenedAt: DateTime.utc(2026)));
       container.read(_activeProfile.notifier).state = anna;
       start(queuePerProfile: true);
       primary.failWith = ScrobbleException.fromStatus(503, 'down');

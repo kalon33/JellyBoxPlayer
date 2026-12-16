@@ -63,12 +63,8 @@ void main() {
       ),
     );
     when(
-      () => playback.play(
-        any(),
-        any(),
-        any(),
-        sourceId: any(named: 'sourceId'),
-      ),
+      () =>
+          playback.play(any(), any(), any(), sourceId: any(named: 'sourceId')),
     ).thenAnswer((_) async {});
     when(
       () => playback.play(
@@ -241,9 +237,9 @@ void main() {
       '- plays a random sample of the whole library as a fresh queue',
       () async {
         final client = _MockMediaServerClient();
-        when(() => client.getAllSongs(any())).thenAnswer(
-          (_) async => LibraryPage(items: songs),
-        );
+        when(
+          () => client.getAllSongs(any()),
+        ).thenAnswer((_) async => LibraryPage(items: songs));
         final container = containerWith(
           shuffleEnabled: true,
           extra: [
@@ -284,9 +280,9 @@ void main() {
   group('playItem', () {
     test('- plays a server playlist from its own songs', () async {
       final client = _MockMediaServerClient();
-      when(() => client.getPlaylistSongs('pl')).thenAnswer(
-        (_) async => LibraryPage(items: songs),
-      );
+      when(
+        () => client.getPlaylistSongs('pl'),
+      ).thenAnswer((_) async => LibraryPage(items: songs));
       final container = containerWith(
         extra: [
           mediaServerClientProvider.overrideWith((_) => client),

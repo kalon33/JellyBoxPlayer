@@ -94,10 +94,7 @@ class PlaylistCoverPainter extends CustomPainter {
         var index = dice.next(3);
         while (x < 1.6) {
           final width = dice.between(0.07, 0.22);
-          canvas.drawRect(
-            Rect.fromLTWH(x, -0.6, width, 2.2),
-            _fill(index++),
-          );
+          canvas.drawRect(Rect.fromLTWH(x, -0.6, width, 2.2), _fill(index++));
           x += width + dice.between(0.03, 0.16);
         }
         canvas.restore();

@@ -8,6 +8,7 @@ import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/data/backend/server_session.dart';
 import 'package:jplayer/src/domain/models/account/server_account.dart';
 import 'package:jplayer/src/domain/providers/profiles_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_button.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_confirm_dialog.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
@@ -142,7 +143,7 @@ class SwitchUserButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed: () => context.go(Routes.profiles.path),
-    tooltip: 'Switch user',
+    tooltip: context.tr('Switch user'),
     padding: EdgeInsets.zero,
     constraints: BoxConstraints.tightFor(width: size + 8, height: size + 8),
     icon: ActiveProfileAvatar(size: size),
@@ -200,9 +201,9 @@ Future<void> confirmRemoveProfile(
   final confirmed = TvMode.isTv
       ? await TvConfirmDialog.show(
           context,
-          title: 'Remove ${profile.name}?',
-          message: _removeProfileMessage,
-          confirmLabel: 'Remove',
+          title: context.tr('Remove {name}?', {'name': profile.name}),
+          message: context.tr(_removeProfileMessage),
+          confirmLabel: context.tr('Remove'),
           confirmIcon: Icons.delete_outline,
         )
       : await showFormModal<bool>(
@@ -233,15 +234,15 @@ class _RemoveProfileForm extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader('Remove ${profile.name}?'),
+          ModalFormHeader(context.tr('Remove {name}?', {'name': profile.name})),
           const SizedBox(height: 8),
           Text(
-            _removeProfileMessage,
+            context.tr(_removeProfileMessage),
             style: TextStyle(fontSize: 14, color: muted),
           ),
           const SizedBox(height: 24),
           ModalFormActions(
-            submitLabel: 'Remove',
+            submitLabel: context.tr('Remove'),
             onSubmit: () => Navigator.of(context).pop(true),
           ),
         ],
@@ -293,10 +294,7 @@ class ProfileTileState extends State<ProfileTile> {
             width: 104,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: widget.avatar,
-                ),
+                Padding(padding: const EdgeInsets.all(6), child: widget.avatar),
                 const SizedBox(height: 10),
                 AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 150),
@@ -354,7 +352,9 @@ class _AddProfileDialogState extends ConsumerState<AddProfileDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                server == null ? 'Add a profile from' : 'Who is it?',
+                context.tr(
+                  server == null ? 'Add a profile from' : 'Who is it?',
+                ),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -374,13 +374,13 @@ class _AddProfileDialogState extends ConsumerState<AddProfileDialog> {
                 alignment: Alignment.centerRight,
                 child: TvMode.isTv
                     ? TvButton(
-                        label: 'Cancel',
+                        label: context.tr('Cancel'),
                         onSelect: () => Navigator.of(context).pop(),
                       )
                     : TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         style: ModalFormActions.buttonStyle(context),
-                        child: const Text('Cancel'),
+                        child: Text(context.tr('Cancel')),
                       ),
               ),
             ],
@@ -403,7 +403,7 @@ class _AddProfileDialogState extends ConsumerState<AddProfileDialog> {
               onSelect: () => setState(() => _server = server),
             ),
           _Choice(
-            label: 'Another server',
+            label: context.tr('Another server'),
             icon: Icons.add,
             onSelect: () => Navigator.of(context).pop(),
             onSelectRoute: Routes.addServer.path,
@@ -432,7 +432,7 @@ class _AddProfileDialogState extends ConsumerState<AddProfileDialog> {
               onTap: () => setState(() => _server = server),
             ),
           ProfileTile(
-            label: 'Add new',
+            label: context.tr('Add new'),
             muted: muted,
             avatar: _ServerAvatar(
               muted: muted,
@@ -500,7 +500,7 @@ class _AddProfileDialogState extends ConsumerState<AddProfileDialog> {
               onTap: () => pick(user.name),
             ),
           ProfileTile(
-            label: 'Someone else',
+            label: context.tr('Someone else'),
             muted: muted,
             avatar: _ServerAvatar(
               muted: muted,
@@ -531,7 +531,7 @@ class _AddProfileDialogState extends ConsumerState<AddProfileDialog> {
           ).pop<NewProfile>((serverUrl: server.url, userName: user.name)),
         ),
       _Choice(
-        label: 'Someone else',
+        label: context.tr('Someone else'),
         icon: Icons.person_add_alt,
         onSelect: () => Navigator.of(
           context,

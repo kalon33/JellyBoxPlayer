@@ -296,11 +296,7 @@ class FloatingBarFrame extends StatelessWidget {
 }
 
 class SizeReporter extends SingleChildRenderObjectWidget {
-  const SizeReporter({
-    required this.onSize,
-    required super.child,
-    super.key,
-  });
+  const SizeReporter({required this.onSize, required super.child, super.key});
 
   final ValueChanged<Size> onSize;
 

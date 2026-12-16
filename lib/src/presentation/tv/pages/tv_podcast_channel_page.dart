@@ -1,0 +1,101 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/domain/providers/podcast_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/presentation/pages/podcasts/podcast_actions.dart';
+import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
+import 'package:jplayer/src/presentation/widgets/podcast/podcast_episode_tile.dart';
+import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
+import 'package:jplayer/src/presentation/widgets/podcast/podcast_cover.dart';
+
+/// One show on the TV: cover and details on the left, episodes on the right.
+class TvPodcastChannelPage extends ConsumerWidget {
+  const TvPodcastChannelPage({required this.channel, super.key});
+
+  final PodcastChannel channel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final key = (origin: channel.origin, id: channel.id);
+    final loaded = ref.watch(podcastChannelProvider(key));
+    final progress = ref.watch(podcastProgressProvider);
+    final playingId = ref.watch(currentPodcastEpisodeIdProvider);
+    final current = loaded.valueOrNull ?? channel;
+    final episodes = current.episodes;
+    final unplayed = episodes
+        .where((e) => !(progress[e.id]?.played ?? false))
+        .length;
+    final next = episodes
+        .where((e) => e.isPlayable && !(progress[e.id]?.played ?? false))
+        .firstOrNull;
+
+    return TvCollectionScaffold(
+      cover: PodcastCover(url: current.imageUrl, size: 240, radius: 0),
+      title: current.title,
+      subtitle: current.origin == PodcastOrigin.local
+          ? context.tr('On this device')
+          : context.tr('On the server'),
+      details: episodes.isEmpty
+          ? null
+          : Text(
+              '${trn(episodes.length, '{count} episode', '{count} episodes')}'
+              ' · ${context.tr('{count} unplayed', {'count': unplayed})}',
+              style: const TextStyle(fontSize: 14),
+            ),
+      actions: [
+        TvButton(
+          label: context.tr('Play next'),
+          icon: Icons.play_arrow_rounded,
+          primary: true,
+          autofocus: true,
+          onSelect: next == null
+              ? null
+              : () => unawaited(
+                  playPodcastEpisode(context, ref, next, channel: current),
+                ),
+        ),
+        TvButton(
+          label: context.tr('Reload'),
+          icon: Icons.refresh,
+          onSelect: () => ref.invalidate(podcastChannelProvider(key)),
+        ),
+      ],
+      body: loaded.isLoading && episodes.isEmpty
+          ? const Center(child: CircularProgressIndicator())
+          : loaded.hasError && episodes.isEmpty
+          ? Center(child: Text(podcastErrorMessage(loaded.error!)))
+          : episodes.isEmpty
+          ? Center(child: Text(context.tr('No episodes in this feed yet.')))
+          : ListView.builder(
+              padding: const EdgeInsets.only(right: TvTokens.pagePaddingH),
+              itemCount: episodes.length,
+              itemBuilder: (context, index) {
+                final episode = episodes[index];
+                final played = progress[episode.id]?.played ?? false;
+                return TvPodcastEpisodeRow(
+                  episode: episode,
+                  progress: progress[episode.id],
+                  isPlaying: playingId == episode.id,
+                  onSelect: () => unawaited(
+                    playPodcastEpisode(context, ref, episode, channel: current),
+                  ),
+                  // Long press toggles played / unplayed.
+                  onLongSelect: () => unawaited(
+                    handlePodcastEpisodeAction(
+                      context,
+                      ref,
+                      episode,
+                      played
+                          ? PodcastEpisodeAction.markUnplayed
+                          : PodcastEpisodeAction.markPlayed,
+                    ),
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}

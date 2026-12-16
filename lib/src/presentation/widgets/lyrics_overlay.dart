@@ -9,6 +9,7 @@ import 'package:jplayer/src/presentation/kit/synced_lyrics.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 import 'package:jplayer/src/presentation/widgets/loading_icon.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class LyricsLookupIndicator extends StatelessWidget {
   const LyricsLookupIndicator({required this.icon, super.key});
@@ -83,10 +84,7 @@ class _LyricsPanel extends ConsumerWidget {
                 _header(context, ref, song),
                 const Expanded(
                   child: LyricsView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 48,
-                      vertical: 24,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 48, vertical: 24),
                   ),
                 ),
               ],
@@ -144,7 +142,7 @@ class _LyricsPanel extends ConsumerWidget {
               },
               color: Colors.white,
               iconSize: 24,
-              tooltip: 'Studio mode',
+              tooltip: context.tr('Studio mode'),
               icon: const Icon(Icons.fullscreen),
             ),
             HoverIconButton(
@@ -152,7 +150,7 @@ class _LyricsPanel extends ConsumerWidget {
                   ref.read(lyricsVisibleProvider.notifier).state = false,
               color: Colors.white,
               iconSize: 24,
-              tooltip: 'Close lyrics',
+              tooltip: context.tr('Close lyrics'),
               icon: const Icon(Icons.close),
             ),
           ],

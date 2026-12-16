@@ -5,9 +5,7 @@ final AutoDisposeProvider<Battery> batteryProvider =
     Provider.autoDispose<Battery>((ref) => Battery());
 
 final AutoDisposeStreamProvider<BatteryState> batteryStateProvider =
-    StreamProvider.autoDispose<BatteryState>((
-      ref,
-    ) async* {
+    StreamProvider.autoDispose<BatteryState>((ref) async* {
       final battery = ref.watch(batteryProvider);
       yield await battery.batteryState.onError<Object>(
         (_, _) => BatteryState.unknown,

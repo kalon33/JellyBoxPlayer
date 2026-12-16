@@ -56,9 +56,7 @@ class NetworkTypeNotifier extends StateNotifier<NetworkType> {
         onError: (Object error) =>
             debugPrint('[NetworkType] interface stream error: $error'),
       );
-      _apply(
-        await connectivity.checkConnectivity().timeout(_firstReadTimeout),
-      );
+      _apply(await connectivity.checkConnectivity().timeout(_firstReadTimeout));
     } on Object catch (error) {
       debugPrint('[NetworkType] connection type unavailable: $error');
     }

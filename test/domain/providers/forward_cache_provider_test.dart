@@ -240,11 +240,7 @@ void main() {
   late _FakeDownloader downloader;
   late MediaServerClient client;
 
-  const album = LibraryItem(
-    id: 'album',
-    name: 'Album',
-    kind: ItemKind.album,
-  );
+  const album = LibraryItem(id: 'album', name: 'Album', kind: ItemKind.album);
   final songs = [
     for (final id in ['a', 'b', 'c'])
       LibraryItem(
@@ -436,10 +432,7 @@ void main() {
         [for (final entry in target.replaced) entry.$2.itemId],
         ['b', 'c'],
       );
-      expect(
-        target.replaced.every((entry) => entry.$2.isLocalFile),
-        isTrue,
-      );
+      expect(target.replaced.every((entry) => entry.$2.isLocalFile), isTrue);
     });
 
     test('- swaps the track it was playing once playback moves on', () async {
@@ -450,10 +443,9 @@ void main() {
           .read(playbackProvider.notifier)
           .play(songs.first, songs, album);
       await pumpUntil(() => target.replaced.length == 2);
-      expect(
-        [for (final entry in target.replaced) entry.$2.itemId],
-        isNot(contains('a')),
-      );
+      expect([
+        for (final entry in target.replaced) entry.$2.itemId,
+      ], isNot(contains('a')));
 
       target.moveTo(1);
       await pumpUntil(
@@ -481,11 +473,7 @@ void main() {
       final database = container.read(queueCacheDatabaseProvider);
       expect(await database.cachedIds(), {'a', 'b', 'c'});
 
-      const other = LibraryItem(
-        id: 'd',
-        name: 'song d',
-        kind: ItemKind.song,
-      );
+      const other = LibraryItem(id: 'd', name: 'song d', kind: ItemKind.song);
       await container.read(playbackProvider.notifier).play(other, const [
         other,
       ], album);
@@ -508,9 +496,7 @@ void main() {
       await container.read(playbackProvider.notifier).play(next, const [
         next,
       ], album);
-      await pumpUntil(
-        () => container.read(forwardCacheProvider).contains('d'),
-      );
+      await pumpUntil(() => container.read(forwardCacheProvider).contains('d'));
 
       expect(container.read(forwardCacheProvider), contains('d'));
       expect(container.read(forwardCacheProvider), isNot(contains('a')));
@@ -531,9 +517,7 @@ void main() {
 
       downloader.bytes = 1024;
       target.moveTo(1);
-      await pumpUntil(
-        () => container.read(forwardCacheProvider).contains('c'),
-      );
+      await pumpUntil(() => container.read(forwardCacheProvider).contains('c'));
 
       expect(container.read(forwardCacheProvider), contains('c'));
     });
@@ -562,9 +546,7 @@ void main() {
       await pumpUntil(() => container.read(forwardCacheProvider).length == 2);
 
       target.moveTo(1);
-      await pumpUntil(
-        () => container.read(forwardCacheProvider).contains('c'),
-      );
+      await pumpUntil(() => container.read(forwardCacheProvider).contains('c'));
 
       expect(container.read(forwardCacheProvider), {'a', 'b', 'c'});
     });
@@ -579,9 +561,7 @@ void main() {
       await pumpUntil(() => container.read(forwardCacheProvider).length == 2);
 
       target.moveTo(2);
-      await pumpUntil(
-        () => container.read(forwardCacheProvider).contains('c'),
-      );
+      await pumpUntil(() => container.read(forwardCacheProvider).contains('c'));
 
       expect(container.read(forwardCacheProvider), {'a', 'b', 'c'});
     });
@@ -607,9 +587,7 @@ void main() {
       expect(container.read(forwardCacheProvider), {'a', 'b'});
 
       target.moveTo(4);
-      await pumpUntil(
-        () => container.read(forwardCacheProvider).contains('e'),
-      );
+      await pumpUntil(() => container.read(forwardCacheProvider).contains('e'));
 
       expect(container.read(forwardCacheProvider), contains('e'));
       expect(container.read(forwardCacheProvider), isNot(contains('a')));

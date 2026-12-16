@@ -15,6 +15,7 @@ import 'package:jplayer/src/presentation/widgets/page_navigation_bar.dart';
 import 'package:jplayer/src/presentation/widgets/scrollable_page_scaffold.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
 import 'package:jplayer/src/presentation/widgets/song_list_sliver.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class FavouritesPage extends ConsumerStatefulWidget {
   const FavouritesPage({super.key});
@@ -56,7 +57,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
             const PageBackButton(),
             const SizedBox(width: 12),
             Text(
-              'Favourites',
+              context.tr('Favourites'),
               style: TextStyle(
                 fontSize: _device.isMobile ? 22 : 26,
                 fontWeight: FontWeight.w600,
@@ -75,9 +76,10 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
         if (favourites.state == FavouritesState.offline)
           SliverToBoxAdapter(
             child: OfflineNotice(
-              message:
-                  "You're offline. Your favourites will be back "
-                  'once the server is reachable.',
+              message: context.tr(
+                "You're offline. Your favourites will be back "
+                'once the server is reachable.',
+              ),
               showDownloadsLink: true,
             ),
           )
@@ -91,7 +93,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
-                  "You haven't favourited anything yet.",
+                  context.tr("You haven't favourited anything yet."),
                   style: TextStyle(
                     fontSize: _device.isMobile ? 14 : 16,
                     color: _theme.colorScheme.onPrimary.withValues(alpha: 0.6),
@@ -105,7 +107,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
           ..._cardsSection(ItemList.artists, artists),
           ..._cardsSection(ItemList.playlists, playlists),
           if (songs.isNotEmpty) ...[
-            _sectionHeader('Songs'),
+            _sectionHeader(context.tr('Songs')),
             SongListSliver(
               songs: songs,
               onItemUpdated: (_) => favourites.onSongUpdated(),
@@ -118,7 +120,9 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
                     onPressed: () =>
                         context.open(const FavouriteSongsDestination()),
                     child: Text(
-                      'Show all ${favourites.totalSongs} songs',
+                      context.tr('Show all {count} songs', {
+                        'count': favourites.totalSongs,
+                      }),
                     ),
                   ),
                 ),
@@ -169,9 +173,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
           ),
         ),
       ),
-      SliverToBoxAdapter(
-        child: SizedBox(height: _device.isMobile ? 16 : 24),
-      ),
+      SliverToBoxAdapter(child: SizedBox(height: _device.isMobile ? 16 : 24)),
     ];
   }
 

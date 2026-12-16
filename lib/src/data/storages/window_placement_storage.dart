@@ -20,10 +20,7 @@ class WindowPlacementStorage {
   }
 
   Future<bool> saveWindowPosition(Offset position) async {
-    return _prefs.setString(
-      _positionKey,
-      [position.dx, position.dy].join('x'),
-    );
+    return _prefs.setString(_positionKey, [position.dx, position.dy].join('x'));
   }
 
   Future<Offset?> getWindowPosition() async {

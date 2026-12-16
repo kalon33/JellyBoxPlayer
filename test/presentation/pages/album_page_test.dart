@@ -214,95 +214,79 @@ void main() {
       expect(find.text('Rock, Shoegaze'), findsOneWidget);
     });
 
-    testWidgets(
-      '- displays album details',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
-        await widgetTester.pump(Duration.zero);
-        expect(find.text(mockAlbum.name), findsAtLeastNWidgets(1));
-        expect(find.text(mockAlbum.albumArtist!), findsOneWidget);
-      },
-    );
+    testWidgets('- displays album details', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
+      await widgetTester.pump(Duration.zero);
+      expect(find.text(mockAlbum.name), findsAtLeastNWidgets(1));
+      expect(find.text(mockAlbum.albumArtist!), findsOneWidget);
+    });
 
-    testWidgets(
-      '- displays list of songs',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
-        await widgetTester.pump(Duration.zero);
-        final songUT = mockSongs.items.first;
-        final songFinder = find.byType(SongRowView);
-        expect(songFinder, findsWidgets);
-        expect(
-          find.descendant(
-            of: songFinder,
-            matching: find.text(songUT.name),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: songFinder,
-            matching: find.text(songUT.albumArtist ?? ''),
-          ),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('- displays list of songs', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
+      await widgetTester.pump(Duration.zero);
+      final songUT = mockSongs.items.first;
+      final songFinder = find.byType(SongRowView);
+      expect(songFinder, findsWidgets);
+      expect(
+        find.descendant(of: songFinder, matching: find.text(songUT.name)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: songFinder,
+          matching: find.text(songUT.albumArtist ?? ''),
+        ),
+        findsOneWidget,
+      );
+    });
 
-    testWidgets(
-      "- displays download button when album isn't downloaded",
-      (widgetTester) async {
-        when(
-          () => mockDownloadManager.downloadAlbum(any(), any()),
-        ).thenAnswer((_) async {});
-        await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
-        await widgetTester.pump(Duration.zero);
-        final downloadButtonFinder = find.byKey(keys.downloadButton);
-        expect(downloadButtonFinder, findsOneWidget);
-        expect(find.byKey(keys.deleteButton), findsNothing);
-        // Should call downloadAlbum when pressed
-        await widgetTester.tap(downloadButtonFinder);
-        await widgetTester.pumpAndSettle();
-        verify(
-          () => mockDownloadManager.downloadAlbum(
-            mockAlbum,
-            mockSongs.items,
-          ),
-        ).called(1);
-      },
-    );
+    testWidgets("- displays download button when album isn't downloaded", (
+      widgetTester,
+    ) async {
+      when(
+        () => mockDownloadManager.downloadAlbum(any(), any()),
+      ).thenAnswer((_) async {});
+      await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
+      await widgetTester.pump(Duration.zero);
+      final downloadButtonFinder = find.byKey(keys.downloadButton);
+      expect(downloadButtonFinder, findsOneWidget);
+      expect(find.byKey(keys.deleteButton), findsNothing);
+      // Should call downloadAlbum when pressed
+      await widgetTester.tap(downloadButtonFinder);
+      await widgetTester.pumpAndSettle();
+      verify(
+        () => mockDownloadManager.downloadAlbum(mockAlbum, mockSongs.items),
+      ).called(1);
+    });
 
-    testWidgets(
-      '- displays delete button when album is downloaded',
-      (widgetTester) async {
-        when(
-          () => mockDownloadManager.deleteAlbum(any()),
-        ).thenAnswer((_) async {});
-        await widgetTester.pumpWidget(
-          getWidgetUT(album: mockAlbum, isAlbumDownloaded: true),
-        );
-        await widgetTester.pump(Duration.zero);
-        final deleteButtonFinder = find.byKey(keys.deleteButton);
-        expect(deleteButtonFinder, findsOneWidget);
-        expect(find.byKey(keys.downloadButton), findsNothing);
-        // Should show confirmation dialog
-        final confirmationDialogFinder = find.byKey(keys.confirmationDialog);
-        await widgetTester.tap(deleteButtonFinder);
-        await widgetTester.pumpAndSettle();
-        expect(confirmationDialogFinder, findsOneWidget);
-        // Should call deleteAlbum when accepted
-        await widgetTester.tap(
-          find.descendant(
-            of: confirmationDialogFinder,
-            matching: find.widgetWithText(AdaptiveDialogAction, 'Yes'),
-          ),
-        );
-        await widgetTester.pumpAndSettle();
-        verify(
-          () => mockDownloadManager.deleteAlbum(mockAlbum.id),
-        ).called(1);
-      },
-    );
+    testWidgets('- displays delete button when album is downloaded', (
+      widgetTester,
+    ) async {
+      when(
+        () => mockDownloadManager.deleteAlbum(any()),
+      ).thenAnswer((_) async {});
+      await widgetTester.pumpWidget(
+        getWidgetUT(album: mockAlbum, isAlbumDownloaded: true),
+      );
+      await widgetTester.pump(Duration.zero);
+      final deleteButtonFinder = find.byKey(keys.deleteButton);
+      expect(deleteButtonFinder, findsOneWidget);
+      expect(find.byKey(keys.downloadButton), findsNothing);
+      // Should show confirmation dialog
+      final confirmationDialogFinder = find.byKey(keys.confirmationDialog);
+      await widgetTester.tap(deleteButtonFinder);
+      await widgetTester.pumpAndSettle();
+      expect(confirmationDialogFinder, findsOneWidget);
+      // Should call deleteAlbum when accepted
+      await widgetTester.tap(
+        find.descendant(
+          of: confirmationDialogFinder,
+          matching: find.widgetWithText(AdaptiveDialogAction, 'Yes'),
+        ),
+      );
+      await widgetTester.pumpAndSettle();
+      verify(() => mockDownloadManager.deleteAlbum(mockAlbum.id)).called(1);
+    });
 
     testWidgets(
       '- offline: lists downloaded songs without calling the server',
@@ -345,63 +329,61 @@ void main() {
       },
     );
 
-    testWidgets(
-      '- displays similar albums below the song list',
-      (widgetTester) async {
-        when(
-          () => mockGetSimilarAlbums(albumId: mockAlbum.id),
-        ).thenAnswer((_) async => mockSimilarAlbums);
-        await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
-        await widgetTester.pumpAndSettle();
-        await scrollToSuggestions(widgetTester);
+    testWidgets('- displays similar albums below the song list', (
+      widgetTester,
+    ) async {
+      when(
+        () => mockGetSimilarAlbums(albumId: mockAlbum.id),
+      ).thenAnswer((_) async => mockSimilarAlbums);
+      await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
+      await widgetTester.pumpAndSettle();
+      await scrollToSuggestions(widgetTester);
 
-        expect(suggestionsHeader, findsOneWidget);
-        final firstSuggestion = mockSimilarAlbums.items.first;
-        expect(
-          find.descendant(
-            of: find.byType(AlbumView),
-            matching: find.text(firstSuggestion.name),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: find.byType(AlbumView),
-            matching: find.text(firstSuggestion.albumArtist!),
-          ),
-          findsOneWidget,
-        );
-        verify(() => mockGetSimilarAlbums(albumId: mockAlbum.id)).called(1);
-      },
-    );
+      expect(suggestionsHeader, findsOneWidget);
+      final firstSuggestion = mockSimilarAlbums.items.first;
+      expect(
+        find.descendant(
+          of: find.byType(AlbumView),
+          matching: find.text(firstSuggestion.name),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AlbumView),
+          matching: find.text(firstSuggestion.albumArtist!),
+        ),
+        findsOneWidget,
+      );
+      verify(() => mockGetSimilarAlbums(albumId: mockAlbum.id)).called(1);
+    });
 
-    testWidgets(
-      '- excludes the current album from the suggestions',
-      (widgetTester) async {
-        when(() => mockGetSimilarAlbums(albumId: mockAlbum.id)).thenAnswer(
-          (_) async =>
-              LibraryPage(items: [mockAlbum, ...mockSimilarAlbums.items]),
-        );
-        await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
-        await widgetTester.pumpAndSettle();
-        await scrollToSuggestions(widgetTester);
+    testWidgets('- excludes the current album from the suggestions', (
+      widgetTester,
+    ) async {
+      when(() => mockGetSimilarAlbums(albumId: mockAlbum.id)).thenAnswer(
+        (_) async =>
+            LibraryPage(items: [mockAlbum, ...mockSimilarAlbums.items]),
+      );
+      await widgetTester.pumpWidget(getWidgetUT(album: mockAlbum));
+      await widgetTester.pumpAndSettle();
+      await scrollToSuggestions(widgetTester);
 
-        expect(
-          find.descendant(
-            of: find.byType(AlbumView),
-            matching: find.text(mockAlbum.name),
-          ),
-          findsNothing,
-        );
-        expect(
-          find.descendant(
-            of: find.byType(AlbumView),
-            matching: find.text(mockSimilarAlbums.items.first.name),
-          ),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(
+        find.descendant(
+          of: find.byType(AlbumView),
+          matching: find.text(mockAlbum.name),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AlbumView),
+          matching: find.text(mockSimilarAlbums.items.first.name),
+        ),
+        findsOneWidget,
+      );
+    });
 
     testWidgets(
       '- hides the suggestions section when the server returns none',
@@ -415,17 +397,16 @@ void main() {
       },
     );
 
-    testWidgets(
-      '- offline: does not request similar albums',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(
-          getWidgetUT(album: mockAlbum, isOffline: true),
-        );
-        await widgetTester.pumpAndSettle();
+    testWidgets('- offline: does not request similar albums', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(
+        getWidgetUT(album: mockAlbum, isOffline: true),
+      );
+      await widgetTester.pumpAndSettle();
 
-        expect(suggestionsHeader, findsNothing);
-        verifyNever(() => mockGetSimilarAlbums(albumId: mockAlbum.id));
-      },
-    );
+      expect(suggestionsHeader, findsNothing);
+      verifyNever(() => mockGetSimilarAlbums(albumId: mockAlbum.id));
+    });
   });
 }

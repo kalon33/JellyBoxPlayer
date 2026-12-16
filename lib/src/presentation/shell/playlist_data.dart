@@ -13,6 +13,7 @@ import 'package:jplayer/src/domain/providers/set_playback_provider.dart';
 import 'package:jplayer/src/domain/providers/smart_playlists_provider.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 mixin PlaylistData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   LibraryItem get playlist;
@@ -220,10 +221,10 @@ mixin PlaylistData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           ? await playback.playPlaylist(playlist)
           : await playback.playSongs(playlist, order.apply(songs));
       if (result == SetPlaybackResult.empty) {
-        notify('Nothing to play in "${playlist.name}"');
+        notify(tr('Nothing to play in "{name}"', {'name': playlist.name}));
       }
     } on Object catch (_) {
-      notify('Could not start playing "${playlist.name}"');
+      notify(tr('Could not start playing "{name}"', {'name': playlist.name}));
     }
   }
 
@@ -247,13 +248,13 @@ mixin PlaylistData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   Future<void> onRemoveFromPlaylist(LibraryItem song) async {
     final entryId = song.playlistItemId;
     if (entryId == null) {
-      notify('Uff! Something went wrong...');
+      notify(tr('Uff! Something went wrong...'));
       return;
     }
     await ref
         .read(libraryActionsProvider)
         .removeFromPlaylist(playlist.id, entryId);
     unawaited(loadSongs());
-    notify('Successfully removed item from playlist');
+    notify(tr('Successfully removed item from playlist'));
   }
 }

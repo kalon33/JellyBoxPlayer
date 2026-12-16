@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:jplayer/main.dart';
 import 'package:jplayer/src/config/constants.dart';
 import 'package:jplayer/src/core/diagnostics/device_log.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -49,7 +50,7 @@ class SupportSettings extends StatelessWidget {
     if (files.isEmpty) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('There is no log yet')));
+        ..showSnackBar(SnackBar(content: Text(tr('There is no log yet'))));
       return;
     }
     if (!_canShareFiles) {
@@ -77,13 +78,13 @@ class SupportSettings extends StatelessWidget {
         children: [
           const SizedBox(height: 8),
           Text(
-            'Questions, problems or ideas? Get in touch. Please try to report as much details as possible - that will help me to identify issue and help you with resolving it.',
+            context.tr(
+              'Questions, problems or ideas? Get in touch. Please try to report as much details as possible - that will help me to identify issue and help you with resolving it.',
+            ),
             style: TextStyle(
               fontSize: 14,
               height: 1.3,
-              color: theme.colorScheme.onPrimary.withValues(
-                alpha: 0.7,
-              ),
+              color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
             ),
           ),
           const SizedBox(height: 8),
@@ -160,7 +161,7 @@ class SupportSettings extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        tr(title),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -170,7 +171,7 @@ class SupportSettings extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        subtitle,
+                        tr(subtitle),
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.2,

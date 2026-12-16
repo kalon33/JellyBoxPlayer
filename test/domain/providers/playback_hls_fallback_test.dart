@@ -199,23 +199,20 @@ void main() {
     }
   }
 
-  test(
-    '- swaps a failing HLS stream for a progressive one',
-    () async {
-      await container
-          .read(playbackProvider.notifier)
-          .play(songs.first, songs, album);
-      expect(target.loaded.single.every((track) => track.isHls), isTrue);
+  test('- swaps a failing HLS stream for a progressive one', () async {
+    await container
+        .read(playbackProvider.notifier)
+        .play(songs.first, songs, album);
+    expect(target.loaded.single.every((track) => track.isHls), isTrue);
 
-      target.failures.add((itemId: 'b', index: 1, attempt: 1, code: null));
-      await pumpUntil(() => target.replaced.isNotEmpty);
+    target.failures.add((itemId: 'b', index: 1, attempt: 1, code: null));
+    await pumpUntil(() => target.replaced.isNotEmpty);
 
-      final (index, replacement) = target.replaced.single;
-      expect(index, 1);
-      expect(replacement.isHls, isFalse);
-      expect(replacement.location?.path, 'audio/b/universal');
-    },
-  );
+    final (index, replacement) = target.replaced.single;
+    expect(index, 1);
+    expect(replacement.isHls, isFalse);
+    expect(replacement.location?.path, 'audio/b/universal');
+  });
 
   test('- keeps a fallen-back song progressive on requalify', () async {
     final playback = container.read(playbackProvider.notifier);

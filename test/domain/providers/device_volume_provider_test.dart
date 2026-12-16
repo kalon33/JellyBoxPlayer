@@ -64,16 +64,12 @@ void main() {
 
     setUp(() {
       cloud = FakeCloudNotifier();
-      final sessionState = StateProvider<RemoteSession?>(
-        (_) => reporting(0.8),
-      );
+      final sessionState = StateProvider<RemoteSession?>((_) => reporting(0.8));
       container = ProviderContainer(
         overrides: [
           cloudProvider.overrideWith((_) => cloud),
           remoteRendererProvider.overrideWithValue(_phone),
-          remoteSessionProvider.overrideWith(
-            (ref) => ref.watch(sessionState),
-          ),
+          remoteSessionProvider.overrideWith((ref) => ref.watch(sessionState)),
         ],
       );
       session = container.read(sessionState.notifier);

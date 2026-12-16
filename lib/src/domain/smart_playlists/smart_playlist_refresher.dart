@@ -8,7 +8,10 @@ import 'package:jplayer/src/data/storages/smart_playlist_database.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 
 typedef SmartEvaluatorFactory =
-    SmartEvaluator Function(PlaylistMembership playlists, String? libraryId);
+    SmartEvaluator Function(
+      PlaylistMembership playlists,
+      String? libraryId,
+    );
 
 class SmartPlaylistRefresher {
   SmartPlaylistRefresher({

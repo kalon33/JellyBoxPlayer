@@ -185,11 +185,7 @@ class Telemetry {
       r'(\d+)\.(\d+)(?:\.(\d+))?',
     ).firstMatch(Platform.operatingSystemVersion);
     if (match == null) return '';
-    return [
-      match.group(1),
-      match.group(2),
-      ?match.group(3),
-    ].join('_');
+    return [match.group(1), match.group(2), ?match.group(3)].join('_');
   }
 
   static Future<void> _sendEvent(
@@ -198,10 +194,7 @@ class Telemetry {
   }) async {
     _userAgent ??= await _buildUserAgent();
     try {
-      await _plausible().send(
-        event: event,
-        props: {..._baseProps, ...props},
-      );
+      await _plausible().send(event: event, props: {..._baseProps, ...props});
     } on Object catch (error) {
       debugPrint('[Telemetry] $error');
     }

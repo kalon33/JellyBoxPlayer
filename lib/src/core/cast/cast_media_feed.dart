@@ -30,11 +30,7 @@ class CastReceiverStatus {
 }
 
 class CastQueueEntry {
-  const CastQueueEntry({
-    required this.itemId,
-    this.contentId,
-    this.contentUrl,
-  });
+  const CastQueueEntry({required this.itemId, this.contentId, this.contentUrl});
 
   final int itemId;
   final String? contentId;

@@ -95,10 +95,8 @@ Set<RuleOperator> operatorsFor(SmartField field) => switch (field) {
     RuleOperator.notContains,
     RuleOperator.isEmpty,
   },
-  SmartField.codec || SmartField.playlist => const {
-    RuleOperator.isAnyOf,
-    RuleOperator.isNoneOf,
-  },
+  SmartField.codec ||
+  SmartField.playlist => const {RuleOperator.isAnyOf, RuleOperator.isNoneOf},
   SmartField.year ||
   SmartField.rating ||
   SmartField.albumRating ||
@@ -223,21 +221,13 @@ class SmartRule extends RuleNode {
       field: field,
       operator: RuleOperator.isAnyOf,
     ),
-    SmartField.year => SmartRule(
-      field: field,
-      operator: RuleOperator.between,
-    ),
+    SmartField.year => SmartRule(field: field, operator: RuleOperator.between),
     SmartField.duration => SmartRule(
       field: field,
       operator: RuleOperator.lessThan,
     ),
-    SmartField.rating ||
-    SmartField.albumRating ||
-    SmartField.artistRating => SmartRule(
-      field: field,
-      operator: RuleOperator.greaterThan,
-      number: 3,
-    ),
+    SmartField.rating || SmartField.albumRating || SmartField.artistRating =>
+      SmartRule(field: field, operator: RuleOperator.greaterThan, number: 3),
     SmartField.playCount => SmartRule(
       field: field,
       operator: RuleOperator.greaterThan,

@@ -22,9 +22,8 @@ abstract final class TvTokens {
   static const Color focusRing = Colors.white;
   static const double listFocusAlpha = 0.35;
 
-  static Color listFocus(BuildContext context) => Theme.of(
-    context,
-  ).colorScheme.primary.withValues(alpha: listFocusAlpha);
+  static Color listFocus(BuildContext context) =>
+      Theme.of(context).colorScheme.primary.withValues(alpha: listFocusAlpha);
   static const Color pageBackground = Color(0xFF121212);
   static Color surface(BuildContext context) => AppColors.from(context).surface;
   static Color surfaceRaised(BuildContext context) =>
@@ -33,9 +32,7 @@ abstract final class TvTokens {
       AppColors.from(context).indicator;
 
   static const BorderRadius cardRadius = BorderRadius.all(Radius.circular(10));
-  static const BorderRadius panelRadius = BorderRadius.all(
-    Radius.circular(14),
-  );
+  static const BorderRadius panelRadius = BorderRadius.all(Radius.circular(14));
 
   static const TextStyle title = TextStyle(
     fontSize: 26,

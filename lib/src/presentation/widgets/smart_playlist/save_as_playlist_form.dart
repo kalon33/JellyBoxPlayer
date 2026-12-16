@@ -9,6 +9,7 @@ import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/app_text_input.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/smart_playlist/smart_modal_theme.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class SaveAsPlaylistForm extends ConsumerStatefulWidget {
   const SaveAsPlaylistForm({required this.playlist, super.key});
@@ -49,9 +50,9 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
       case SaveAsPlaylistResult.saved:
         if (mounted) Navigator.of(context).pop(true);
       case SaveAsPlaylistResult.empty:
-        _fail('This playlist has no songs yet.');
+        _fail(context.tr('This playlist has no songs yet.'));
       case SaveAsPlaylistResult.failed:
-        _fail("Couldn't save the playlist to your server.");
+        _fail(context.tr("Couldn't save the playlist to your server."));
     }
   }
 
@@ -77,11 +78,13 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ModalFormHeader('Save as playlist'),
+            ModalFormHeader(context.tr('Save as playlist')),
             const SizedBox(height: 8),
             Text(
-              'Saves the current songs as a normal playlist on your server. '
-              'It does not change when this smart playlist updates.',
+              context.tr(
+                'Saves the current songs as a normal playlist on your server. '
+                'It does not change when this smart playlist updates.',
+              ),
               style: secondary,
             ),
             const SizedBox(height: 12),
@@ -89,14 +92,14 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
               controller: _name,
               fontSize: 16,
               autofocus: true,
-              hint: 'Playlist name',
+              hint: context.tr('Playlist name'),
               onChanged: (_) => setState(() {}),
             ),
             if (_error case final error?)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  error,
+                  context.tr(error),
                   style: TextStyle(
                     fontSize: 13,
                     color: Theme.of(context).colorScheme.error,
@@ -108,13 +111,13 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
               alignment: AlignmentDirectional.centerStart,
               child: AppCheckbox(
                 value: _isPublic,
-                label: const Text('Is public'),
+                label: Text(context.tr('Is public')),
                 onChanged: (value) => setState(() => _isPublic = value),
               ),
             ),
             const SizedBox(height: 16),
             ModalFormActions(
-              submitLabel: 'Save',
+              submitLabel: context.tr('Save'),
               onSubmit: _name.text.trim().isEmpty
                   ? null
                   : () => unawaited(_submit()),

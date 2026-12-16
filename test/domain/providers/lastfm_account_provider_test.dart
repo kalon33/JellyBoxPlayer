@@ -200,10 +200,8 @@ void main() {
       ),
     ).called(1);
     verify(
-      () => storage.write(
-        key: LastFmAccountNotifier.sessionKeyKey,
-        value: 'sk',
-      ),
+      () =>
+          storage.write(key: LastFmAccountNotifier.sessionKeyKey, value: 'sk'),
     ).called(1);
     verify(
       () => storage.write(key: LastFmAccountNotifier.userKey, value: 'alex'),

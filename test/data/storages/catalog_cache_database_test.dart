@@ -49,9 +49,7 @@ void main() {
     });
 
     test('are shared across servers', () async {
-      await storeFor(
-        serverId: 'a',
-      ).write(
+      await storeFor(serverId: 'a').write(
         'deezer',
         'artist/1',
         '{}',

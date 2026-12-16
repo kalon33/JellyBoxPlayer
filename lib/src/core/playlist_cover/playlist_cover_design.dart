@@ -170,9 +170,7 @@ class PlaylistCoverDesign {
 
   factory PlaylistCoverDesign.fromJson(Map<String, dynamic> json) =>
       PlaylistCoverDesign(
-        palette: CoverPalette.fromJson(
-          json['palette'] as Map<String, dynamic>,
-        ),
+        palette: CoverPalette.fromJson(json['palette'] as Map<String, dynamic>),
         shape: _byName(CoverShape.values, json['shape']) ?? CoverShape.orbs,
         seed: json['seed'] as int? ?? 0,
         title: json['title'] as String? ?? '',

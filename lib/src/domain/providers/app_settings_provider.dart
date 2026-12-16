@@ -62,11 +62,7 @@ enum AppSetting {
   defaultStartPage('default_start_page', defaultValue: 'home', syncs: true),
   browseLayout('browse_layout', defaultValue: 'cards', syncs: true),
   artistPopularHidden('hide_artist_popular', syncs: true),
-  artistAlbumLayout(
-    'artist_album_layout',
-    defaultValue: 'cards',
-    syncs: true,
-  ),
+  artistAlbumLayout('artist_album_layout', defaultValue: 'cards', syncs: true),
   browseSort('browse_sort', defaultValue: <String, Object>{}),
   homePlaylistSort('home_playlist_sort', defaultValue: 'dateLastContentAdded'),
   homePlaylistSortDescending(
@@ -99,14 +95,8 @@ enum AppSetting {
   sleepTimerLast('sleep_timer_last', defaultValue: '', syncs: true),
   forwardCacheLimit('forward_cache_limit', defaultValue: 'off'),
   forwardCacheWindow('forward_cache_window', defaultValue: 'min30'),
-  streamQualityWifi(
-    'stream_quality_wifi',
-    defaultValue: 'original',
-  ),
-  streamQualityCellular(
-    'stream_quality_cellular',
-    defaultValue: 'original',
-  ),
+  streamQualityWifi('stream_quality_wifi', defaultValue: 'original'),
+  streamQualityCellular('stream_quality_cellular', defaultValue: 'original'),
   downloadQuality('download_quality', defaultValue: 'original'),
   downloadSyncOnCellular('download_sync_on_cellular'),
   downloadLocation('download_location', defaultValue: ''),
@@ -138,20 +128,12 @@ enum AppSetting {
   ),
   lidarrUrl('lidarr_url', defaultValue: ''),
   lidarrRootFolder('lidarr_root_folder', defaultValue: ''),
-  lidarrQualityProfile(
-    'lidarr_quality_profile',
-    defaultValue: '',
-  ),
-  lidarrMetadataProfile(
-    'lidarr_metadata_profile',
-    defaultValue: '',
-  ),
+  lidarrQualityProfile('lidarr_quality_profile', defaultValue: ''),
+  lidarrMetadataProfile('lidarr_metadata_profile', defaultValue: ''),
   lidarrSearchOnAdd('lidarr_search_on_add', defaultValue: true),
   lidarrHideAddButton('lidarr_hide_add_button'),
   companionUrl('companion_url', defaultValue: ''),
-  lidarrMonitorArtistConfirmed(
-    'lidarr_monitor_artist_confirmed',
-  ),
+  lidarrMonitorArtistConfirmed('lidarr_monitor_artist_confirmed'),
   listenBrainzUser('listenbrainz_user', defaultValue: ''),
   listenBrainzApiUrl('listenbrainz_api_url', defaultValue: ''),
   lastFmUser('lastfm_user', defaultValue: ''),
@@ -169,9 +151,8 @@ enum AppSetting {
 
 final appSettingsProvider =
     StateNotifierProvider<AppSettingsNotifier, Map<AppSetting, Object>>(
-      (ref) => AppSettingsNotifier(
-        ref.watch(sharedPreferencesProvider).valueOrNull,
-      ),
+      (ref) =>
+          AppSettingsNotifier(ref.watch(sharedPreferencesProvider).valueOrNull),
     );
 
 final ProviderFamily<bool, AppSetting> settingProvider =

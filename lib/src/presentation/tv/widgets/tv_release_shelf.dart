@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_button.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_focusable.dart';
@@ -135,10 +136,10 @@ class TvReleaseShelf extends StatelessWidget {
     ),
     child: Row(
       children: [
-        const Text('Could not load this section', style: TvTokens.caption),
+        Text(tr('Could not load this section'), style: TvTokens.caption),
         if (onRetry != null) ...[
           const SizedBox(width: 16),
-          TvButton(label: 'Retry', icon: Icons.refresh, onSelect: onRetry),
+          TvButton(label: tr('Retry'), icon: Icons.refresh, onSelect: onRetry),
         ],
       ],
     ),

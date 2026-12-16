@@ -125,9 +125,7 @@ class _LetterRulerState extends State<LetterRuler> {
                                 fontWeight: FontWeight.w600,
                                 color: i == active || i == hovered
                                     ? colors.primary
-                                    : colors.onSurface.withValues(
-                                        alpha: 0.65,
-                                      ),
+                                    : colors.onSurface.withValues(alpha: 0.65),
                               ),
                             ),
                           ),

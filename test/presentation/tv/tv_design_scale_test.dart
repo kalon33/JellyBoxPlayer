@@ -27,10 +27,7 @@ void main() {
                 laidOut = constraints.biggest;
                 reported = MediaQuery.sizeOf(context);
                 pixelRatio = MediaQuery.devicePixelRatioOf(context);
-                return const ColoredBox(
-                  key: Key('content'),
-                  color: Colors.red,
-                );
+                return const ColoredBox(key: Key('content'), color: Colors.red);
               },
             ),
           ),

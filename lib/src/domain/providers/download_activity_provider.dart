@@ -3,10 +3,7 @@ import 'package:jplayer/src/core/enums/download_status.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 
 class DownloadActivity {
-  const DownloadActivity({
-    this.collections = const {},
-    this.songs = const {},
-  });
+  const DownloadActivity({this.collections = const {}, this.songs = const {}});
 
   final Map<String, double> collections;
   final Map<String, DownloadTask> songs;

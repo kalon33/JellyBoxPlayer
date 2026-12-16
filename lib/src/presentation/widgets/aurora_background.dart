@@ -18,10 +18,8 @@ const double auroraBlurSigma = 16;
 
 Future<ui.FragmentProgram>? _auroraProgramFuture;
 
-Future<ui.FragmentProgram> auroraProgram() =>
-    _auroraProgramFuture ??= ui.FragmentProgram.fromAsset(
-      'shaders/studio_aurora.frag',
-    );
+Future<ui.FragmentProgram> auroraProgram() => _auroraProgramFuture ??=
+    ui.FragmentProgram.fromAsset('shaders/studio_aurora.frag');
 
 Future<ui.Image> blurArtwork(
   ImageProvider provider, {

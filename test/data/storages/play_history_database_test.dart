@@ -30,10 +30,8 @@ void main() {
   PlayHistoryDatabase historyFor({
     String serverId = 'server-1',
     String? userId = 'user-1',
-  }) => PlayHistoryDatabase(
-    DownloadDatabase(serverId: serverId),
-    userId: userId,
-  );
+  }) =>
+      PlayHistoryDatabase(DownloadDatabase(serverId: serverId), userId: userId);
 
   LibraryItem song(String id, {String? name}) => LibraryItem(
     id: id,
@@ -99,10 +97,7 @@ void main() {
 
   test('- breaks play count ties by most recent play', () async {
     final history = historyFor();
-    await history.addPlays([
-      play('older', daysAgo: 5),
-      play('newer'),
-    ]);
+    await history.addPlays([play('older', daysAgo: 5), play('newer')]);
 
     final top = await history.topPlayed(
       window: const Duration(days: 30),
@@ -136,11 +131,9 @@ void main() {
       limit: 10,
       now: () => now,
     );
-    final other = await historyFor(serverId: 'server-2').topPlayed(
-      window: const Duration(days: 30),
-      limit: 10,
-      now: () => now,
-    );
+    final other = await historyFor(
+      serverId: 'server-2',
+    ).topPlayed(window: const Duration(days: 30), limit: 10, now: () => now);
 
     expect(mine.single.songId, 'mine');
     expect(other, isEmpty);
@@ -148,10 +141,7 @@ void main() {
 
   test('- old plays are kept for a wider look back', () async {
     final history = historyFor();
-    await history.addPlays([
-      play('ancient', daysAgo: 400),
-      play('recent'),
-    ]);
+    await history.addPlays([play('ancient', daysAgo: 400), play('recent')]);
 
     final month = await history.topPlayed(
       window: const Duration(days: 30),
@@ -223,9 +213,9 @@ void main() {
   test('- saveSongs stores a snapshot without like or rating', () async {
     final history = historyFor();
     await history.saveSongs([
-      song('later').copyWith(
-        userData: const PlaybackUserData(isFavorite: true, rating: 8),
-      ),
+      song(
+        'later',
+      ).copyWith(userData: const PlaybackUserData(isFavorite: true, rating: 8)),
     ]);
 
     final stored = await history.playedSongsByIds(['later']);

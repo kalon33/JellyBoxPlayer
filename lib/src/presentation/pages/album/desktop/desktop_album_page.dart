@@ -10,11 +10,7 @@ import 'package:jplayer/src/presentation/shell/album_data.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 
 class DesktopAlbumPage extends ConsumerStatefulWidget {
-  const DesktopAlbumPage({
-    required this.album,
-    this.testKeys,
-    super.key,
-  });
+  const DesktopAlbumPage({required this.album, this.testKeys, super.key});
 
   final LibraryItem album;
   final AlbumPageKeys? testKeys;

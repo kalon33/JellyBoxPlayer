@@ -91,10 +91,7 @@ void main() {
       'trusted authority', () async {
     await trust.pin('127.0.0.1', server.port, fingerprintOf(otherCert));
 
-    await expectLater(
-      fetch(trusting(ca)),
-      throwsA(isA<HandshakeException>()),
-    );
+    await expectLater(fetch(trusting(ca)), throwsA(isA<HandshakeException>()));
   });
 
   test('- a pinned host is accepted on exactly its certificate', () async {

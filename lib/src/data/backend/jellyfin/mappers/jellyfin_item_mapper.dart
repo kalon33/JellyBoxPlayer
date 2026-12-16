@@ -21,9 +21,7 @@ extension JellyfinItemMapping on ItemDTO {
   LibraryItem toJellyfinLibraryItem() {
     final item = toLibraryItem();
     return item.copyWith(
-      userData: item.userData.copyWith(
-        rating: jellyfinStars(userData.rating),
-      ),
+      userData: item.userData.copyWith(rating: jellyfinStars(userData.rating)),
       externalIds: normalizeExternalIds(
         item.externalIds,
         jellyfinExternalIdKeys,

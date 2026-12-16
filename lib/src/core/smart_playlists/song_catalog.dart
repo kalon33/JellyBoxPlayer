@@ -15,10 +15,7 @@ class CatalogPage {
 
 // ignore: one_member_abstracts
 abstract interface class SongCatalog {
-  Stream<CatalogPage> candidates(
-    SmartRules rules, {
-    required int maxScanned,
-  });
+  Stream<CatalogPage> candidates(SmartRules rules, {required int maxScanned});
 }
 
 class SongSignal {

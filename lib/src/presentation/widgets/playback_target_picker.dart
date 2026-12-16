@@ -19,6 +19,7 @@ import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 import 'package:jplayer/src/presentation/widgets/jellybox_cloud_settings.dart';
 import 'package:jplayer/src/presentation/widgets/marquee_text.dart';
 import 'package:jplayer/src/presentation/widgets/volume_control.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const _menuWidth = 320.0;
 const _menuMaxHeight = 360.0;
@@ -120,7 +121,7 @@ class _PlaybackTargetButtonState extends ConsumerState<PlaybackTargetButton> {
     VoidCallback open,
   ) => Semantics(
     button: true,
-    label: 'Playing on $name. Choose a device',
+    label: context.tr('Playing on {name}. Choose a device', {'name': name}),
     child: InkWell(
       mouseCursor: WidgetStateMouseCursor.clickable,
       onTap: open,
@@ -161,7 +162,9 @@ class _PlaybackTargetButtonState extends ConsumerState<PlaybackTargetButton> {
     clipBehavior: Clip.none,
     children: [
       HoverIconButton(
-        tooltip: casting ? 'Playing on ${target.name}' : 'Play on a device',
+        tooltip: casting
+            ? context.tr('Playing on {name}', {'name': target.name})
+            : context.tr('Play on a device'),
         style: box == null
             ? null
             : ButtonStyle(
@@ -294,7 +297,7 @@ class PlaybackTargetMenu extends ConsumerWidget {
             padding: const EdgeInsets.only(left: 16, top: 8, right: 8),
             child: Row(
               children: [
-                Text('Play on', style: theme.textTheme.titleSmall),
+                Text(context.tr('Play on'), style: theme.textTheme.titleSmall),
                 const Spacer(),
                 if (model.scanning)
                   const Padding(
@@ -306,13 +309,15 @@ class PlaybackTargetMenu extends ConsumerWidget {
                   )
                 else
                   IconButton(
-                    tooltip: 'Scan again',
+                    tooltip: context.tr('Scan again'),
                     iconSize: 18,
                     icon: const Icon(Icons.refresh),
                     onPressed: model.onRescan,
                   ),
                 IconButton(
-                  tooltip: 'Share this device list with the developer',
+                  tooltip: context.tr(
+                    'Share this device list with the developer',
+                  ),
                   iconSize: 18,
                   icon: const Icon(Icons.upload),
                   onPressed: model.onShare,
@@ -464,7 +469,7 @@ class _TargetTile extends StatelessWidget {
 class _TileAction extends StatelessWidget {
   const _TileAction.join({required this.onPressed})
     : icon = Icons.add_circle_outline_rounded,
-      tooltip = 'Join group';
+      tooltip = 'Join group'; // translated when shown
 
   const _TileAction.leave({required this.onPressed})
     : icon = Icons.remove_circle_outline_rounded,
@@ -482,7 +487,7 @@ class _TileAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return HoverIconButton(
       onPressed: onPressed,
-      tooltip: tooltip,
+      tooltip: context.tr(tooltip),
       iconSize: 20,
       color: Theme.of(context).colorScheme.onSurface,
       icon: Icon(icon),
@@ -585,9 +590,9 @@ class _TileIcon extends StatelessWidget {
             dimension: 20,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.onSurface.withValues(
-                  alpha: 0.14,
-                ),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(5),
               ),
               child: Padding(
@@ -641,12 +646,12 @@ class _ShareDevicesDialog extends StatelessWidget {
     actions: [
       AdaptiveDialogAction(
         onPressed: () => Navigator.pop(context, false),
-        child: const Text('Not now'),
+        child: Text(context.tr('Not now')),
       ),
       AdaptiveDialogAction(
         onPressed: () => Navigator.pop(context, true),
         isDefaultAction: true,
-        child: const Text('Share'),
+        child: Text(context.tr('Share')),
       ),
     ],
   );

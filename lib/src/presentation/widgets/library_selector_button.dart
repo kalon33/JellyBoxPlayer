@@ -13,6 +13,7 @@ import 'package:jplayer/src/presentation/widgets/app_dropdown.dart';
 import 'package:jplayer/src/presentation/widgets/rail_collapse_animation.dart';
 import 'package:jplayer/src/presentation/widgets/server_accounts.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 @immutable
 sealed class _Choice {
@@ -163,7 +164,7 @@ class LibrarySelectorButton extends ConsumerWidget {
       return [
         AppDropdownEntry(
           value: _Server(account.key),
-          label: 'Sign in again',
+          label: tr('Sign in again'),
           leadingBuilder: (color) => Icon(Icons.login, size: 20, color: color),
         ),
       ];
@@ -172,7 +173,7 @@ class LibrarySelectorButton extends ConsumerWidget {
       return [
         AppDropdownEntry(
           value: _Server(account.key),
-          label: 'Open',
+          label: tr('Open'),
           leadingBuilder: (color) =>
               Icon(Icons.dns_outlined, size: 20, color: color),
         ),
@@ -217,7 +218,7 @@ class LibrarySelectorButton extends ConsumerWidget {
         Navigator.of(menuContext).pop();
         unawaited(confirmRemoveAccount(context, ref, account));
       },
-      tooltip: 'Log out of ${account.displayName}',
+      tooltip: context.tr('Log out of {name}', {'name': account.displayName}),
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: 28, height: 28),
@@ -269,7 +270,7 @@ class LibrarySelectorButton extends ConsumerWidget {
       ],
       AppDropdownEntry(
         value: const _AddServer(),
-        label: 'Add server',
+        label: tr('Add server'),
         leadingBuilder: (color) => Icon(Icons.add, size: 20, color: color),
       ),
     ];

@@ -138,12 +138,9 @@ class _Probe {
       final probe = _Probe(socket, protocol, target);
       socket
         ..broadcastEnabled = true
-        ..listen(
-          (event) {
-            if (event == RawSocketEvent.read) onDatagram(probe);
-          },
-          onError: (Object _) {},
-        );
+        ..listen((event) {
+          if (event == RawSocketEvent.read) onDatagram(probe);
+        }, onError: (Object _) {});
       return probe;
     } on Object {
       return null;

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -51,9 +52,9 @@ class ContinuityIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onPrimary.withValues(
-      alpha: 0.7,
-    );
+    final muted = Theme.of(
+      context,
+    ).colorScheme.onPrimary.withValues(alpha: 0.7);
 
     return SafeArea(
       top: false,
@@ -68,7 +69,7 @@ class ContinuityIntro extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                paragraph,
+                context.tr(paragraph),
                 style: TextStyle(fontSize: 14, color: muted),
               ),
             ),
@@ -81,7 +82,7 @@ class ContinuityIntro extends StatelessWidget {
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: ModalFormActions.buttonStyle(context, primary: true),
-                child: const Text('Got it'),
+                child: Text(context.tr('Got it')),
               ),
             ],
           ),

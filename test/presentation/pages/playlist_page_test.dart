@@ -99,9 +99,7 @@ void main() {
         size: any(named: 'size'),
       ),
     ).thenReturn(Uri.parse('https://example.com/image.jpg'));
-    when(
-      () => mockGetPlaylistSongs(playlistId: mockPlaylist.id),
-    ).thenAnswer(
+    when(() => mockGetPlaylistSongs(playlistId: mockPlaylist.id)).thenAnswer(
       (_) => Stream.value(
         PlaylistSongsBatch(
           songs: mockSongs.items,
@@ -113,45 +111,36 @@ void main() {
   });
 
   group('PlaylistPage', () {
-    testWidgets(
-      '- displays playlist details',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(playlist: mockPlaylist));
-        await widgetTester.pump(Duration.zero);
-        await widgetTester.pump(Duration.zero);
-        expect(find.text(mockPlaylist.name), findsAtLeastNWidgets(1));
-      },
-    );
+    testWidgets('- displays playlist details', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT(playlist: mockPlaylist));
+      await widgetTester.pump(Duration.zero);
+      await widgetTester.pump(Duration.zero);
+      expect(find.text(mockPlaylist.name), findsAtLeastNWidgets(1));
+    });
 
-    testWidgets(
-      '- displays list of songs',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT(playlist: mockPlaylist));
-        final songUT = mockSongs.items.first;
-        final songFinder = find.byType(SongRowView);
-        for (
-          var i = 0;
-          i < 50 && widgetTester.widgetList(songFinder).isEmpty;
-          i++
-        ) {
-          await widgetTester.pump(const Duration(milliseconds: 10));
-        }
-        expect(songFinder, findsWidgets);
-        expect(
-          find.descendant(
-            of: songFinder,
-            matching: find.text(songUT.name),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: songFinder,
-            matching: find.textContaining(songUT.albumArtist ?? ''),
-          ),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('- displays list of songs', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT(playlist: mockPlaylist));
+      final songUT = mockSongs.items.first;
+      final songFinder = find.byType(SongRowView);
+      for (
+        var i = 0;
+        i < 50 && widgetTester.widgetList(songFinder).isEmpty;
+        i++
+      ) {
+        await widgetTester.pump(const Duration(milliseconds: 10));
+      }
+      expect(songFinder, findsWidgets);
+      expect(
+        find.descendant(of: songFinder, matching: find.text(songUT.name)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: songFinder,
+          matching: find.textContaining(songUT.albumArtist ?? ''),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }

@@ -73,10 +73,7 @@ void main() {
       theme: Themes.of(ColorTheme.oxblood),
       routerConfig: GoRouter(
         routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => const LibraryPage(),
-          ),
+          GoRoute(path: '/', builder: (context, state) => const LibraryPage()),
           GoRoute(
             path: Routes.home.path,
             name: Routes.home.name,
@@ -119,92 +116,75 @@ void main() {
   });
 
   group('LibraryPage', () {
-    testWidgets(
-      '- displays list of libraries',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getWidgetUT());
-        await widgetTester.pump(Duration.zero);
-        final libraryFinder = find.byType(LibraryView);
-        expect(libraryFinder, findsNWidgets(mockLibraries.length + 1));
-        for (final library in [
-          LibrarySelection.allLibraries,
-          ...mockLibraries,
-        ]) {
-          expect(
-            find.descendant(
-              of: libraryFinder,
-              matching: find.text(library.name),
-            ),
-            findsOneWidget,
-          );
-        }
-      },
-    );
-
-    testWidgets(
-      '- auto selects the library when there is only one',
-      (widgetTester) async {
-        final onlyLibrary = buildLibrary();
-        when(mockLibrariesNotifier.build).thenAnswer(
-          (_) async => [
-            onlyLibrary,
-          ],
+    testWidgets('- displays list of libraries', (widgetTester) async {
+      await widgetTester.pumpWidget(getWidgetUT());
+      await widgetTester.pump(Duration.zero);
+      final libraryFinder = find.byType(LibraryView);
+      expect(libraryFinder, findsNWidgets(mockLibraries.length + 1));
+      for (final library in [LibrarySelection.allLibraries, ...mockLibraries]) {
+        expect(
+          find.descendant(of: libraryFinder, matching: find.text(library.name)),
+          findsOneWidget,
         );
+      }
+    });
 
-        await widgetTester.pumpWidget(getRoutedWidgetUT());
-        await widgetTester.pumpAndSettle();
+    testWidgets('- auto selects the library when there is only one', (
+      widgetTester,
+    ) async {
+      final onlyLibrary = buildLibrary();
+      when(mockLibrariesNotifier.build).thenAnswer((_) async => [onlyLibrary]);
 
-        verify(
-          () => mockCurrentLibraryNotifier.setLibrary(onlyLibrary),
-        ).called(1);
-        expect(find.byType(LibraryView), findsNothing);
-        expect(find.text('Select Library'), findsNothing);
-        expect(find.text('home page'), findsOneWidget);
-        expect(find.text('browse page'), findsNothing);
-      },
-    );
+      await widgetTester.pumpWidget(getRoutedWidgetUT());
+      await widgetTester.pumpAndSettle();
 
-    testWidgets(
-      '- opens the home page after the user picks a library',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getRoutedWidgetUT());
-        await widgetTester.pumpAndSettle();
+      verify(
+        () => mockCurrentLibraryNotifier.setLibrary(onlyLibrary),
+      ).called(1);
+      expect(find.byType(LibraryView), findsNothing);
+      expect(find.text('Select Library'), findsNothing);
+      expect(find.text('home page'), findsOneWidget);
+      expect(find.text('browse page'), findsNothing);
+    });
 
-        await widgetTester.tap(find.text(mockLibraries.first.name));
-        await widgetTester.pumpAndSettle();
+    testWidgets('- opens the home page after the user picks a library', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(getRoutedWidgetUT());
+      await widgetTester.pumpAndSettle();
 
-        verify(
-          () => mockCurrentLibraryNotifier.setLibrary(mockLibraries.first),
-        ).called(1);
-        expect(find.text('home page'), findsOneWidget);
-        expect(find.text('browse page'), findsNothing);
-      },
-    );
+      await widgetTester.tap(find.text(mockLibraries.first.name));
+      await widgetTester.pumpAndSettle();
 
-    testWidgets(
-      '- keeps the picker when there is more than one library',
-      (widgetTester) async {
-        await widgetTester.pumpWidget(getRoutedWidgetUT());
-        await widgetTester.pumpAndSettle();
+      verify(
+        () => mockCurrentLibraryNotifier.setLibrary(mockLibraries.first),
+      ).called(1);
+      expect(find.text('home page'), findsOneWidget);
+      expect(find.text('browse page'), findsNothing);
+    });
 
-        verifyNever(() => mockCurrentLibraryNotifier.setLibrary(any()));
-        expect(find.text('Select Library'), findsOneWidget);
-        expect(find.text('home page'), findsNothing);
-        expect(find.text('browse page'), findsNothing);
-      },
-    );
+    testWidgets('- keeps the picker when there is more than one library', (
+      widgetTester,
+    ) async {
+      await widgetTester.pumpWidget(getRoutedWidgetUT());
+      await widgetTester.pumpAndSettle();
 
-    testWidgets(
-      '- shows a message when there are no libraries',
-      (widgetTester) async {
-        when(mockLibrariesNotifier.build).thenAnswer((_) async => []);
+      verifyNever(() => mockCurrentLibraryNotifier.setLibrary(any()));
+      expect(find.text('Select Library'), findsOneWidget);
+      expect(find.text('home page'), findsNothing);
+      expect(find.text('browse page'), findsNothing);
+    });
 
-        await widgetTester.pumpWidget(getWidgetUT());
-        await widgetTester.pump(Duration.zero);
+    testWidgets('- shows a message when there are no libraries', (
+      widgetTester,
+    ) async {
+      when(mockLibrariesNotifier.build).thenAnswer((_) async => []);
 
-        expect(find.text('No libraries found :('), findsOneWidget);
-        expect(find.byType(LibraryView), findsNothing);
-      },
-    );
+      await widgetTester.pumpWidget(getWidgetUT());
+      await widgetTester.pump(Duration.zero);
+
+      expect(find.text('No libraries found :('), findsOneWidget);
+      expect(find.byType(LibraryView), findsNothing);
+    });
   });
 }

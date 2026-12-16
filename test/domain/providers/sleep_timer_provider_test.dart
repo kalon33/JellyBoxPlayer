@@ -150,9 +150,8 @@ void main() {
     final notifier = setUpTimer();
     final settings = container.read(appSettingsProvider.notifier);
 
-    SleepTimerSelection last() => SleepTimerSelection.parse(
-      settings.valueOf(AppSetting.sleepTimerLast),
-    );
+    SleepTimerSelection last() =>
+        SleepTimerSelection.parse(settings.valueOf(AppSetting.sleepTimerLast));
 
     notifier.startMinutes(30);
     expect(last().mode, SleepTimerMode.minutes);

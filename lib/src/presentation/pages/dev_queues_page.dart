@@ -5,6 +5,7 @@ import 'package:jplayer/src/domain/providers/dev_queues_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
 import 'package:jplayer/src/presentation/pages/queue_cache_page.dart';
 import 'package:jplayer/src/presentation/widgets/resume_set_button.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class DevQueuesPage extends ConsumerWidget {
   const DevQueuesPage({super.key});
@@ -32,7 +33,7 @@ class DevQueuesPage extends ConsumerWidget {
           IconButton(
             onPressed: () => _refresh(ref),
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: tr('Refresh'),
           ),
         ],
       ),
@@ -43,13 +44,13 @@ class DevQueuesPage extends ConsumerWidget {
           _liveQueue(theme, playback),
           _header(theme, 'Restore snapshot (SharedPreferences)'),
           snapshot.when(
-            loading: () => const ListTile(title: Text('Loading…')),
+            loading: () => ListTile(title: Text(tr('Loading…'))),
             error: (error, _) => ListTile(title: Text('$error')),
             data: (saved) => _snapshot(theme, saved),
           ),
           _header(theme, 'Resume points (downloads.db)'),
           points.when(
-            loading: () => const ListTile(title: Text('Loading…')),
+            loading: () => ListTile(title: Text(tr('Loading…'))),
             error: (error, _) => ListTile(title: Text('$error')),
             data: (list) => list.isEmpty
                 ? const ListTile(title: Text('No resume points'))
@@ -148,12 +149,12 @@ class DevQueuesPage extends ConsumerWidget {
           IconButton(
             onPressed: () => resumeSet(context, ref, point),
             icon: const Icon(Icons.play_circle_outline),
-            tooltip: 'Resume',
+            tooltip: tr('Resume'),
           ),
           IconButton(
             onPressed: () => _delete(ref, point),
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Delete',
+            tooltip: tr('Delete'),
           ),
         ],
       ),

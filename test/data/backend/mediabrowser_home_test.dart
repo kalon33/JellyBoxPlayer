@@ -32,24 +32,18 @@ void main() {
   void stubAlbums(List<String> ids) {
     when(
       () => client.getAlbums(
-        any(
-          that: predicate<LibraryQuery>(
-            (q) => q.ids.isNotEmpty,
-          ),
-        ),
+        any(that: predicate<LibraryQuery>((q) => q.ids.isNotEmpty)),
       ),
-    ).thenAnswer(
-      (invocation) async {
-        final query = invocation.positionalArguments.single as LibraryQuery;
-        return LibraryPage(
-          items: [
-            for (final id in query.ids.reversed)
-              if (ids.contains(id)) album(id),
-          ],
-          totalRecordCount: ids.length,
-        );
-      },
-    );
+    ).thenAnswer((invocation) async {
+      final query = invocation.positionalArguments.single as LibraryQuery;
+      return LibraryPage(
+        items: [
+          for (final id in query.ids.reversed)
+            if (ids.contains(id)) album(id),
+        ],
+        totalRecordCount: ids.length,
+      );
+    });
   }
 
   group('mediaBrowserRecentlyPlayedAlbums', () {
@@ -137,9 +131,9 @@ void main() {
 
   group('mediaBrowserRecentReleases', () {
     test('- asks the server for albums newest by release date', () async {
-      when(() => client.getAlbums(any())).thenAnswer(
-        (_) async => LibraryPage(items: [album('a2'), album('a1')]),
-      );
+      when(
+        () => client.getAlbums(any()),
+      ).thenAnswer((_) async => LibraryPage(items: [album('a2'), album('a1')]));
 
       final albums = await mediaBrowserRecentReleases(
         client,

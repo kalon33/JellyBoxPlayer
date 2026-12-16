@@ -55,12 +55,8 @@ void main() {
     now: () => now,
   );
 
-  LibraryItem song(String id, {DateTime? added}) => LibraryItem(
-    id: id,
-    name: id,
-    kind: ItemKind.song,
-    dateAdded: added,
-  );
+  LibraryItem song(String id, {DateTime? added}) =>
+      LibraryItem(id: id, name: id, kind: ItemKind.song, dateAdded: added);
 
   LibraryPage page(List<LibraryItem> items) => LibraryPage(items: items);
 
@@ -186,9 +182,9 @@ void main() {
     'locally played songs are fetched fresh from the server by id',
     () async {
       signals.played = ['s9', 's7'];
-      when(() => client.getItemsByIds(any())).thenAnswer(
-        (_) async => [song('s9'), song('s7')],
-      );
+      when(
+        () => client.getItemsByIds(any()),
+      ).thenAnswer((_) async => [song('s9'), song('s7')]);
 
       final result = await ids(
         catalog().candidates(
@@ -287,9 +283,8 @@ void main() {
       return page([album('al5', 5), album('al3', 3), album('al0', 0)]);
     });
     when(() => client.getSongs(any())).thenAnswer(
-      (call) async => page([
-        song('song-of-${call.positionalArguments.single}'),
-      ]),
+      (call) async =>
+          page([song('song-of-${call.positionalArguments.single}')]),
     );
     final ratings = ServerRatings(
       client,
@@ -328,9 +323,9 @@ void main() {
   });
 
   test('ratings are empty when the server cannot sort by them', () async {
-    when(() => client.capabilities).thenReturn(
-      const MediaServerCapabilities(ratings: true),
-    );
+    when(
+      () => client.capabilities,
+    ).thenReturn(const MediaServerCapabilities(ratings: true));
 
     expect(await ServerRatings(client, RatedSet.album).rated(), isEmpty);
     expect(await ServerRatings(client, RatedSet.artist).rated(), isEmpty);

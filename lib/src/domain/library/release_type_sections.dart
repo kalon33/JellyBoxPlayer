@@ -1,4 +1,5 @@
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class ReleaseTypeSection {
   const ReleaseTypeSection({
@@ -71,7 +72,7 @@ class _Group {
   final List<LibraryItem> albums = [];
 
   String get label {
-    final head = '${_display(primary)}s';
+    final head = tr(primary == 'ep' ? 'EPs' : '${_capitalise(primary)}s');
     if (secondaries.isEmpty) return head;
     return '$head – ${secondaries.map(_display).join(' – ')}';
   }
@@ -79,11 +80,12 @@ class _Group {
 
 String _display(String type) {
   if (type == 'ep') return 'EP';
-  return type
-      .split(' ')
-      .map(
-        (word) =>
-            word.isEmpty ? word : word[0].toUpperCase() + word.substring(1),
-      )
-      .join(' ');
+  return tr(_capitalise(type));
 }
+
+String _capitalise(String type) => type
+    .split(' ')
+    .map(
+      (word) => word.isEmpty ? word : word[0].toUpperCase() + word.substring(1),
+    )
+    .join(' ');

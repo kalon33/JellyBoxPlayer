@@ -114,10 +114,8 @@ class MusicBrainzClient {
     ];
   }
 
-  static String _phrase(String value) => value.replaceAllMapped(
-    RegExp(r'[\\"]'),
-    (match) => '\\${match[0]}',
-  );
+  static String _phrase(String value) =>
+      value.replaceAllMapped(RegExp(r'[\\"]'), (match) => '\\${match[0]}');
 
   static List<MusicBrainzRelease> _decode(String json) => [
     for (final release in jsonDecode(json) as List<dynamic>)

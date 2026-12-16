@@ -25,15 +25,15 @@ class CastDevicesNotifier extends StateNotifier<CastDiscoveryState> {
     if (!castSupported || _subscription != null) return;
 
     state = CastDiscoveryState(devices: state.devices, scanning: true);
-    _subscription = GoogleCastDiscoveryManager.instance.devicesStream.listen(
-      (devices) {
-        if (!mounted) return;
-        state = CastDiscoveryState(
-          devices: _sorted(devices),
-          scanning: state.scanning,
-        );
-      },
-    );
+    _subscription = GoogleCastDiscoveryManager.instance.devicesStream.listen((
+      devices,
+    ) {
+      if (!mounted) return;
+      state = CastDiscoveryState(
+        devices: _sorted(devices),
+        scanning: state.scanning,
+      );
+    });
     unawaited(_discovery.hold());
 
     _settle?.cancel();

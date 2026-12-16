@@ -35,12 +35,8 @@ class SmartPlaylist {
     return EphemeralPlaylistId.smart(hex);
   }
 
-  LibraryItem get item => LibraryItem(
-    id: id,
-    name: name,
-    kind: ItemKind.playlist,
-    readOnly: true,
-  );
+  LibraryItem get item =>
+      LibraryItem(id: id, name: name, kind: ItemKind.playlist, readOnly: true);
 
   SmartPlaylist copyWith({
     String? name,

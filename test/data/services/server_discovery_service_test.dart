@@ -128,10 +128,10 @@ void main() {
 
       final found = await discover();
 
-      expect(
-        found.map((server) => server.serverType).toSet(),
-        {ServerType.jellyfin, ServerType.emby},
-      );
+      expect(found.map((server) => server.serverType).toSet(), {
+        ServerType.jellyfin,
+        ServerType.emby,
+      });
     });
 
     test('- reports a repeatedly announced server once', () async {
@@ -178,9 +178,7 @@ void main() {
     test('- ignores replies that are not server announcements', () async {
       await startFakeServer({
         const JellyfinDiscovery().probe: 'pong',
-        const EmbyDiscovery().probe: jsonEncode({
-          'Hello': 'there',
-        }),
+        const EmbyDiscovery().probe: jsonEncode({'Hello': 'there'}),
       });
 
       final found = await discover();

@@ -42,10 +42,7 @@ void main() {
       ),
       'MediaBrowser Client="JellyBox", DeviceId="d1", Token="[redacted]"',
     );
-    expect(
-      redactSecrets('X-Emby-Token: deadbeef'),
-      'X-Emby-Token: [redacted]',
-    );
+    expect(redactSecrets('X-Emby-Token: deadbeef'), 'X-Emby-Token: [redacted]');
   });
 
   test('leaves ordinary log lines alone', () {

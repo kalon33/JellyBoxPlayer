@@ -42,4 +42,9 @@ class DbMigrations {
       'assets/db/migrations/download_owners_v21.sql';
   static const String hiddenAnimatedCoversV22 =
       'assets/db/migrations/hidden_animated_covers_v22.sql';
+  static const String podcastsV23 = 'assets/db/migrations/podcasts_v23.sql';
+  static const String podcastProgressV23 =
+      'assets/db/migrations/podcast_progress_v23.sql';
+  static const String podcastListensV24 =
+      'assets/db/migrations/podcast_listens_v24.sql';
 }

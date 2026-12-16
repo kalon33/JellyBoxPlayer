@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 
 class OfflineModeButton extends ConsumerWidget {
@@ -17,7 +18,7 @@ class OfflineModeButton extends ConsumerWidget {
       iconSize: iconSize,
       color: offline ? red : null,
       hoverColor: offline ? red : null,
-      tooltip: offline ? 'Leave offline mode' : 'Go offline',
+      tooltip: context.tr(offline ? 'Leave offline mode' : 'Go offline'),
       onPressed: () => ref
           .read(appSettingsProvider.notifier)
           .setEnabled(AppSetting.manualOffline, value: !offline),

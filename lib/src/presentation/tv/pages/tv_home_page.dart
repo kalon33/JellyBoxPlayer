@@ -16,6 +16,7 @@ import 'package:jplayer/src/presentation/widgets/cover_mosaic.dart';
 import 'package:jplayer/src/presentation/widgets/offline_notice.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class TvHomePage extends ConsumerStatefulWidget {
   const TvHomePage({super.key});
@@ -202,14 +203,15 @@ class _TvHomePageState extends ConsumerState<TvHomePage> {
             ),
           ),
           if (isOffline)
-            const Padding(
-              padding: EdgeInsets.symmetric(
+            Padding(
+              padding: const EdgeInsets.symmetric(
                 horizontal: TvTokens.pagePaddingH,
               ),
               child: OfflineNotice(
-                message:
-                    "You're offline. Your library will be back "
-                    'once the server is reachable.',
+                message: context.tr(
+                  "You're offline. Your library will be back "
+                  'once the server is reachable.',
+                ),
               ),
             )
           else

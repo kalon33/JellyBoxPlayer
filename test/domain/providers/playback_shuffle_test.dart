@@ -123,11 +123,7 @@ void main() {
   late _FakeTarget target;
   late MediaServerClient client;
 
-  const album = LibraryItem(
-    id: 'album',
-    name: 'Album',
-    kind: ItemKind.album,
-  );
+  const album = LibraryItem(id: 'album', name: 'Album', kind: ItemKind.album);
   final songs = [
     for (final id in ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
       LibraryItem(
@@ -261,12 +257,7 @@ void main() {
     await playback.addToQueue(songs[5]);
     await playback.setShuffle(enabled: false);
 
-    expect(idsOf(container.read(playbackProvider).songs), [
-      'a',
-      'b',
-      'c',
-      'f',
-    ]);
+    expect(idsOf(container.read(playbackProvider).songs), ['a', 'b', 'c', 'f']);
   });
 
   test(

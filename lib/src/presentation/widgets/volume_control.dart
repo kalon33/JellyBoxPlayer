@@ -9,6 +9,7 @@ import 'package:jplayer/src/domain/providers/volume_provider.dart';
 import 'package:jplayer/src/presentation/shell/device_volume.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const _buttonSize = 44.0;
 const _sliderLength = 150.0;

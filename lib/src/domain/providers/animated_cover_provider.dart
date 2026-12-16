@@ -104,10 +104,7 @@ animatedCoverSearchProvider = FutureProvider.autoDispose
     });
 
 final AutoDisposeFutureProviderFamily<Uri?, LibraryItem> animatedCoverProvider =
-    FutureProvider.autoDispose.family<Uri?, LibraryItem>((
-      ref,
-      album,
-    ) async {
+    FutureProvider.autoDispose.family<Uri?, LibraryItem>((ref, album) async {
       if (!ref.watch(settingProvider(AppSetting.animatedCoversAlbum))) {
         return null;
       }

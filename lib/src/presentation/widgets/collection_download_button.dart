@@ -5,6 +5,7 @@ import 'package:jplayer/src/presentation/shell/collection_download.dart';
 import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class CollectionDownloadButtonKeys {
   const CollectionDownloadButtonKeys({
@@ -48,7 +49,7 @@ class CollectionDownloadButton extends StatelessWidget {
       return HoverIconButton(
         key: testKeys?.delete,
         onPressed: look.onPressed,
-        tooltip: 'Stop download',
+        tooltip: context.tr('Stop download'),
         icon: SizedBox.square(
           dimension: 24,
           child: Stack(
@@ -69,10 +70,10 @@ class CollectionDownloadButton extends StatelessWidget {
       key: look.downloaded ? testKeys?.delete : testKeys?.download,
       onPressed: look.onPressed,
       tooltip: !look.downloaded
-          ? 'Download'
+          ? context.tr('Download')
           : canDownload
-          ? 'Remove download'
-          : "Remove download (it isn't updated)",
+          ? context.tr('Remove download')
+          : context.tr("Remove download (it isn't updated)"),
       icon: Icon(look.downloaded ? JPlayer.trash_2 : JPlayer.download),
     );
   }
@@ -84,13 +85,13 @@ class CollectionDownloadButton extends StatelessWidget {
           key: testKeys?.confirmationDialog,
           title: Text.rich(
             TextSpan(
-              text: 'Delete downloaded ',
+              text: context.tr('Delete downloaded '),
               children: [
                 TextSpan(
                   text: '"${item.name}"',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                const TextSpan(text: '?'),
+                TextSpan(text: context.tr('?')),
               ],
             ),
             textAlign: TextAlign.center,
@@ -98,12 +99,12 @@ class CollectionDownloadButton extends StatelessWidget {
           actions: [
             AdaptiveDialogAction(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('No'),
+              child: Text(context.tr('No')),
             ),
             AdaptiveDialogAction(
               onPressed: () => Navigator.of(context).pop(true),
               isDestructiveAction: true,
-              child: const Text('Yes'),
+              child: Text(context.tr('Yes')),
             ),
           ],
         ),

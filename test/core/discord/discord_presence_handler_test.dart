@@ -249,9 +249,7 @@ void main() {
   group('album covers', () {
     const found = 'https://coverartarchive.org/release-group/abc/front-500';
 
-    setUp(
-      () => settings.setEnabled(AppSetting.discordAlbumArt, value: true),
-    );
+    setUp(() => settings.setEnabled(AppSetting.discordAlbumArt, value: true));
 
     test('shows the app logo while the cover is looked up', () async {
       await enable();
@@ -295,9 +293,9 @@ void main() {
       cover.complete(found);
       await pumpEventQueue();
 
-      playback.current = stateWith(PlaybackStatus.playing).copyWith(
-        songs: [songNamed('song-2', 'Roads')],
-      );
+      playback.current = stateWith(
+        PlaybackStatus.playing,
+      ).copyWith(songs: [songNamed('song-2', 'Roads')]);
       await pumpEventQueue();
 
       expect(lookups, hasLength(1));
@@ -328,5 +326,4 @@ void main() {
       expect(largeImage(), 'jellybox');
     });
   });
-
 }

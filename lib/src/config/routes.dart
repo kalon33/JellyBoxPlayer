@@ -9,6 +9,9 @@ enum Routes {
   settings('/settings'),
   settingsSection('section/:section'),
   downloads('/downloads'),
+  podcasts('/podcasts'),
+  podcastChannel('channel'),
+  podcastStats('statistics'),
   nowPlaying('/now-playing'),
   home('/home'),
   browse('/browse'),
@@ -37,7 +40,8 @@ enum Routes {
   homePlaylist('playlist'),
   homeFavourites('favourites'),
   homeFavouriteSongs('favourite-songs'),
-  homeOnRepeat('on-repeat');
+  homeOnRepeat('on-repeat'),
+  homeStats('statistics');
 
   const Routes(this.path);
 

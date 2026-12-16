@@ -9,47 +9,36 @@ void main() {
 
   group('PagedItems.withPage', () {
     test('- adopts a server total that reaches past the page', () {
-      final page = const PagedItems(pageSize: 10).withPage(
-        0,
-        items(0, 10),
-        isLastPage: false,
-        totalCount: 35,
-      );
+      final page = const PagedItems(
+        pageSize: 10,
+      ).withPage(0, items(0, 10), isLastPage: false, totalCount: 35);
       expect(page.totalCount, 35);
       expect(page.length, 35);
       expect(page.nextPage, 1);
     });
 
     test('- a short page closes the list at its end', () {
-      final page = const PagedItems(pageSize: 10).withPage(
-        2,
-        items(20, 4),
-        isLastPage: true,
-        totalCount: 24,
-      );
+      final page = const PagedItems(
+        pageSize: 10,
+      ).withPage(2, items(20, 4), isLastPage: true, totalCount: 24);
       expect(page.totalCount, 24);
       expect(page.length, 24);
     });
 
     test('- an open-ended full page leaves the total unknown', () {
-      final page = const PagedItems(pageSize: 10).withPage(
-        0,
-        items(0, 10),
-        isLastPage: false,
-        totalCount: 10,
-      );
+      final page = const PagedItems(
+        pageSize: 10,
+      ).withPage(0, items(0, 10), isLastPage: false, totalCount: 10);
       expect(page.totalCount, isNull);
       expect(page.length, 10);
       expect(page.nextPage, 1);
     });
 
     test('- a full page never shrinks a known total', () {
-      final page = const PagedItems(pageSize: 10, totalCount: 50).withPage(
-        3,
-        items(30, 10),
-        isLastPage: false,
-        totalCount: 40,
-      );
+      final page = const PagedItems(
+        pageSize: 10,
+        totalCount: 50,
+      ).withPage(3, items(30, 10), isLastPage: false, totalCount: 40);
       expect(page.totalCount, 50);
     });
   });

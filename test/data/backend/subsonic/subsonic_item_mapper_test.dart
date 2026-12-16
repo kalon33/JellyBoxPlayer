@@ -93,10 +93,7 @@ void main() {
       expect(song.userData.isFavorite, isTrue);
       expect(song.userData.rating, 4);
       expect(song.userData.lastPlayed, DateTime.utc(2026, 9, 18, 14, 53, 19));
-      expect(
-        song.dateAdded,
-        DateTime.utc(2026, 9, 18, 14, 49, 54, 671, 618),
-      );
+      expect(song.dateAdded, DateTime.utc(2026, 9, 18, 14, 49, 54, 671, 618));
       expect(song.externalIds, {
         ExternalIdProvider.musicBrainzRecording:
             '37ac48b6-dc4d-4b5e-a19b-e43ddda26bf9',
@@ -134,9 +131,7 @@ void main() {
       }).toLibraryItem();
 
       expect(song.artists, [const ArtistRef(id: 'ar-solo', name: 'Solo')]);
-      expect(song.albumArtists, [
-        const ArtistRef(id: 'ar-solo', name: 'Solo'),
-      ]);
+      expect(song.albumArtists, [const ArtistRef(id: 'ar-solo', name: 'Solo')]);
       expect(song.genres, ['Jazz']);
       expect(song.externalIds, isEmpty);
       expect(song.images.hasCover, isFalse);

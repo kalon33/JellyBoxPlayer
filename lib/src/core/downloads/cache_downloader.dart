@@ -24,10 +24,8 @@ class BackgroundCacheDownloader implements CacheDownloader {
   static String taskIdFor(String songId) => 'queue-cache-$songId';
 
   @override
-  Future<String> directoryPath() async => p.join(
-    await bd.Task.baseDirectoryPath(_baseDirectory),
-    _directory,
-  );
+  Future<String> directoryPath() async =>
+      p.join(await bd.Task.baseDirectoryPath(_baseDirectory), _directory);
 
   @override
   Future<String?> fetch({

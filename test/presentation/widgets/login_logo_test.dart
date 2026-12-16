@@ -129,10 +129,7 @@ void main() {
     expect(badge.top, greaterThan(logo.top));
     expect(logo.overlaps(badge), isTrue);
     expect(logo.intersect(badge).width, closeTo(50, 0.001));
-    expect(
-      logo.intersect(badge).width / logo.width,
-      greaterThanOrEqualTo(0.5),
-    );
+    expect(logo.intersect(badge).width / logo.width, greaterThanOrEqualTo(0.5));
     expect(logo.left - box.left, closeTo(box.right - badge.right, 0.001));
     expect(logo.top - box.top, closeTo(box.bottom - badge.bottom, 0.001));
   });

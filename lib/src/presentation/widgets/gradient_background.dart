@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 class GradientBackground extends StatelessWidget {
-  const GradientBackground({
-    required this.child,
-    super.key,
-  });
+  const GradientBackground({required this.child, super.key});
 
   final Widget child;
 

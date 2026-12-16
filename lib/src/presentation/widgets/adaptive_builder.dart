@@ -8,10 +8,7 @@ import 'package:jplayer/src/core/platform/tv_mode.dart';
 export 'package:jplayer/src/core/enums/layout.dart';
 
 class AdaptiveBuilder extends StatelessWidget {
-  const AdaptiveBuilder({
-    required this.builder,
-    super.key,
-  });
+  const AdaptiveBuilder({required this.builder, super.key});
 
   final Widget Function(BuildContext context, Layout layout) builder;
 

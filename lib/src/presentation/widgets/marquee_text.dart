@@ -27,9 +27,7 @@ class MarqueeText extends StatefulWidget {
 
 class _MarqueeTextState extends State<MarqueeText>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-  );
+  late final AnimationController _controller = AnimationController(vsync: this);
   double? _distance;
   int _run = 0;
 
@@ -90,12 +88,7 @@ class _MarqueeTextState extends State<MarqueeText>
   @override
   Widget build(BuildContext context) {
     final style = DefaultTextStyle.of(context).style.merge(widget.style);
-    final text = Text(
-      widget.text,
-      style: style,
-      maxLines: 1,
-      softWrap: false,
-    );
+    final text = Text(widget.text, style: style, maxLines: 1, softWrap: false);
 
     return LayoutBuilder(
       builder: (context, constraints) {

@@ -140,10 +140,9 @@ void main() {
       stateAt(const Duration(seconds: 60), status: PlaybackStatus.paused),
     );
     now = now.add(const Duration(minutes: 10));
-    expect(
-      tracker.update(stateAt(const Duration(seconds: 60))),
-      [isA<NowPlayingEvent>()],
-    );
+    expect(tracker.update(stateAt(const Duration(seconds: 60))), [
+      isA<NowPlayingEvent>(),
+    ]);
     expect(
       play(
         const Duration(seconds: 61),

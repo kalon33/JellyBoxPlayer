@@ -49,9 +49,10 @@ void main() {
       imageUrl: null,
       pinnedAt: DateTime.utc(2026, 12),
     ));
-    await PlayHistoryDatabase(db, userId: userId).addPlays([
-      (song: song, playedAt: DateTime.utc(2026, 12)),
-    ]);
+    await PlayHistoryDatabase(
+      db,
+      userId: userId,
+    ).addPlays([(song: song, playedAt: DateTime.utc(2026, 12))]);
     await PlaybackStorage().save(
       serverId: 'srv',
       userId: userId,

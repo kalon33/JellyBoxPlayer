@@ -17,6 +17,7 @@ import 'package:jplayer/src/presentation/widgets/shimmer.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 enum TvPlaylistSource { playlist, likedSongs, onRepeat, generated }
 
@@ -102,7 +103,11 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
     if (!mounted) return;
     if (result == SetPlaybackResult.empty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nothing to play in "${playlist.name}"')),
+        SnackBar(
+          content: Text(
+            context.tr('Nothing to play in "{name}"', {'name': playlist.name}),
+          ),
+        ),
       );
       return;
     }
@@ -171,15 +176,17 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
             ),
       title: playlist.name,
       subtitle: switch (widget.source) {
-        TvPlaylistSource.playlist => 'Playlist',
-        TvPlaylistSource.likedSongs => 'Your liked songs',
-        TvPlaylistSource.onRepeat => 'Your most played songs, last 30 days',
-        TvPlaylistSource.generated => 'Made for you',
+        TvPlaylistSource.playlist => context.tr('Playlist'),
+        TvPlaylistSource.likedSongs => context.tr('Your liked songs'),
+        TvPlaylistSource.onRepeat => context.tr(
+          'Your most played songs, last 30 days',
+        ),
+        TvPlaylistSource.generated => context.tr('Made for you'),
       },
       details: _details(),
       actions: [
         TvButton(
-          label: 'Play',
+          label: context.tr('Play'),
           icon: Icons.play_arrow_rounded,
           primary: true,
           autofocus: true,
@@ -187,7 +194,7 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
           onSelect: () => unawaited(_playAll()),
         ),
         TvButton(
-          label: 'Shuffle',
+          label: context.tr('Shuffle'),
           icon: Icons.shuffle_rounded,
           onSelect: _songs.isEmpty ? null : () => unawaited(_shuffleAll()),
         ),
@@ -247,8 +254,8 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
       return Center(
         child: OfflineNotice(
           message: ref.watch(isOfflineProvider)
-              ? "You're offline, so this playlist can't be loaded."
-              : 'Could not load this playlist.',
+              ? context.tr("You're offline, so this playlist can't be loaded.")
+              : context.tr('Could not load this playlist.'),
         ),
       );
     }
@@ -256,8 +263,8 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
       return Center(
         child: Text(
           widget.source == TvPlaylistSource.onRepeat
-              ? 'Nothing played in the last 30 days.'
-              : "There's no songs yet.",
+              ? context.tr('Nothing played in the last 30 days.')
+              : context.tr("There's no songs yet."),
           style: TvTokens.body,
         ),
       );

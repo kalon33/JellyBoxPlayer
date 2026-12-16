@@ -8,6 +8,7 @@ import 'package:jplayer/src/data/providers/providers.dart';
 import 'package:jplayer/src/data/storages/keychain_access.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/musicbrainz_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:optional_features/catalog.dart';
 import 'package:optional_features/lidarr.dart';
 
@@ -96,8 +97,10 @@ class LidarrAccountNotifier extends StateNotifier<LidarrAccount> {
   Future<bool> connect(String url, String apiKey) async {
     final base = LidarrClient.normalizeBaseUrl(url);
     final key = apiKey.trim();
-    if (base.isEmpty) return _fail('Enter the address of your Lidarr server');
-    if (key.isEmpty) return _fail('Enter the Lidarr API key');
+    if (base.isEmpty) {
+      return _fail(tr('Enter the address of your Lidarr server'));
+    }
+    if (key.isEmpty) return _fail(tr('Enter the Lidarr API key'));
 
     final attempt = ++_attempt;
     state = LidarrAccount(status: LidarrStatus.connecting, url: base);
@@ -107,7 +110,10 @@ class LidarrAccountNotifier extends StateNotifier<LidarrAccount> {
     } on LidarrException catch (error) {
       return _fail(error.message, url: base);
     } on Object catch (error) {
-      return _fail('Could not reach Lidarr: $error', url: base);
+      return _fail(
+        tr('Could not reach Lidarr: {message}', {'message': error}),
+        url: base,
+      );
     }
     if (!mounted || attempt != _attempt) return false;
     try {
@@ -203,9 +209,7 @@ class LidarrOptions {
 }
 
 final AutoDisposeFutureProvider<LidarrOptions?> lidarrOptionsProvider =
-    FutureProvider.autoDispose<LidarrOptions?>((
-      ref,
-    ) async {
+    FutureProvider.autoDispose<LidarrOptions?>((ref) async {
       final client = ref.watch(lidarrClientProvider);
       if (client == null) return null;
       final results = await Future.wait([
@@ -235,9 +239,7 @@ class LidarrPlacement {
 }
 
 final AutoDisposeFutureProvider<LidarrPlacement?> lidarrPlacementProvider =
-    FutureProvider.autoDispose<LidarrPlacement?>((
-      ref,
-    ) async {
+    FutureProvider.autoDispose<LidarrPlacement?>((ref) async {
       final options = await ref.watch(lidarrOptionsProvider.future);
       if (options == null || options.rootFolders.isEmpty) return null;
       final settings = ref.watch(appSettingsProvider.notifier);
@@ -340,9 +342,7 @@ Future<LidarrQueueItem?> _queued(LidarrClient client, LidarrAlbum album) async {
 }
 
 final AutoDisposeFutureProvider<List<LidarrArtist>> lidarrArtistsProvider =
-    FutureProvider.autoDispose<List<LidarrArtist>>((
-      ref,
-    ) async {
+    FutureProvider.autoDispose<List<LidarrArtist>>((ref) async {
       final client = ref.watch(lidarrClientProvider);
       if (client == null) return const [];
       final link = ref.keepAlive();

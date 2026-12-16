@@ -109,9 +109,7 @@ class PlaylistSongsSource {
       return snapshot;
     }
     if (byId.isEmpty) return snapshot;
-    return [
-      for (final song in snapshot) byId[song.id] ?? song,
-    ];
+    return [for (final song in snapshot) byId[song.id] ?? song];
   }
 }
 

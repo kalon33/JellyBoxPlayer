@@ -18,6 +18,7 @@ import 'package:jplayer/src/domain/providers/playlist_songs_source.dart';
 import 'package:jplayer/src/domain/providers/set_playback_provider.dart';
 import 'package:jplayer/src/domain/providers/todays_playlists_provider.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 enum SongSetBody { list, loading, empty, error, offline }
 
@@ -75,7 +76,7 @@ SongSet instantMixSet(WidgetRef ref, LibraryItem item) {
             isGenreRadioSeed(mix.seed) ||
             isGenreShuffleSeed(mix.seed)
         ? null
-        : 'Based on ${mix.seed.name}',
+        : tr('Based on {name}', {'name': mix.seed.name}),
     item: item,
     canResume: true,
     songs: songs,
@@ -84,7 +85,7 @@ SongSet instantMixSet(WidgetRef ref, LibraryItem item) {
     queue: null,
     listSet: item,
     body: missing ? SongSetBody.empty : SongSetBody.list,
-    message: missing ? 'This mix is no longer available' : null,
+    message: missing ? tr('This mix is no longer available') : null,
     customCover: ref.watch(customPlaylistCoverProvider(mixId)),
     coverItems: songs.take(4).toList(),
     isPlayLoading: ref.watch(setPlaybackProvider) == mixId,
@@ -145,7 +146,7 @@ SongSet generatedPlaylistSet(WidgetRef ref, LibraryItem playlist) {
     ),
     _ => (
       SongSetBody.error,
-      today.error?.toString() ?? 'This playlist has no songs yet.',
+      today.error?.toString() ?? tr('This playlist has no songs yet.'),
     ),
   };
 
@@ -220,7 +221,7 @@ SongSet onRepeatSet(WidgetRef ref) {
 
   return (
     name: UserPlaylist.onRepeat.name,
-    subtitle: 'Most played in the last 30 days',
+    subtitle: tr('Most played in the last 30 days'),
     item: onRepeat,
     canResume: onRepeat != null,
     songs: items,
@@ -259,12 +260,12 @@ SongSet onRepeatSet(WidgetRef ref) {
   );
 }
 
-const likedSongsSortLabels = <EntityFilter, String>{
-  EntityFilter.dateLiked: 'Date Liked',
-  EntityFilter.sortName: 'Name',
-  EntityFilter.dateCreated: 'Date Added',
-  EntityFilter.albumArtist: 'Album Artist',
-  EntityFilter.random: 'Random',
+Map<EntityFilter, String> get likedSongsSortLabels => {
+  EntityFilter.dateLiked: tr('Date Liked'),
+  EntityFilter.sortName: tr('Name'),
+  EntityFilter.dateCreated: tr('Date Added'),
+  EntityFilter.albumArtist: tr('Album Artist'),
+  EntityFilter.random: tr('Random'),
 };
 
 Map<EntityFilter, String> likedSongsSortOptions(
@@ -304,23 +305,20 @@ SongSet favouriteSongsSet(WidgetRef ref, Filter filter) {
             .whenData((page) => page.items);
   final items = songs.valueOrNull ?? const <LibraryItem>[];
 
-  final (
-    SongSetBody body,
-    String? message,
-    List<LibraryItem> shown,
-  ) = songs.when(
-    data: (list) => list.isEmpty
-        ? (
-            SongSetBody.empty,
-            isOffline
-                ? 'Liked songs are not downloaded.'
-                : "There's no songs yet.",
-            list,
-          )
-        : (SongSetBody.list, null, list),
-    error: (error, _) => (SongSetBody.error, error.toString(), items),
-    loading: () => (SongSetBody.loading, null, items),
-  );
+  final (SongSetBody body, String? message, List<LibraryItem> shown) = songs
+      .when(
+        data: (list) => list.isEmpty
+            ? (
+                SongSetBody.empty,
+                isOffline
+                    ? tr('Liked songs are not downloaded.')
+                    : "There's no songs yet.",
+                list,
+              )
+            : (SongSetBody.list, null, list),
+        error: (error, _) => (SongSetBody.error, error.toString(), items),
+        loading: () => (SongSetBody.loading, null, items),
+      );
 
   return (
     name: UserPlaylist.likedSongs.name,

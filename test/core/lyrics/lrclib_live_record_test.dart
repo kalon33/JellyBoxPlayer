@@ -9,9 +9,7 @@ void main() {
   test('parses a real LRCLIB record (Insomnium - The Banished)', () {
     final json =
         jsonDecode(
-              File(
-                'test/fixtures/lrclib/the_banished.json',
-              ).readAsStringSync(),
+              File('test/fixtures/lrclib/the_banished.json').readAsStringSync(),
             )
             as Map<String, dynamic>;
     final track = LrclibTrack.fromJson(json);
@@ -38,10 +36,7 @@ void main() {
       const Duration(minutes: 5, seconds: 16, milliseconds: 740),
     );
     for (var i = 1; i < lyrics.lines.length; i++) {
-      expect(
-        lyrics.lines[i].start! >= lyrics.lines[i - 1].start!,
-        isTrue,
-      );
+      expect(lyrics.lines[i].start! >= lyrics.lines[i - 1].start!, isTrue);
     }
     expect(lyrics.lines.every((line) => line.cues.isEmpty), isTrue);
   });

@@ -23,3 +23,7 @@ export 'search_results_page.dart';
 export 'settings/settings_page.dart';
 export 'support_page.dart';
 export 'profiles_page.dart';
+export 'podcasts/podcast_channel_page.dart';
+export 'podcasts/podcasts_page.dart';
+export 'stats/podcast_stats_page.dart';
+export 'stats/stats_page.dart';

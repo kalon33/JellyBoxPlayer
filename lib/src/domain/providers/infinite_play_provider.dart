@@ -105,9 +105,8 @@ class InfinitePlayNotifier extends StateNotifier<Set<String>> {
     return _extendWith(
       playback,
       source: [for (final seed in seeds) seed.name].join(', '),
-      fetch: () => Future.wait([
-        for (final seed in seeds) _mixFor(client, seed),
-      ]),
+      fetch: () =>
+          Future.wait([for (final seed in seeds) _mixFor(client, seed)]),
     );
   }
 

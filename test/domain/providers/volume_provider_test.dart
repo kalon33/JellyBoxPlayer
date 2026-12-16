@@ -38,9 +38,7 @@ void main() {
     bool pinnedToFull = false,
   }) async {
     SharedPreferences.setMockInitialValues(prefs);
-    final settings = AppSettingsNotifier(
-      await SharedPreferences.getInstance(),
-    );
+    final settings = AppSettingsNotifier(await SharedPreferences.getInstance());
     return (
       VolumeNotifier(target, settings, pinnedToFull: pinnedToFull),
       target,
@@ -76,9 +74,7 @@ void main() {
   test('- resumes the level the speaker was left at', () async {
     final (notifier, target, _) = await notifierFor(
       _FakeTarget(id: 'uuid:kef', kind: PlaybackTargetKind.upnp),
-      prefs: {
-        'app_settings': '{"renderer_volumes":{"uuid:kef":0.35}}',
-      },
+      prefs: {'app_settings': '{"renderer_volumes":{"uuid:kef":0.35}}'},
     );
     await Future<void>.delayed(Duration.zero);
 

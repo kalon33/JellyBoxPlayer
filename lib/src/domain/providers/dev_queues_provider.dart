@@ -10,12 +10,10 @@ export 'package:jplayer/src/data/storages/playback_storage.dart'
     show PlaybackSnapshot;
 
 final AutoDisposeFutureProvider<List<ResumePoint>> allResumePointsProvider =
-    FutureProvider.autoDispose<List<ResumePoint>>(
-      (ref) {
-        ref.watch(resumePointsChangedProvider);
-        return ref.watch(resumePointDatabaseProvider).all();
-      },
-    );
+    FutureProvider.autoDispose<List<ResumePoint>>((ref) {
+      ref.watch(resumePointsChangedProvider);
+      return ref.watch(resumePointDatabaseProvider).all();
+    });
 
 final AutoDisposeFutureProvider<PlaybackSnapshot?> savedQueueSnapshotProvider =
     FutureProvider.autoDispose<PlaybackSnapshot?>((ref) {

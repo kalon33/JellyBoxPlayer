@@ -108,10 +108,7 @@ void main() {
     expect([for (final entry in queues.single) entry.itemId], [7, 8]);
     expect(
       [for (final entry in queues.single) entry.contentId],
-      [
-        'song-a',
-        'song-b',
-      ],
+      ['song-a', 'song-b'],
     );
   });
 

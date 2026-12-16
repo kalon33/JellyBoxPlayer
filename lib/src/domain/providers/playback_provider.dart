@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'dart:io' show Platform;
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1233,11 +1234,7 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     return track != null && track.isLocalFile ? track : null;
   }
 
-  void _adoptCurrent(
-    int index,
-    LibraryItem song,
-    TargetTrack? track,
-  ) {
+  void _adoptCurrent(int index, LibraryItem song, TargetTrack? track) {
     if (track == null || _tracks.elementAtOrNull(index)?.itemId != song.id) {
       return;
     }

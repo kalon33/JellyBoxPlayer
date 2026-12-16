@@ -267,9 +267,7 @@ void main() {
     for (final size in const [Size(390, 2000), Size(1400, 2400)]) {
       testWidgets(
         '- refetches playlists with the sort picked in the header at $size',
-        (
-          widgetTester,
-        ) async {
+        (widgetTester) async {
           when(() => mockClient.getPlaylists(any())).thenAnswer(
             (_) async => LibraryPage(
               items: createItems(3, ItemKind.playlist),
@@ -313,9 +311,7 @@ void main() {
       );
     }
 
-    testWidgets('- shows every section that has content', (
-      widgetTester,
-    ) async {
+    testWidgets('- shows every section that has content', (widgetTester) async {
       await pumpHome(widgetTester);
 
       expect(find.text('Recently played'), findsOneWidget);
@@ -400,9 +396,7 @@ void main() {
       expect(fetches, 3);
     });
 
-    testWidgets('- never refetches when updates are off', (
-      widgetTester,
-    ) async {
+    testWidgets('- never refetches when updates are off', (widgetTester) async {
       var fetches = 0;
       await pumpHome(
         widgetTester,
@@ -449,31 +443,30 @@ void main() {
       expect(find.text('Playlists'), findsOneWidget);
     });
 
-    testWidgets(
-      '- keeps only the Liked songs entry when everything is empty',
-      (widgetTester) async {
-        await pumpHome(
-          widgetTester,
-          favourites: const [],
-          recentlyPlayed: const [],
-          recentlyAdded: const [],
-          playlists: const [],
-          frequentlyPlayed: const [],
-          generated: const [],
-        );
+    testWidgets('- keeps only the Liked songs entry when everything is empty', (
+      widgetTester,
+    ) async {
+      await pumpHome(
+        widgetTester,
+        favourites: const [],
+        recentlyPlayed: const [],
+        recentlyAdded: const [],
+        playlists: const [],
+        frequentlyPlayed: const [],
+        generated: const [],
+      );
 
-        expect(find.text('Recently played'), findsNothing);
-        expect(find.text('Made for you'), findsNothing);
-        expect(find.text('Recently added'), findsNothing);
-        expect(find.text('Frequently played'), findsNothing);
-        expect(find.text('Favourites'), findsNothing);
+      expect(find.text('Recently played'), findsNothing);
+      expect(find.text('Made for you'), findsNothing);
+      expect(find.text('Recently added'), findsNothing);
+      expect(find.text('Frequently played'), findsNothing);
+      expect(find.text('Favourites'), findsNothing);
 
-        expect(find.text('Playlists'), findsOneWidget);
-        expect(find.text('Liked songs'), findsOneWidget);
-        expect(find.text('On repeat'), findsOneWidget);
-        expect(find.byType(AlbumView), findsNWidgets(2));
-      },
-    );
+      expect(find.text('Playlists'), findsOneWidget);
+      expect(find.text('Liked songs'), findsOneWidget);
+      expect(find.text('On repeat'), findsOneWidget);
+      expect(find.byType(AlbumView), findsNWidgets(2));
+    });
 
     testWidgets('- hides On repeat until enough tracked songs exist', (
       widgetTester,
@@ -624,11 +617,7 @@ void main() {
     testWidgets('- drops the shelf entirely when the setting disables it', (
       widgetTester,
     ) async {
-      await pumpHome(
-        widgetTester,
-        devTools: true,
-        generatedDisabled: true,
-      );
+      await pumpHome(widgetTester, devTools: true, generatedDisabled: true);
 
       expect(find.text('Made for you'), findsNothing);
       expect(find.byIcon(Icons.refresh), findsNothing);

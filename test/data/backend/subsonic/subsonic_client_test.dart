@@ -1154,10 +1154,7 @@ void main() {
         album.overview,
         'Recorded in Helsinki. Read more on Last.fm & enjoy',
       );
-      expect(
-        server.calls('getAlbumInfo2').single.queryParameters['id'],
-        'al1',
-      );
+      expect(server.calls('getAlbumInfo2').single.queryParameters['id'], 'al1');
     });
 
     test('- keep the album when the info call fails or is empty', () async {
@@ -1191,10 +1188,7 @@ void main() {
       client.imageUri(artist, kind: ImageKind.backdrop),
       Uri.parse('http://music.local:4533/share/img/token?size=600'),
     );
-    expect(
-      client.imageUri(artist)!.queryParameters['id'],
-      'ar-ar1_abc',
-    );
+    expect(client.imageUri(artist)!.queryParameters['id'], 'ar-ar1_abc');
   });
 
   test(
@@ -1404,9 +1398,7 @@ void main() {
 
   group('no music folders', () {
     setUp(() {
-      server.ok('getMusicFolders', {
-        'musicFolders': <String, Object?>{},
-      });
+      server.ok('getMusicFolders', {'musicFolders': <String, Object?>{}});
     });
 
     test('- one whole-catalog library when albums are still served', () async {

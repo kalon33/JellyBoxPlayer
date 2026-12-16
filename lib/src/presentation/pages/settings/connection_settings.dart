@@ -7,6 +7,7 @@ import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/data/services/artwork_cache.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/settings/download_location_setting.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
@@ -123,7 +124,7 @@ class ConnectionSettings extends ConsumerWidget {
           onPressed: () => _onClearImageCachePressed(context),
           style: settingsButtonStyle(),
           icon: const Icon(Icons.image_not_supported_outlined),
-          label: const Text('Clear image cache'),
+          label: Text(context.tr('Clear image cache')),
         ),
         const SettingsGroupHeader('Downloads'),
         if (Platform.isAndroid) const DownloadLocationSetting(),
@@ -170,7 +171,7 @@ class ConnectionSettings extends ConsumerWidget {
     padding: EdgeInsets.zero,
     constraints: const BoxConstraints.tightFor(width: 30, height: 30),
     visualDensity: VisualDensity.compact,
-    tooltip: 'Empty cache',
+    tooltip: context.tr('Empty cache'),
     color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.7),
   );
 
@@ -178,64 +179,71 @@ class ConnectionSettings extends ConsumerWidget {
     final confirmed = await showAppDialog<bool>(
       context,
       builder: (context) => AlertDialog.adaptive(
-        title: const Text('Empty the cache?', textAlign: TextAlign.center),
-        content: const Text(
-          'Tracks cached ahead for offline playback will be deleted.',
+        title: Text(
+          context.tr('Empty the cache?'),
+          textAlign: TextAlign.center,
+        ),
+        content: Text(
+          context.tr(
+            'Tracks cached ahead for offline playback will be deleted.',
+          ),
           textAlign: TextAlign.center,
         ),
         actions: [
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('No'),
+            child: Text(context.tr('No')),
           ),
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(true),
             isDestructiveAction: true,
-            child: const Text('Yes'),
+            child: Text(context.tr('Yes')),
           ),
         ],
       ),
     );
     if (confirmed != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final message = context.tr('Cache emptied');
     await ref.read(forwardCacheProvider.notifier).purge();
-    messenger.showSnackBar(const SnackBar(content: Text('Cache emptied')));
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _onClearImageCachePressed(BuildContext context) async {
     final confirmed = await showAppDialog<bool>(
       context,
       builder: (context) => AlertDialog.adaptive(
-        title: const Text(
-          'Clear the image cache?',
+        title: Text(
+          context.tr('Clear the image cache?'),
           textAlign: TextAlign.center,
         ),
-        content: const Text(
-          'Artwork will be downloaded again from your server as you browse.',
+        content: Text(
+          context.tr(
+            'Artwork will be downloaded again from your server as you browse.',
+          ),
           textAlign: TextAlign.center,
         ),
         actions: [
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('No'),
+            child: Text(context.tr('No')),
           ),
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(true),
             isDestructiveAction: true,
-            child: const Text('Yes'),
+            child: Text(context.tr('Yes')),
           ),
         ],
       ),
     );
     if (confirmed != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final message = context.tr('Image cache cleared');
     await ArtworkCache.instance.emptyCache();
     PaintingBinding.instance.imageCache
       ..clear()
       ..clearLiveImages();
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Image cache cleared')),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _refreshContentButton(BuildContext context, WidgetRef ref) =>
@@ -245,10 +253,10 @@ class ConnectionSettings extends ConsumerWidget {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              const SnackBar(content: Text('Home page refreshed')),
+              SnackBar(content: Text(context.tr('Home page refreshed'))),
             );
         },
-        tooltip: 'Refresh now',
+        tooltip: context.tr('Refresh now'),
         iconSize: 20,
         color: Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.7),
         icon: const Icon(Icons.refresh),
@@ -276,7 +284,7 @@ class _DeviceNameRow extends ConsumerWidget {
               const Icon(Icons.devices_outlined, size: 18),
               Flexible(
                 child: Text(
-                  'Device name: $name',
+                  context.tr('Device name: {name}', {'name': name}),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -289,7 +297,7 @@ class _DeviceNameRow extends ConsumerWidget {
                   height: 30,
                 ),
                 visualDensity: VisualDensity.compact,
-                tooltip: 'Rename this device',
+                tooltip: context.tr('Rename this device'),
                 color: Theme.of(
                   context,
                 ).colorScheme.onPrimary.withValues(alpha: 0.7),
@@ -299,7 +307,9 @@ class _DeviceNameRow extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(left: 26),
             child: Text(
-              'Name of this device in the continuity device picker.',
+              context.tr(
+                'Name of this device in the continuity device picker.',
+              ),
               style: TextStyle(fontSize: 12, height: 1.3, color: muted),
             ),
           ),

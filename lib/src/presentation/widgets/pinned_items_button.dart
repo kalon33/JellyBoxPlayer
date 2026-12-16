@@ -14,6 +14,7 @@ import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/frosted_panel.dart';
 import 'package:jplayer/src/presentation/widgets/hover_zoom.dart';
 import 'package:updatify_flutter/updatify_flutter.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const _columns = 3;
 const _gridSpacing = 12.0;
@@ -25,11 +26,7 @@ const _cardNameSize = 13.0;
 const _cardKindSize = 11.0;
 
 class PinnedItemsButton extends ConsumerStatefulWidget {
-  const PinnedItemsButton({
-    this.iconSize = 28,
-    this.tapSize = 40,
-    super.key,
-  });
+  const PinnedItemsButton({this.iconSize = 28, this.tapSize = 40, super.key});
 
   final double iconSize;
   final double tapSize;
@@ -98,7 +95,7 @@ class _PinnedItemsButtonState extends ConsumerState<PinnedItemsButton> {
       child: HoverZoom(
         builder: (context, hovered) => IconButton(
           onPressed: _dropdown.toggle,
-          tooltip: 'Pinned',
+          tooltip: context.tr('Pinned'),
           padding: EdgeInsets.zero,
           constraints: BoxConstraints.tight(Size.square(widget.tapSize)),
           style: IconButton.styleFrom(
@@ -173,8 +170,10 @@ class _PinnedGrid extends ConsumerWidget {
 
     if (pins.isEmpty) {
       return Text(
-        'Nothing pinned yet. Choose "Pin to home" in the '
-        'menu of an album, artist, playlist or song.',
+        context.tr(
+          'Nothing pinned yet. Choose "Pin to home" in the '
+          'menu of an album, artist, playlist or song.',
+        ),
         style: TextStyle(
           fontSize: 13,
           color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
@@ -222,12 +221,11 @@ class _PinnedCardState extends ConsumerState<_PinnedCard> {
 
   PinnedItem get _pin => widget.pin;
 
-  bool get _isSourcePlaying => switch (ref.watch(
-    queueSourceStatus(_pin.itemId),
-  )) {
-    PlaybackStatus.playing || PlaybackStatus.buffering => true,
-    _ => false,
-  };
+  bool get _isSourcePlaying =>
+      switch (ref.watch(queueSourceStatus(_pin.itemId))) {
+        PlaybackStatus.playing || PlaybackStatus.buffering => true,
+        _ => false,
+      };
 
   ScaffoldMessengerState? get _messenger => ScaffoldMessenger.maybeOf(context);
 
@@ -265,13 +263,13 @@ class _PinnedCardState extends ConsumerState<_PinnedCard> {
           ContextMenuAction(
             entry: ContextMenuEntry.play,
             icon: const Icon(Icons.play_arrow),
-            label: const Text('Play'),
+            label: Text(context.tr('Play')),
             run: _play,
           ),
           ContextMenuAction(
             entry: ContextMenuEntry.pin,
             icon: const Icon(Icons.push_pin_outlined),
-            label: const Text('Unpin from home'),
+            label: Text(context.tr('Unpin from home')),
             run: () => pins.unpin(_pin.itemId),
           ),
         ],

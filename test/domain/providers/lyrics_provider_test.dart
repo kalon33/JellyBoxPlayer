@@ -118,9 +118,9 @@ void main() {
     });
 
     test('- surfaces a backend failure', () async {
-      when(() => mockClient.getLyrics('song-1')).thenThrow(
-        const MediaServerException(MediaServerErrorKind.server),
-      );
+      when(
+        () => mockClient.getLyrics('song-1'),
+      ).thenThrow(const MediaServerException(MediaServerErrorKind.server));
 
       final container = containerWith();
       container
@@ -245,9 +245,7 @@ void main() {
     test('- is off for a lyric-less track until the server says otherwise', () {
       when(
         () => mockClient.getLyrics('song-1'),
-      ).thenAnswer(
-        (_) => Future.delayed(const Duration(days: 1), () => null),
-      );
+      ).thenAnswer((_) => Future.delayed(const Duration(days: 1), () => null));
       final playback = FakePlaybackNotifier(
         _playing([_song('song-1', hasLyrics: false)], 0),
       );
@@ -274,9 +272,7 @@ void main() {
     });
 
     test('- stays on while the lyrics are still loading', () async {
-      when(
-        () => mockClient.getLyrics('song-1'),
-      ).thenAnswer(
+      when(() => mockClient.getLyrics('song-1')).thenAnswer(
         (_) => Future.delayed(const Duration(days: 1), () => lyrics),
       );
       final playback = FakePlaybackNotifier(
