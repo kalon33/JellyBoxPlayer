@@ -26,14 +26,13 @@ import 'package:jplayer/src/data/storages/account_store.dart';
 import 'package:jplayer/src/data/storages/keychain_access.dart';
 import 'package:jplayer/src/data/storages/profile_secrets.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/domain/providers/certificate_trust_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/domain/providers/current_library_provider.dart';
 import 'package:jplayer/src/domain/providers/current_user_provider.dart';
 import 'package:jplayer/src/domain/providers/forward_cache_provider.dart';
 import 'package:jplayer/src/domain/providers/libraries_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
-import 'package:jplayer/src/domain/providers/server_probe_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/providers/accounts_provider.dart';
 import 'package:jplayer/src/providers/base_url_provider.dart';
 import 'package:jplayer/src/providers/current_account_user_id_provider.dart';
@@ -81,17 +80,19 @@ class AuthNotifier extends AsyncNotifier<bool?> {
   bool _recheckingSession = false;
   _QuickConnectSession? _quickConnect;
 
-  static const serverUnreachableError =
-      'Server is not accessible. Check the server URL and your connection.';
-  static const invalidCredentialsError = 'Incorrect login or password';
-  static const untrustedCertificateError =
-      "The server's security certificate is not trusted.";
-  static const quickConnectUnavailableError =
-      'Quick Connect is not available on this server.';
-  static const quickConnectExpiredError =
-      'The Quick Connect code expired. Try again.';
+  static String get serverUnreachableError => tr(
+    'Server is not accessible. Check the server URL and your connection.',
+  );
+  static String get invalidCredentialsError =>
+      tr('Incorrect login or password');
+  static String get untrustedCertificateError =>
+      tr("The server's security certificate is not trusted.");
+  static String get quickConnectUnavailableError =>
+      tr('Quick Connect is not available on this server.');
+  static String get quickConnectExpiredError =>
+      tr('The Quick Connect code expired. Try again.');
   static const quickConnectCancelled = 'quick-connect-cancelled';
-  static const alreadyAddedError = 'This server is already added.';
+  static String get alreadyAddedError => tr('This server is already added.');
 
   static const _sessionValidationTimeout = Duration(seconds: 6);
   static const _quickConnectPollInterval = Duration(seconds: 3);

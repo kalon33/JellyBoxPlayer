@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
+import 'package:jplayer/src/data/providers/providers.dart';
+import 'package:jplayer/src/data/storages/queue_cache_database.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
 import 'package:jplayer/src/domain/providers/queue_cache_report_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class QueueCachePage extends ConsumerWidget {
   const QueueCachePage({super.key});
@@ -22,14 +25,15 @@ class QueueCachePage extends ConsumerWidget {
 
   static String formatAge(DateTime moment) {
     final elapsed = DateTime.now().difference(moment);
-    if (elapsed.inMinutes < 1) return 'just now';
-    if (elapsed.inMinutes < 60) return '${elapsed.inMinutes}m ago';
-    if (elapsed.inHours < 24) return '${elapsed.inHours}h ago';
-    return '${elapsed.inDays}d ago';
+    if (elapsed.inMinutes < 1) return tr('just now');
+    if (elapsed.inMinutes < 60) return tr('{n}m ago', {'n': elapsed.inMinutes});
+    if (elapsed.inHours < 24) return tr('{n}h ago', {'n': elapsed.inHours});
+    return tr('{n}d ago', {'n': elapsed.inDays});
   }
 
   Future<void> _purge(WidgetRef ref) async {
-    await ref.read(queueCacheActionsProvider).purge();
+    await ref.read(queueCacheServiceProvider).purge();
+    ref.invalidate(queueCacheReportProvider);
   }
 
   @override
@@ -46,17 +50,17 @@ class QueueCachePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Queue cache'),
+        title: Text(context.tr('Queue cache')),
         actions: [
           IconButton(
             onPressed: () => ref.invalidate(queueCacheReportProvider),
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: context.tr('Refresh'),
           ),
           IconButton(
             onPressed: () => _purge(ref),
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Purge cache',
+            tooltip: context.tr('Purge cache'),
           ),
         ],
       ),
@@ -71,6 +75,7 @@ class QueueCachePage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _summary(
+                context: context,
                 theme: theme,
                 limit: limit,
                 used: used,
@@ -85,9 +90,11 @@ class QueueCachePage extends ConsumerWidget {
                 Expanded(
                   child: Center(
                     child: Text(
-                      limit.isEnabled
-                          ? 'Nothing cached yet'
-                          : 'Caching is off',
+                      context.tr(
+                        limit.isEnabled
+                            ? 'Nothing cached yet'
+                            : 'Caching is off',
+                      ),
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
@@ -98,6 +105,7 @@ class QueueCachePage extends ConsumerWidget {
                     itemCount: entries.length,
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) => _entryTile(
+                      context: context,
                       theme: theme,
                       entry: entries[index],
                       inQueue: queueIds.contains(entries[index].item.id),
@@ -113,6 +121,7 @@ class QueueCachePage extends ConsumerWidget {
   }
 
   Widget _summary({
+    required BuildContext context,
     required ThemeData theme,
     required ForwardCacheLimit limit,
     required int used,
@@ -121,8 +130,11 @@ class QueueCachePage extends ConsumerWidget {
     required int queued,
   }) {
     final capacity = limit.isEnabled
-        ? '${formatBytes(used)} of ${formatBytes(limit.bytes)}'
-        : '${formatBytes(used)} (limit off)';
+        ? context.tr('{used} of {limit}', {
+            'used': formatBytes(used),
+            'limit': formatBytes(limit.bytes),
+          })
+        : context.tr('{used} (limit off)', {'used': formatBytes(used)});
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -138,8 +150,15 @@ class QueueCachePage extends ConsumerWidget {
             ),
           const SizedBox(height: 12),
           Text(
-            '$count cached · $queued in this queue'
-            '${missing > 0 ? ' · $missing missing on disk' : ''}',
+            context.tr('{count} cached · {queued} in this queue', {
+                  'count': count,
+                  'queued': queued,
+                }) +
+                (missing > 0
+                    ? context.tr(' · {missing} missing on disk', {
+                        'missing': missing,
+                      })
+                    : ''),
             style: theme.textTheme.bodySmall,
           ),
         ],
@@ -148,6 +167,7 @@ class QueueCachePage extends ConsumerWidget {
   }
 
   Widget _entryTile({
+    required BuildContext context,
     required ThemeData theme,
     required CacheDetail entry,
     required bool inQueue,
@@ -155,8 +175,8 @@ class QueueCachePage extends ConsumerWidget {
   }) {
     final subtitle = [
       formatBytes(entry.sizeInBytes),
-      'used ${formatAge(entry.lastUsedDate)}',
-      if (!entry.onDisk) 'FILE MISSING',
+      context.tr('used {age}', {'age': formatAge(entry.lastUsedDate)}),
+      if (!entry.onDisk) context.tr('FILE MISSING'),
     ].join(' · ');
 
     return ListTile(
@@ -171,10 +191,14 @@ class QueueCachePage extends ConsumerWidget {
             ? (isPlaying ? theme.colorScheme.primary : null)
             : theme.colorScheme.error,
       ),
-      title: Text(entry.item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(
+        entry.item.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
       trailing: inQueue
-          ? Text('queue', style: theme.textTheme.labelSmall)
+          ? Text(context.tr('queue'), style: theme.textTheme.labelSmall)
           : null,
     );
   }

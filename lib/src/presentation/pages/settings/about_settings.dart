@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jplayer/main.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/config/constants.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:updatify_flutter/updatify_flutter.dart';
@@ -38,20 +40,20 @@ class AboutSettings extends ConsumerWidget {
           onPressed: () => _onChangelogPressed(context, device),
           style: settingsButtonStyle(),
           icon: const Icon(Icons.history),
-          label: const Text('Changelog'),
+          label: Text(context.tr('Changelog')),
         ),
         if (kDebugMode) ...[
           TextButton.icon(
-            onPressed: () => context.open(const PaletteDestination()),
+            onPressed: () => context.pushNamed(Routes.palette.name),
             style: settingsButtonStyle(),
             icon: const Icon(JPlayer.music),
-            label: const Text('Palette settings'),
+            label: Text(context.tr('Palette settings')),
           ),
           TextButton.icon(
-            onPressed: () => context.open(const QueueCacheDestination()),
+            onPressed: () => context.pushNamed(Routes.queueCache.name),
             style: settingsButtonStyle(),
             icon: const Icon(JPlayer.download),
-            label: const Text('Queue cache'),
+            label: Text(context.tr('Queue cache')),
           ),
         ],
         _versionLabel(context),
@@ -92,8 +94,11 @@ class AboutSettings extends ConsumerWidget {
       padding: const EdgeInsets.only(left: 12, top: 20),
       child: Text(
         build.isEmpty
-            ? 'Version ${appInfo.version}'
-            : 'Version ${appInfo.version} ($build)',
+            ? context.tr('Version {version}', {'version': appInfo.version})
+            : context.tr('Version {version} ({build})', {
+                'version': appInfo.version,
+                'build': build,
+              }),
         style: TextStyle(
           fontSize: 12,
           height: 1.2,

@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/providers/catalog_provider.dart';
 import 'package:jplayer/src/domain/providers/lidarr_provider.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/album_card_metrics.dart';
 import 'package:jplayer/src/presentation/widgets/artist_avatar_card.dart';
@@ -17,9 +20,19 @@ import 'package:jplayer/src/presentation/widgets/shimmer.dart';
 void openSimilarArtist(BuildContext context, SimilarArtist artist) {
   final owned = artist.owned;
   if (owned != null) {
-    context.open(ArtistDestination(owned));
+    unawaited(
+      context.pushNamed(
+        branchAwareName(context, Routes.artist),
+        extra: {'artist': owned},
+      ),
+    );
   } else {
-    context.open(CatalogArtistDestination(artist.artist));
+    unawaited(
+      context.pushNamed(
+        branchAwareName(context, Routes.catalogArtist),
+        extra: {'artist': artist.artist},
+      ),
+    );
   }
 }
 
@@ -61,7 +74,7 @@ class SimilarArtistsRow extends StatelessWidget {
             12,
           ),
           child: Text(
-            title,
+            context.tr(title),
             style: TextStyle(
               fontSize: titleFontSize ?? (device.isMobile ? 20 : 24),
               fontWeight: FontWeight.w500,
@@ -122,7 +135,7 @@ class _ArtistCard extends ConsumerWidget {
       name: artist.artist.name,
       size: size,
       image: picture == null ? null : CachedNetworkImageProvider(picture),
-      subtitle: owned != null ? 'In your library' : null,
+      subtitle: owned != null ? context.tr('In your library') : null,
       badge: owned == null
           ? CatalogSourceBadge(
               source: artist.artist.source,

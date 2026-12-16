@@ -2,15 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
+import 'package:jplayer/src/config/routes.dart';
+import 'package:jplayer/src/data/providers/providers.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/playlist_covers_provider.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/shell/item_actions.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
+import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/cover_mosaic.dart';
 import 'package:jplayer/src/presentation/widgets/offline_notice.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
@@ -85,10 +88,11 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
     if (EphemeralPlaylistId.isSmart(playlist.id)) {
       return ref.read(playlistSongsSourceProvider).songsOf(playlist.id);
     }
-    final songs = await ref
-        .read(collectionSourceProvider)
-        .playlistSongsPage(playlist.id);
-    return [...songs]..sort((a, b) => a.indexNumber.compareTo(b.indexNumber));
+    final page = await ref
+        .read(mediaServerClientProvider)
+        .getPlaylistSongs(playlist.id);
+    return [...page.items]
+      ..sort((a, b) => a.indexNumber.compareTo(b.indexNumber));
   }
 
   Future<void> _playAll() async {
@@ -102,12 +106,16 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
     if (!mounted) return;
     if (result == SetPlaybackResult.empty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nothing to play in "${playlist.name}"')),
+        SnackBar(
+          content: Text(
+            context.tr('Nothing to play in "{name}"', {'name': playlist.name}),
+          ),
+        ),
       );
       return;
     }
     if (result == SetPlaybackResult.started) {
-      context.open(const NowPlayingDestination());
+      unawaited(context.pushNamed(Routes.nowPlaying.name));
     }
   }
 
@@ -122,7 +130,7 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
     await ref
         .read(playbackProvider.notifier)
         .play(song, _songs, playlist, sourceId: playlist.id);
-    if (mounted) context.open(const NowPlayingDestination());
+    if (mounted) unawaited(context.pushNamed(Routes.nowPlaying.name));
   }
 
   Future<void> _toggleLike(LibraryItem song) async {
@@ -171,15 +179,17 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
             ),
       title: playlist.name,
       subtitle: switch (widget.source) {
-        TvPlaylistSource.playlist => 'Playlist',
-        TvPlaylistSource.likedSongs => 'Your liked songs',
-        TvPlaylistSource.onRepeat => 'Your most played songs, last 30 days',
-        TvPlaylistSource.generated => 'Made for you',
+        TvPlaylistSource.playlist => context.tr('Playlist'),
+        TvPlaylistSource.likedSongs => context.tr('Your liked songs'),
+        TvPlaylistSource.onRepeat => context.tr(
+          'Your most played songs, last 30 days',
+        ),
+        TvPlaylistSource.generated => context.tr('Made for you'),
       },
       details: _details(),
       actions: [
         TvButton(
-          label: 'Play',
+          label: context.tr('Play'),
           icon: Icons.play_arrow_rounded,
           primary: true,
           autofocus: true,
@@ -187,7 +197,7 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
           onSelect: () => unawaited(_playAll()),
         ),
         TvButton(
-          label: 'Shuffle',
+          label: context.tr('Shuffle'),
           icon: Icons.shuffle_rounded,
           onSelect: _songs.isEmpty ? null : () => unawaited(_shuffleAll()),
         ),
@@ -247,8 +257,8 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
       return Center(
         child: OfflineNotice(
           message: ref.watch(isOfflineProvider)
-              ? "You're offline, so this playlist can't be loaded."
-              : 'Could not load this playlist.',
+              ? context.tr("You're offline, so this playlist can't be loaded.")
+              : context.tr('Could not load this playlist.'),
         ),
       );
     }
@@ -256,8 +266,8 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
       return Center(
         child: Text(
           widget.source == TvPlaylistSource.onRepeat
-              ? 'Nothing played in the last 30 days.'
-              : "There's no songs yet.",
+              ? context.tr('Nothing played in the last 30 days.')
+              : context.tr("There's no songs yet."),
           style: TvTokens.body,
         ),
       );

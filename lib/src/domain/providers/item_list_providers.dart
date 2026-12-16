@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/core/exceptions/exceptions.dart';
@@ -44,9 +43,6 @@ class ItemListNotifier
     ItemList.songs => ItemKind.song,
   };
 
-  @protected
-  Filter watchFilter() => ref.watch(filterProvider);
-
   @override
   FutureOr<PagedItems> build(ItemList arg) async {
     _generation++;
@@ -59,7 +55,7 @@ class ItemListNotifier
     ref.onDispose(() => _requestTimer?.cancel());
     if (ref.watch(isOfflineProvider)) throw const OfflineException();
     _api = ref.watch(mediaServerClientProvider);
-    _filterState = watchFilter();
+    _filterState = ref.watch(filterProvider);
     _artistScope = ref.watch(effectiveArtistScopeProvider);
     _libraryId = ref.watch(currentLibraryProvider).valueOrNull.queryId;
     if (!ref.watch(hasSessionProvider)) {
@@ -214,21 +210,6 @@ final itemListProvider =
     >(
       ItemListNotifier.new,
     );
-
-class LibraryPaneNotifier extends ItemListNotifier {
-  @override
-  Filter watchFilter() {
-    ref.keepAlive();
-    return ref.watch(browseSortProvider(arg));
-  }
-}
-
-final libraryPaneProvider =
-    AutoDisposeAsyncNotifierProviderFamily<
-      LibraryPaneNotifier,
-      PagedItems,
-      ItemList
-    >(LibraryPaneNotifier.new);
 
 final AutoDisposeFamilyAsyncNotifierProvider<
   ItemListNotifier,

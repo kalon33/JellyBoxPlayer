@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/resources/resources.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 
@@ -39,7 +40,7 @@ class SingerView extends StatelessWidget {
         maxLines: 1,
       ),
       subtitle: Text(
-        'Artist',
+        context.tr('Artist'),
         style: TextStyle(
           fontSize: isTablet ? 16 : 12,
           height: 1.2,

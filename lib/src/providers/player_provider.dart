@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/audio/volume_fade.dart';
 import 'package:jplayer/src/data/providers/shared_preferences_provider.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/providers/audio_handler.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -41,9 +42,9 @@ final playerProvider = Provider<AudioPlayer>((ref) {
     _audioServiceInitialized = true;
     AudioService.init(
       builder: () => JellyBoxAudioHandler(player),
-      config: const AudioServiceConfig(
+      config: AudioServiceConfig(
         androidNotificationChannelId: 'com.ryanheise.bg_demo.channel.audio',
-        androidNotificationChannelName: 'Audio playback',
+        androidNotificationChannelName: tr('Audio playback'),
       ),
     );
   }

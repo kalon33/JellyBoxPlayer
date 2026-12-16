@@ -8,6 +8,7 @@ import 'package:jplayer/src/core/telemetry/telemetry.dart';
 import 'package:jplayer/src/data/providers/providers.dart';
 import 'package:jplayer/src/data/storages/keychain_access.dart';
 import 'package:jplayer/src/data/storages/profile_secrets.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/providers/accounts_provider.dart';
 
 enum LastFmStatus {
@@ -106,7 +107,7 @@ class LastFmAccountNotifier extends StateNotifier<LastFmAccount> {
       apiSecret: apiSecret.trim(),
     );
     if (credentials.apiKey.isEmpty || credentials.apiSecret.isEmpty) {
-      _fail('Enter your Last.fm API key and shared secret');
+      _fail(tr('Enter your Last.fm API key and shared secret'));
       return null;
     }
     final attempt = ++_attempt;
@@ -127,21 +128,26 @@ class LastFmAccountNotifier extends StateNotifier<LastFmAccount> {
       if (attempt != _attempt) return null;
       _fail(
         error.badCredentials
-            ? 'Last.fm did not accept this API key and secret'
-            : 'Last.fm refused the request: ${error.message}',
+            ? tr('Last.fm did not accept this API key and secret')
+            : tr('Last.fm refused the request: {message}', {
+                'message': error.message,
+              }),
         credentials: credentials,
       );
       return null;
     } on ScrobbleException catch (error) {
       if (attempt != _attempt) return null;
       _fail(
-        'Could not reach Last.fm: ${error.message}',
+        tr('Could not reach Last.fm: {message}', {'message': error.message}),
         credentials: credentials,
       );
       return null;
     } on Object catch (error) {
       if (attempt != _attempt) return null;
-      _fail('Connecting failed: $error', credentials: credentials);
+      _fail(
+        tr('Connecting failed: {error}', {'error': error}),
+        credentials: credentials,
+      );
       return null;
     }
   }
@@ -150,7 +156,10 @@ class LastFmAccountNotifier extends StateNotifier<LastFmAccount> {
     final token = state.token;
     final credentials = state.credentials;
     if (!state.isAuthorizing || token == null || credentials == null) {
-      _fail('Open Last.fm first to allow access', credentials: credentials);
+      _fail(
+        tr('Open Last.fm first to allow access'),
+        credentials: credentials,
+      );
       return false;
     }
     final attempt = ++_attempt;
@@ -186,15 +195,18 @@ class LastFmAccountNotifier extends StateNotifier<LastFmAccount> {
           status: LastFmStatus.authorizing,
           credentials: credentials,
           token: token,
-          error:
-              'Last.fm has not allowed access yet. Finish in your browser, then press Done again.',
+          error: tr(
+            'Last.fm has not allowed access yet. Finish in your browser, then press Done again.',
+          ),
         );
         return false;
       }
       _fail(
         error.isUnauthorized
-            ? 'The Last.fm authorization expired. Start again.'
-            : 'Last.fm refused the connection: ${error.message}',
+            ? tr('The Last.fm authorization expired. Start again.')
+            : tr('Last.fm refused the connection: {message}', {
+                'message': error.message,
+              }),
         credentials: credentials,
       );
       return false;
@@ -204,12 +216,17 @@ class LastFmAccountNotifier extends StateNotifier<LastFmAccount> {
         status: LastFmStatus.authorizing,
         credentials: credentials,
         token: token,
-        error: 'Could not reach Last.fm: ${error.message}',
+        error: tr('Could not reach Last.fm: {message}', {
+          'message': error.message,
+        }),
       );
       return false;
     } on Object catch (error) {
       if (attempt != _attempt) return false;
-      _fail('Connecting failed: $error', credentials: credentials);
+      _fail(
+        tr('Connecting failed: {error}', {'error': error}),
+        credentials: credentials,
+      );
       return false;
     }
   }
@@ -234,7 +251,7 @@ class LastFmAccountNotifier extends StateNotifier<LastFmAccount> {
       credentials: state.credentials,
       userName: state.userName,
       sessionKey: state.sessionKey,
-      error: 'Last.fm rejected the saved session. Connect again.',
+      error: tr('Last.fm rejected the saved session. Connect again.'),
     );
   }
 

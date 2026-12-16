@@ -2,13 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/shell/item_actions.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
+import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/offline_notice.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
@@ -32,15 +34,19 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
     try {
       result = await ref.read(setPlaybackProvider.notifier).playGenre(genre);
     } on Object catch (_) {
-      _notify('Could not start playing "${genre.name}"');
+      _notify(
+        context.tr('Could not start playing "{name}"', {'name': genre.name}),
+      );
       return;
     }
     if (result == SetPlaybackResult.empty) {
-      _notify('Nothing to play in "${genre.name}"');
+      _notify(
+        context.tr('Nothing to play in "{name}"', {'name': genre.name}),
+      );
       return;
     }
     if (result == SetPlaybackResult.started && mounted) {
-      context.open(const NowPlayingDestination());
+      unawaited(context.pushNamed(Routes.nowPlaying.name));
     }
   }
 
@@ -58,7 +64,12 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
     unawaited(ref.read(genreAlbumsProvider(genre.id).notifier).loadMore());
   }
 
-  void _openAlbum(LibraryItem album) => context.open(AlbumDestination(album));
+  void _openAlbum(LibraryItem album) => unawaited(
+    context.pushNamed(
+      branchAwareName(context, Routes.album),
+      extra: {'album': album},
+    ),
+  );
 
   void _albumOptions(LibraryItem album) => unawaited(
     showTvItemOptions(
@@ -102,7 +113,7 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
                 ),
                 const SizedBox(width: 16),
                 TvButton(
-                  label: 'Play',
+                  label: context.tr('Play'),
                   icon: Icons.play_arrow_rounded,
                   primary: true,
                   autofocus: true,
@@ -116,11 +127,14 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
             child: albums.when(
               data: (page) {
                 if (page.items.isEmpty) {
-                  return const Padding(
-                    padding: EdgeInsets.all(TvTokens.pagePaddingH),
+                  return Padding(
+                    padding: const EdgeInsets.all(TvTokens.pagePaddingH),
                     child: Align(
                       alignment: Alignment.topLeft,
-                      child: Text('No albums', style: TvTokens.caption),
+                      child: Text(
+                        context.tr('No albums'),
+                        style: TvTokens.caption,
+                      ),
                     ),
                   );
                 }
@@ -138,15 +152,16 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
               error: (error, _) => Padding(
                 padding: const EdgeInsets.all(TvTokens.pagePaddingH),
                 child: ref.watch(isOfflineProvider)
-                    ? const OfflineNotice(
-                        message:
-                            "You're offline. Your library will be back "
-                            'once the server is reachable.',
+                    ? OfflineNotice(
+                        message: context.tr(
+                          "You're offline. Your library will be back "
+                          'once the server is reachable.',
+                        ),
                       )
-                    : const Align(
+                    : Align(
                         alignment: Alignment.topLeft,
                         child: Text(
-                          'Could not load albums',
+                          context.tr('Could not load albums'),
                           style: TvTokens.caption,
                         ),
                       ),

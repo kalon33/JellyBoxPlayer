@@ -3,28 +3,33 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jplayer/resources/entypo_icons.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/resources/resources.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
-import 'package:jplayer/src/data/services/image_service.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/data/providers/media_server_client_provider.dart';
+import 'package:jplayer/src/data/services/image_service.dart';
+import 'package:jplayer/src/data/providers/server_capabilities_provider.dart';
+import 'package:jplayer/src/providers/color_scheme_provider.dart';
+import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
+import 'package:jplayer/src/domain/providers/player_bar_provider.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/shell/play_on.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
-import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
-import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/widgets/marquee_text.dart';
-import 'package:jplayer/src/presentation/widgets/player_time.dart';
 import 'package:jplayer/src/presentation/widgets/position_slider.dart';
+import 'package:jplayer/src/presentation/widgets/player_time.dart';
+import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/widgets/skip_aware_artwork.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
-import 'package:jplayer/src/providers/connectivity_provider.dart';
-import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
+import 'package:jplayer/src/presentation/widgets/volume_control.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 
 const _sheetHorizontalPadding = 30.0;
@@ -226,7 +231,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
       onPressed: () => _queueShown.value = !isShown,
       color: _theme.colorScheme.onPrimary,
       iconSize: _isMobile ? 26 : 24,
-      tooltip: isShown ? 'Hide queue' : 'Queue',
+      tooltip: context.tr(isShown ? 'Hide queue' : 'Queue'),
       icon: const Icon(Icons.queue_music),
       selectedIcon: const Icon(Icons.queue_music),
       isSelected: isShown,
@@ -274,11 +279,14 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
                             final artistId =
                                 currentSong!.extras!['artistId'] as String;
                             final item = await ref
-                                .read(libraryActionsProvider)
-                                .lookup(artistId, kind: ItemKind.artist);
+                                .read(mediaServerClientProvider)
+                                .getItem(artistId, kind: ItemKind.artist);
                             if (!context.mounted) return;
                             Navigator.of(context).pop();
-                            context.open(ArtistDestination(item), jump: true);
+                            context.goNamed(
+                              Routes.artist.name,
+                              extra: {'artist': item},
+                            );
                           }
                         : null,
                     textStyle: TextStyle(
@@ -415,7 +423,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
       builder: (context, ref, _) {
         final playingElsewhere = ref.watch(playingElsewhereProvider);
         final isEmpty = !ref.watch(barHasQueueProvider);
-        final device = _isDesktop ? null : ref.watch(activeOutputProvider);
+        final device = _isDesktop ? null : ref.watch(activeDeviceProvider);
         final currentSong = ref.watch(barMediaItemProvider);
         final floating = FloatingPanels.enabled(context);
         final hasStrip = floating && ref.watch(remoteRendererProvider) != null;
@@ -547,15 +555,15 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
                                               currentSong!.extras!['artistId']
                                                   as String;
                                           final item = await ref
-                                              .read(libraryActionsProvider)
-                                              .lookup(
+                                              .read(mediaServerClientProvider)
+                                              .getItem(
                                                 artistId,
                                                 kind: ItemKind.artist,
                                               );
                                           if (!context.mounted) return;
-                                          context.open(
-                                            ArtistDestination(item),
-                                            jump: true,
+                                          context.goNamed(
+                                            Routes.artist.name,
+                                            extra: {'artist': item},
                                           );
                                         }
                                       : null,
@@ -731,7 +739,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     if (saved) return;
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This action needs a connection')),
+        SnackBar(content: Text(context.tr('This action needs a connection'))),
       );
     }
     throw StateError('Rating not saved');
@@ -741,7 +749,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     final saved = await ref.read(barControlsProvider).toggleFavourite(song);
     if (!saved && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('This action needs a connection')),
+        SnackBar(content: Text(context.tr('This action needs a connection'))),
       );
     }
   }
@@ -779,18 +787,18 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     final albumId = _currentQueueSong?.albumId;
     if (albumId == null) return;
     final item = await ref
-        .read(libraryActionsProvider)
-        .lookup(albumId, kind: ItemKind.album);
+        .read(mediaServerClientProvider)
+        .getItem(albumId, kind: ItemKind.album);
     if (!mounted) return;
-    context.open(AlbumDestination(item), jump: true);
+    context.goNamed(Routes.album.name, extra: {'album': item});
   }
 
-  Widget _deviceLine(ActiveOutput device) => Padding(
+  Widget _deviceLine(ActiveDevice device) => Padding(
     padding: const EdgeInsets.only(top: 4),
     child: Row(
       children: [
         Icon(
-          activeOutputIcon(device),
+          device.icon,
           size: _isMobile ? 17 : 21,
           color: _theme.colorScheme.primary,
         ),
@@ -848,7 +856,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
             padding: WidgetStatePropertyAll(EdgeInsets.zero),
           ),
           iconSize: _barIconSize,
-          tooltip: isShown ? 'Hide queue' : 'Queue',
+          tooltip: context.tr(isShown ? 'Hide queue' : 'Queue'),
           icon: const Icon(Icons.queue_music),
           selectedIcon: const Icon(Icons.queue_music),
           isSelected: isShown,
@@ -868,7 +876,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     },
     color: _theme.colorScheme.onPrimary,
     iconSize: _barIconSize,
-    tooltip: 'Studio mode',
+    tooltip: context.tr('Studio mode'),
     icon: const Icon(Icons.fullscreen),
   );
 
@@ -941,10 +949,10 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
         disabledColor: _theme.colorScheme.onPrimary.withOpacity(0.3),
         iconSize: size,
         tooltip: switch ((hasLyrics, isShown)) {
-          (_, true) => 'Hide lyrics',
-          (true, false) => 'Lyrics',
-          (false, false) when isLookingUp => 'Looking for lyrics',
-          (false, false) => 'No lyrics for this track',
+          (_, true) => context.tr('Hide lyrics'),
+          (true, false) => context.tr('Lyrics'),
+          (false, false) when isLookingUp => context.tr('Looking for lyrics'),
+          (false, false) => context.tr('No lyrics for this track'),
         },
         icon: isLookingUp
             ? const LyricsLookupIndicator(icon: Icon(Icons.lyrics_outlined))

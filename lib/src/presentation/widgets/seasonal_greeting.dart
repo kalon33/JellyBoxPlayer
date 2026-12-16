@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/providers/seasonal_effects_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/confetti_burst.dart';
 
 class SeasonalGreeting extends ConsumerStatefulWidget {
@@ -79,7 +80,7 @@ class _SeasonalGreetingState extends ConsumerState<SeasonalGreeting> {
               ),
             ),
             IconButton(
-              tooltip: 'Dismiss',
+              tooltip: context.tr('Dismiss'),
               icon: const Icon(Icons.close, size: 20),
               onPressed: () => dismissSeasonalGreeting(ref.read),
             ),
@@ -94,21 +95,23 @@ class _SeasonalGreetingState extends ConsumerState<SeasonalGreeting> {
     SeasonalOccasion.newYearsEve => Icons.nightlife,
   };
 
-  static const _hello = "Hi, it's Alex, the developer of JellyBox.";
-
   (String, String) _copy(
     SeasonalOccasion occasion,
     int year,
   ) => switch (occasion) {
     SeasonalOccasion.christmasEve => (
-      'Merry Christmas Eve',
-      '$_hello I hope tonight is calm, warm and full of good music. '
-          'Thank you for having JellyBox with you.',
+      tr('Merry Christmas Eve'),
+      tr(
+        "Hi, it's Alex, the developer of JellyBox. I hope tonight is calm, "
+        'warm and full of good music. Thank you for having JellyBox with you.',
+      ),
     ),
     SeasonalOccasion.newYearsEve => (
-      'Last day of $year',
-      '$_hello Pick a good song for midnight, '
-          'and thank you for being part of this year with me.',
+      tr('Last day of {year}', {'year': year}),
+      tr(
+        "Hi, it's Alex, the developer of JellyBox. Pick a good song for "
+        'midnight, and thank you for being part of this year with me.',
+      ),
     ),
   };
 }

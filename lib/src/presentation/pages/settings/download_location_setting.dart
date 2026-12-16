@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/queue_cache_page.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
@@ -10,20 +11,24 @@ import 'package:jplayer/src/presentation/widgets/widgets.dart';
 class DownloadLocationSetting extends ConsumerWidget {
   const DownloadLocationSetting({super.key});
 
-  static const _note = 'You can change this only when you have no downloads.';
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final location = ref.watch(downloadLocationProvider);
     final loaded = ref.watch(removableVolumesProvider).valueOrNull;
     final volumes = loaded ?? const [];
+    final note = context.tr(
+      'You can change this only when you have no downloads.',
+    );
     if (volumes.isEmpty && location.isEmpty) return const SizedBox.shrink();
 
     final options = <String, String>{
-      '': 'Internal storage',
-      for (final volume in volumes) volume.path: volume.label ?? 'SD card',
+      '': context.tr('Internal storage'),
+      for (final volume in volumes)
+        volume.path: volume.label ?? context.tr('SD card'),
       if (location.isNotEmpty && !volumes.any((v) => v.path == location))
-        location: loaded == null ? 'SD card' : 'SD card (missing)',
+        location: loaded == null
+            ? context.tr('SD card')
+            : context.tr('SD card (missing)'),
     };
     final current = volumes.where((v) => v.path == location).firstOrNull;
 
@@ -32,7 +37,7 @@ class DownloadLocationSetting extends ConsumerWidget {
       spacing: 4,
       children: [
         SettingDropdown<String>(
-          label: 'Download to',
+          label: context.tr('Download to'),
           value: location,
           options: options,
           width: 180,
@@ -43,9 +48,12 @@ class DownloadLocationSetting extends ConsumerWidget {
         ),
         SettingNote(
           current == null
-              ? _note
-              : '${QueueCachePage.formatBytes(current.freeBytes)} free of '
-                    '${QueueCachePage.formatBytes(current.totalBytes)}. $_note',
+              ? note
+              : context.tr('{free} free of {total}. {note}', {
+                  'free': QueueCachePage.formatBytes(current.freeBytes),
+                  'total': QueueCachePage.formatBytes(current.totalBytes),
+                  'note': note,
+                }),
         ),
       ],
     );
@@ -65,27 +73,36 @@ class DownloadLocationSetting extends ConsumerWidget {
     switch (result) {
       case LocationChange.switched:
         messenger.showSnackBar(
-          SnackBar(content: Text('New downloads are saved to $name')),
+          SnackBar(
+            content: Text(
+              context.tr('New downloads are saved to {name}', {'name': name}),
+            ),
+          ),
         );
       case LocationChange.downloading:
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Wait for the current downloads to finish first'),
+          SnackBar(
+            content: Text(
+              context.tr('Wait for the current downloads to finish first'),
+            ),
           ),
         );
       case LocationChange.hasDownloads:
         await showAppDialog<void>(
           context,
           builder: (context) => AlertDialog.adaptive(
-            title: const Text(
-              'Remove your downloads first',
+            title: Text(
+              context.tr('Remove your downloads first'),
               textAlign: TextAlign.center,
             ),
             content: Text(
-              'Downloads can be saved to $name only when there are no '
-              'downloads on this device, including downloads from your '
-              'other servers and accounts. Remove them, then change this '
-              'setting.',
+              context.tr(
+                'Downloads can be saved to {name} only when there are no '
+                'downloads on this device, including downloads from your '
+                'other servers and accounts. Remove them, then change this '
+                'setting.',
+                {'name': name},
+              ),
               textAlign: TextAlign.center,
             ),
             actions: [

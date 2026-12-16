@@ -12,6 +12,7 @@ import 'package:jplayer/src/data/providers/providers.dart';
 import 'package:jplayer/src/data/storages/keychain_access.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/providers/base_url_provider.dart';
 
 enum CompanionStatus { loading, unpaired, checking, pairing, paired }
@@ -100,7 +101,9 @@ class CompanionNotifier extends StateNotifier<CompanionState> {
       if (!mounted || attempt != _attempt) return;
       if (!info.paired) {
         await _forget(
-          error: 'The companion no longer knows this device. Pair it again.',
+          error: tr(
+            'The companion no longer knows this device. Pair it again.',
+          ),
         );
         return;
       }
@@ -118,9 +121,9 @@ class CompanionNotifier extends StateNotifier<CompanionState> {
   Future<void> pair(String address, {String name = ''}) async {
     final url = CompanionClient.normalizeBaseUrl(address);
     if (url.isEmpty) {
-      state = const CompanionState(
+      state = CompanionState(
         status: CompanionStatus.unpaired,
-        error: 'Enter the address of the companion',
+        error: tr('Enter the address of the companion'),
       );
       return;
     }
@@ -131,7 +134,7 @@ class CompanionNotifier extends StateNotifier<CompanionState> {
       final info = await c.info();
       if (info.id.isEmpty) {
         throw CompanionException(
-          'This address does not answer like a JellyBox Companion.',
+          tr('This address does not answer like a JellyBox Companion.'),
         );
       }
       final request = await c.startPairing(_ref.read(deviceNameProvider));
@@ -170,7 +173,7 @@ class CompanionNotifier extends StateNotifier<CompanionState> {
           state = CompanionState(
             status: CompanionStatus.unpaired,
             url: state.url,
-            error: 'The code expired. Start again.',
+            error: tr('The code expired. Start again.'),
           );
           return;
         }
@@ -236,7 +239,7 @@ class CompanionNotifier extends StateNotifier<CompanionState> {
   }
 
   Future<void> deviceRemoved() => _forget(
-    error: 'The companion no longer knows this device. Pair it again.',
+    error: tr('The companion no longer knows this device. Pair it again.'),
   );
 }
 
@@ -296,7 +299,7 @@ Future<CompanionCheck> checkCompanion(
 }) async {
   final url = CompanionClient.normalizeBaseUrl(address);
   if (url.isEmpty) {
-    return CompanionUnreachable(url, 'This is not a valid address.');
+    return CompanionUnreachable(url, tr('This is not a valid address.'));
   }
   try {
     final info = await CompanionClient(
@@ -311,7 +314,7 @@ Future<CompanionCheck> checkCompanion(
     if (info.id.isEmpty) {
       return CompanionUnreachable(
         url,
-        'Something answers here, but it is not a JellyBox Companion.',
+        tr('Something answers here, but it is not a JellyBox Companion.'),
       );
     }
     return CompanionReachable(
@@ -327,13 +330,13 @@ Future<CompanionCheck> checkCompanion(
     return CompanionUnreachable(
       url,
       error.status == null
-          ? 'Nothing answers at $url.'
-          : 'Something answers here, but it is not a JellyBox Companion.',
+          ? tr('Nothing answers at {url}.', {'url': url})
+          : tr('Something answers here, but it is not a JellyBox Companion.'),
     );
   } on Object {
     return CompanionUnreachable(
       url,
-      'Something answers here, but it is not a JellyBox Companion.',
+      tr('Something answers here, but it is not a JellyBox Companion.'),
     );
   }
 }

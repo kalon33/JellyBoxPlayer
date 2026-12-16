@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 
 class DesktopDialog extends StatelessWidget {
@@ -24,7 +25,7 @@ class DesktopDialog extends StatelessWidget {
               ),
               HoverIconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Close',
+                tooltip: context.tr('Close'),
                 iconSize: 24,
                 onPressed: () => Navigator.pop(context),
               ),

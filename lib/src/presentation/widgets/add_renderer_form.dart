@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/upnp/upnp_renderer.dart';
 import 'package:jplayer/src/domain/providers/saved_renderers_provider.dart';
 import 'package:jplayer/src/domain/providers/upnp_renderers_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/labeled_text_field.dart';
 
@@ -15,7 +16,13 @@ Future<void> addRendererByAddress(BuildContext context) async {
   if (added == null || added.isEmpty) return;
   final names = added.map((renderer) => renderer.name).join(', ');
   messenger?.showSnackBar(
-    SnackBar(content: Text('Added $names. Pick it from the cast menu.')),
+    SnackBar(
+      content: Text(
+        context.tr('Added {names}. Pick it from the cast menu.', {
+          'names': names,
+        }),
+      ),
+    ),
   );
 }
 
@@ -45,7 +52,7 @@ class _AddRendererFormState extends ConsumerState<AddRendererForm> {
   Future<void> _submit() async {
     final address = parseRendererAddress(_address.text);
     if (address == null) {
-      setState(() => _error = 'Enter an IP address or a URL.');
+      setState(() => _error = context.tr('Enter an IP address or a URL.'));
       return;
     }
     setState(() {
@@ -58,9 +65,11 @@ class _AddRendererFormState extends ConsumerState<AddRendererForm> {
     if (found.isEmpty) {
       setState(() {
         _busy = false;
-        _error =
-            'No DLNA device answered at ${address.host}. Check the address, '
-            'or enter the full URL of its description file.';
+        _error = context.tr(
+          'No DLNA device answered at {host}. Check the address, '
+          'or enter the full URL of its description file.',
+          {'host': address.host},
+        );
       });
       return;
     }
@@ -84,17 +93,19 @@ class _AddRendererFormState extends ConsumerState<AddRendererForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ModalFormHeader('Add DLNA device'),
+          ModalFormHeader(context.tr('Add DLNA device')),
           const SizedBox(height: 8),
           Text(
-            'Enter the IP address of the device. If it is not found, enter '
-            'the full URL of its description file instead.',
+            context.tr(
+              'Enter the IP address of the device. If it is not found, enter '
+              'the full URL of its description file instead.',
+            ),
             style: TextStyle(fontSize: 14, color: muted),
           ),
           const SizedBox(height: 16),
           LabeledTextField(
             controller: _address,
-            label: 'Address',
+            label: context.tr('Address'),
             placeholder: '192.168.1.20',
             keyboardType: TextInputType.url,
             autofocus: true,
@@ -109,7 +120,7 @@ class _AddRendererFormState extends ConsumerState<AddRendererForm> {
           ],
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: 'Add',
+            submitLabel: context.tr('Add'),
             busy: _busy,
             onSubmit: _submit,
           ),

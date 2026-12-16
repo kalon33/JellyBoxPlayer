@@ -11,6 +11,7 @@ import 'package:jplayer/src/core/audio/volume_fade.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/core/network/stream_proxy_server.dart';
 import 'package:jplayer/src/domain/playback/playback_target.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
@@ -188,7 +189,7 @@ class LocalPlaybackTarget
   String get id => 'local';
 
   @override
-  String get name => 'This device';
+  String get name => tr('This device');
 
   @override
   PlaybackTargetKind get kind => PlaybackTargetKind.local;

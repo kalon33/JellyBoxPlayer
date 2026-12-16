@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/sleep_timer_provider.dart';
-import 'package:jplayer/src/presentation/shell/sleep_timer_data.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
@@ -26,7 +27,7 @@ class SleepTimerButton extends ConsumerWidget {
       selectedColor: Colors.redAccent,
       iconSize: iconSize,
       style: style,
-      tooltip: 'Sleep timer',
+      tooltip: context.tr('Sleep timer'),
       icon: const Icon(Icons.schedule),
       selectedIcon: const Icon(Icons.watch_later),
       isSelected: isActive,
@@ -44,17 +45,29 @@ class SleepTimerForm extends ConsumerStatefulWidget {
   ConsumerState<SleepTimerForm> createState() => _SleepTimerFormState();
 }
 
-class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
-    with SleepTimerData {
+class _SleepTimerFormState extends ConsumerState<SleepTimerForm> {
+  late SleepTimerMode _mode;
   late final TextEditingController _tracksController;
-
-  TimeOfDay get _time =>
-      TimeOfDay(hour: sleepTime.hour, minute: sleepTime.minute);
+  late int _minutes;
+  late TimeOfDay _time;
 
   @override
   void initState() {
     super.initState();
-    _tracksController = TextEditingController(text: '$sleepTracks');
+    final timer = ref.read(sleepTimerProvider);
+    final last = SleepTimerSelection.parse(
+      ref.read(appSettingsProvider.notifier).valueOf(AppSetting.sleepTimerLast),
+    );
+    _mode = timer?.mode ?? last.mode ?? SleepTimerMode.minutes;
+    _tracksController = TextEditingController(
+      text: '${timer?.tracks ?? last.tracks ?? 5}',
+    );
+    _minutes = timer?.minutes ?? last.minutes ?? 15;
+    _time = timer?.mode == SleepTimerMode.time
+        ? TimeOfDay.fromDateTime(timer!.endsAt!)
+        : last.hour != null
+        ? TimeOfDay(hour: last.hour!, minute: last.minute!)
+        : TimeOfDay.fromDateTime(DateTime.now().add(const Duration(hours: 1)));
   }
 
   @override
@@ -65,15 +78,25 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
 
   int? get _trackCount => int.tryParse(_tracksController.text);
 
-  bool get _canSave => canStartSleepTimer(tracks: _trackCount);
+  bool get _canSave => _mode != SleepTimerMode.tracks || (_trackCount ?? 0) > 0;
 
   void _save() {
-    if (!startSleepTimer(tracks: _trackCount)) return;
+    final notifier = ref.read(sleepTimerProvider.notifier);
+    switch (_mode) {
+      case SleepTimerMode.tracks:
+        final tracks = _trackCount;
+        if (tracks == null || tracks < 1) return;
+        notifier.startTracks(tracks);
+      case SleepTimerMode.minutes:
+        notifier.startMinutes(_minutes);
+      case SleepTimerMode.time:
+        notifier.startTime(_time.hour, _time.minute);
+    }
     Navigator.of(context).pop();
   }
 
   Future<void> _pickTime() async {
-    setState(() => sleepMode = SleepTimerMode.time);
+    setState(() => _mode = SleepTimerMode.time);
     final isDesktop = DeviceType.fromScreenSize(
       MediaQuery.sizeOf(context),
     ).isDesktop;
@@ -85,11 +108,13 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
           : TimePickerEntryMode.dial,
     );
     if (picked == null || !mounted) return;
-    setState(() => sleepTime = (hour: picked.hour, minute: picked.minute));
+    setState(() => _time = picked);
   }
 
   void _cancel() {
-    stopSleepTimer();
+    if (ref.read(sleepTimerProvider) != null) {
+      ref.read(sleepTimerProvider.notifier).cancel();
+    }
     Navigator.of(context).pop();
   }
 
@@ -101,11 +126,11 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ModalFormHeader('Stop in'),
+        ModalFormHeader(context.tr('Stop in')),
         const SizedBox(height: 8),
         RadioGroup<SleepTimerMode>(
-          groupValue: sleepMode,
-          onChanged: (mode) => setState(() => sleepMode = mode ?? sleepMode),
+          groupValue: _mode,
+          onChanged: (mode) => setState(() => _mode = mode ?? _mode),
           child: Column(
             children: [
               Row(
@@ -113,7 +138,7 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
                   const Radio(value: SleepTimerMode.tracks),
                   SizedBox(width: 64, child: _tracksField()),
                   const SizedBox(width: 10),
-                  const Text('tracks'),
+                  Text(context.tr('tracks')),
                 ],
               ),
               const SizedBox(height: 8),
@@ -122,25 +147,30 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
                   const Radio(value: SleepTimerMode.minutes),
                   Expanded(
                     child: Slider(
-                      value: sleepMinutes.toDouble(),
+                      value: _minutes.toDouble(),
                       min: 1,
                       max: 60,
                       divisions: 59,
-                      label: '$sleepMinutes min',
+                      label: context.tr('{minutes} min', {'minutes': _minutes}),
                       onChanged: (value) => setState(() {
-                        sleepMode = SleepTimerMode.minutes;
-                        sleepMinutes = value.round();
+                        _mode = SleepTimerMode.minutes;
+                        _minutes = value.round();
                       }),
                     ),
                   ),
-                  SizedBox(width: 56, child: Text('$sleepMinutes min')),
+                  SizedBox(
+                    width: 56,
+                    child: Text(
+                      context.tr('{minutes} min', {'minutes': _minutes}),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
               Row(
                 children: [
                   const Radio(value: SleepTimerMode.time),
-                  const Text('at'),
+                  Text(context.tr('at')),
                   const SizedBox(width: 10),
                   _timeButton(),
                 ],
@@ -156,13 +186,17 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
               onPressed: _cancel,
               style: ModalFormActions.buttonStyle(context),
               child: Text(
-                sleepTimerRunning ? 'Stop timer' : 'Cancel',
+                context.tr(
+                  ref.watch(sleepTimerProvider) != null
+                      ? 'Stop timer'
+                      : 'Cancel',
+                ),
               ),
             ),
             TextButton(
               onPressed: _canSave ? _save : null,
               style: ModalFormActions.buttonStyle(context, primary: true),
-              child: const Text('Save'),
+              child: Text(context.tr('Save')),
             ),
           ],
         ),
@@ -191,8 +225,8 @@ class _SleepTimerFormState extends ConsumerState<SleepTimerForm>
       FilteringTextInputFormatter.digitsOnly,
       LengthLimitingTextInputFormatter(3),
     ],
-    onTap: () => setState(() => sleepMode = SleepTimerMode.tracks),
-    onChanged: (_) => setState(() => sleepMode = SleepTimerMode.tracks),
+    onTap: () => setState(() => _mode = SleepTimerMode.tracks),
+    onChanged: (_) => setState(() => _mode = SleepTimerMode.tracks),
     style: TextStyle(color: AppColors.from(context).onField),
     decoration: InputDecoration(
       filled: true,

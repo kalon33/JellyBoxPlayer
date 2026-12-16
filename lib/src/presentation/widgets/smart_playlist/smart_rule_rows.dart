@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/smart_playlists/smart_rules.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/utils/smart_rule_labels.dart';
 import 'package:jplayer/src/presentation/widgets/app_chip.dart';
@@ -84,7 +85,10 @@ class SmartRuleRow extends ConsumerWidget {
               ],
             ),
           ),
-          SmartRemoveButton(tooltip: 'Remove rule', onPressed: onRemove),
+          SmartRemoveButton(
+            tooltip: context.tr('Remove rule'),
+            onPressed: onRemove,
+          ),
         ],
       ),
     );
@@ -162,7 +166,7 @@ class SmartRuleRow extends ConsumerWidget {
       case RuleOperator.between:
         return [
           ..._number(rule.number, 'n', (v) => rule.copyWith(number: () => v)),
-          const Text('and'),
+          Text(tr('and')),
           ..._number(rule.upper, 'u', (v) => rule.copyWith(upper: () => v)),
           ..._recentWindow(),
         ];
@@ -206,13 +210,13 @@ class SmartRuleRow extends ConsumerWidget {
           );
         },
       ),
-      if (minutes) const Text('min'),
+      if (minutes) Text(tr('min')),
     ];
   }
 
   List<Widget> _recentWindow() {
     if (rule.field != SmartField.recentPlays) return const [];
-    return [const Text('times in the last'), ..._period()];
+    return [Text(tr('times in the last')), ..._period()];
   }
 
   List<Widget> _period() {
@@ -277,11 +281,14 @@ class SmartGroupBox extends StatelessWidget {
               Expanded(
                 child: SmartMatchLine(
                   match: group.match,
-                  suffix: 'of',
+                  suffix: context.tr('of'),
                   onChanged: (match) => onChanged(group.copyWith(match: match)),
                 ),
               ),
-              SmartRemoveButton(tooltip: 'Remove group', onPressed: onRemove),
+              SmartRemoveButton(
+                tooltip: context.tr('Remove group'),
+                onPressed: onRemove,
+              ),
             ],
           ),
           for (final (index, rule) in rules.indexed)
@@ -301,7 +308,7 @@ class SmartGroupBox extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: SmartAddButton(
-              label: 'Rule',
+              label: context.tr('Rule'),
               onPressed: () => onChanged(
                 group.copyWith(
                   children: [...rules, SmartRule.initial(SmartField.genre)],
@@ -319,7 +326,7 @@ class SmartMatchLine extends StatelessWidget {
   const SmartMatchLine({
     required this.match,
     required this.onChanged,
-    this.suffix = 'of these rules',
+    this.suffix = 'of these rules', // translated when shown
     super.key,
   });
 
@@ -332,14 +339,14 @@ class SmartMatchLine extends StatelessWidget {
     spacing: 8,
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
-      const Text('Match'),
+      Text(context.tr('Match')),
       SmartSelect<RuleMatch>(
         value: match,
         values: RuleMatch.values,
-        label: (match) => match == RuleMatch.all ? 'all' : 'any',
+        label: (match) => context.tr(match == RuleMatch.all ? 'all' : 'any'),
         onChanged: onChanged,
       ),
-      Text(suffix),
+      Text(context.tr(suffix)),
     ],
   );
 }
@@ -377,7 +384,7 @@ class _RefChips extends StatelessWidget {
       if (refs.isEmpty)
         AppChip(
           avatar: const Icon(Icons.add, size: 16),
-          label: const Text('Choose'),
+          label: Text(context.tr('Choose')),
           onPressed: onAdd,
         )
       else

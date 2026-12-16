@@ -1,3 +1,4 @@
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'dart:async';
 import 'dart:io' show HttpOverrides, Platform;
 import 'dart:math' show max;
@@ -10,25 +11,25 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_udid/flutter_udid.dart';
 import 'package:jplayer/src/app.dart';
+import 'package:jplayer/src/l10n/language_provider.dart';
 import 'package:jplayer/src/core/android_auto/android_auto_handler.dart';
 import 'package:jplayer/src/core/car/car_content.dart';
 import 'package:jplayer/src/core/carplay/carplay_handler.dart';
 import 'package:jplayer/src/core/cast/cast_runtime.dart';
 import 'package:jplayer/src/core/diagnostics/device_log.dart';
 import 'package:jplayer/src/core/discord/discord_presence_handler.dart';
-import 'package:jplayer/src/core/downloads/download_paths.dart';
-import 'package:jplayer/src/core/enums/enums.dart';
-import 'package:jplayer/src/core/errors/image_error_filter.dart';
 import 'package:jplayer/src/core/home_widget/now_playing_widget_sync.dart';
 import 'package:jplayer/src/core/home_widget/widget_commands.dart';
 import 'package:jplayer/src/core/lastfm/lastfm_scrobbler.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_scrobbler.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_service.dart';
-import 'package:jplayer/src/core/network/certificate_trust.dart';
-import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/core/remote_output/remote_output_session.dart';
 import 'package:jplayer/src/core/scrobbling/play_history_scrobbler.dart';
 import 'package:jplayer/src/core/scrobbling/scrobble_handler.dart';
+import 'package:jplayer/src/core/downloads/download_paths.dart';
+import 'package:jplayer/src/core/errors/image_error_filter.dart';
+import 'package:jplayer/src/core/network/certificate_trust.dart';
+import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/core/siri/siri_handler.dart';
 import 'package:jplayer/src/core/smtc/smtc_handler.dart';
 import 'package:jplayer/src/core/telemetry/telemetry.dart';
@@ -40,17 +41,16 @@ import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/domain/providers/pending_media_play_provider.dart';
 import 'package:jplayer/src/domain/providers/studio_mode_provider.dart';
-import 'package:jplayer/src/presentation/classic_skin.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
-import 'package:jplayer/src/presentation/tv/tv_skin.dart';
+import 'package:screen_retriever/screen_retriever.dart';
 import 'package:jplayer/src/presentation/utils/smooth_wheel_scroll.dart';
 import 'package:jplayer/src/presentation/widgets/landscape_player.dart';
+import 'package:jplayer/src/presentation/tv/tv_screen_factory.dart';
+import 'package:jplayer/src/screen_factory.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'package:screen_retriever/screen_retriever.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player_media_kit/video_player_media_kit.dart';
@@ -120,7 +120,7 @@ Future<void> main() async {
   if (Platform.isIOS || Platform.isAndroid) {
     await JustAudioBackground.init(
       androidNotificationChannelId: 'com.ryanheise.bg_demo.channel.audio',
-      androidNotificationChannelName: 'Audio playback',
+      androidNotificationChannelName: tr('Audio playback'),
       androidStopForegroundOnPause: false,
       androidNotificationIcon: 'drawable/ic_stat_music',
       androidBrowsableRootExtras: AndroidAutoHandler.rootExtras,
@@ -140,6 +140,10 @@ Future<void> main() async {
   }
 
   final prefs = await SharedPreferences.getInstance();
+  final languagePreference = LanguagePreference.parse(
+    prefs.getString(languagePreferenceKey),
+  );
+  await AppLanguage.apply(languagePreference);
   await AppSettingsNotifier.pinColorTheme(prefs);
   await CertificateTrust.instance.load(prefs);
   HttpOverrides.global = TrustedCertificateHttpOverrides(
@@ -148,8 +152,8 @@ Future<void> main() async {
 
   final container = ProviderContainer(
     overrides: [
-      activeSkinProvider.overrideWith(
-        (ref) => TvMode.isTv ? const TvSkin() : const ClassicSkin(),
+      languagePreferenceProvider.overrideWith(
+        (ref) => LanguagePreferenceNotifier(languagePreference),
       ),
       if (Platform.isIOS || Platform.isAndroid)
         pendingMediaPlayProvider.overrideWithValue(
@@ -256,7 +260,11 @@ Future<void> main() async {
     appRunner: () => runApp(
       UncontrolledProviderScope(
         container: container,
-        child: const App(),
+        child: App(
+          screenFactory: TvMode.isTv
+              ? const TvScreenFactory()
+              : const ScreenFactory(),
+        ),
       ),
     ),
   );

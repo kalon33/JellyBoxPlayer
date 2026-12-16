@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:jplayer/src/domain/providers/library_actions_provider.dart';
+import 'package:jplayer/src/data/params/params.dart';
+import 'package:jplayer/src/data/providers/media_server_client_provider.dart';
+import 'package:jplayer/src/domain/providers/current_user_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/labeled_text_field.dart';
@@ -22,7 +25,9 @@ class CreatePlaylistForm extends ConsumerStatefulWidget {
 }
 
 class _CreatePlaylistFormState extends ConsumerState<CreatePlaylistForm> {
-  final _nameController = TextEditingController(text: 'My new playlist');
+  final _nameController = TextEditingController(
+    text: tr('My new playlist'),
+  );
   var _isPublic = true;
   var _submitting = false;
   String? _error;
@@ -42,15 +47,21 @@ class _CreatePlaylistFormState extends ConsumerState<CreatePlaylistForm> {
     });
     try {
       await ref
-          .read(libraryActionsProvider)
-          .createPlaylist(name, isPublic: _isPublic);
+          .read(mediaServerClientProvider)
+          .createPlaylist(
+            PlaylistData(
+              name: name,
+              userId: ref.read(currentUserProvider)!.userId,
+              isPublic: _isPublic,
+            ),
+          );
       widget.onCreated?.call();
       if (mounted) Navigator.of(context).pop();
     } on Object {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'Could not create the playlist';
+        _error = context.tr('Could not create the playlist');
       });
     }
   }
@@ -65,11 +76,11 @@ class _CreatePlaylistFormState extends ConsumerState<CreatePlaylistForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const ModalFormHeader('New playlist'),
+          ModalFormHeader(context.tr('New playlist')),
           const SizedBox(height: 16),
           LabeledTextField(
             controller: _nameController,
-            placeholder: 'Playlist name',
+            placeholder: context.tr('Playlist name'),
             keyboardType: TextInputType.text,
             textInputAction: TextInputAction.done,
             autofocus: true,
@@ -87,13 +98,13 @@ class _CreatePlaylistFormState extends ConsumerState<CreatePlaylistForm> {
             alignment: AlignmentDirectional.centerStart,
             child: AppCheckbox(
               value: _isPublic,
-              label: const Text('Is public'),
+              label: Text(context.tr('Is public')),
               onChanged: (value) => setState(() => _isPublic = value),
             ),
           ),
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: 'Create playlist',
+            submitLabel: context.tr('Create playlist'),
             onSubmit: () => unawaited(_submit()),
             busy: _submitting,
           ),

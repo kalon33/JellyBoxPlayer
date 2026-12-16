@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 const searchCategories = [
   ItemList.albums,
@@ -17,11 +19,11 @@ int searchSongsPreviewLimit({required bool isMobile}) => isMobile ? 8 : 20;
 const soundSearchLabel = 'Sounds like';
 
 String searchCategoryLabel(ItemList category) => switch (category) {
-  ItemList.albums => 'Albums',
-  ItemList.artists => 'Artists',
-  ItemList.genres => 'Genres',
-  ItemList.playlists => 'Playlists',
-  ItemList.songs => 'Songs',
+  ItemList.albums => tr('Albums'),
+  ItemList.artists => tr('Artists'),
+  ItemList.genres => tr('Genres'),
+  ItemList.playlists => tr('Playlists'),
+  ItemList.songs => tr('Songs'),
 };
 
 void openSearchResult(
@@ -32,14 +34,26 @@ void openSearchResult(
 ) {
   switch (category) {
     case ItemList.albums:
-      context.open(AlbumDestination(item));
+      context.pushNamed(
+        branchAwareName(context, Routes.album),
+        extra: {'album': item},
+      );
     case ItemList.artists:
-      context.open(ArtistDestination(item));
+      context.pushNamed(
+        branchAwareName(context, Routes.artist),
+        extra: {'artist': item},
+      );
     case ItemList.playlists:
       ref.read(currentPlaylistProvider.notifier).setPlaylist(item);
-      context.open(PlaylistDestination(item));
+      context.pushNamed(
+        branchAwareName(context, Routes.playlist),
+        extra: {'playlist': item},
+      );
     case ItemList.genres:
-      context.open(GenreDestination(item));
+      context.pushNamed(
+        branchAwareName(context, Routes.genre),
+        extra: {'genre': item},
+      );
     case ItemList.songs:
       break;
   }

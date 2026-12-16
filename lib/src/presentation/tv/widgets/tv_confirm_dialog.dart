@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_button.dart';
 
@@ -56,7 +57,7 @@ class TvConfirmDialog extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TvButton(
-                  label: 'Cancel',
+                  label: context.tr('Cancel'),
                   autofocus: true,
                   onSelect: () => Navigator.of(context).pop(false),
                 ),

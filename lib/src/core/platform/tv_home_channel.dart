@@ -6,6 +6,7 @@ import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/data/services/artwork_cache.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 abstract final class TvHomeChannel {
   static const _channel = MethodChannel('jellybox/platform');
@@ -27,7 +28,7 @@ abstract final class TvHomeChannel {
     _published = signature;
     try {
       await _channel.invokeMethod<void>('publishHomeChannel', {
-        'title': 'Recently added',
+        'title': tr('Recently added'),
         'albums': [
           for (final album in latest)
             {

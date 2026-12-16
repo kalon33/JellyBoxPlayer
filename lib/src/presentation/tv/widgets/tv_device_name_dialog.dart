@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:jplayer/src/core/platform/device_name.dart';
+import 'package:jplayer/src/data/cloud/cloud_host_adapter.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_button.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_text_field.dart';
@@ -54,19 +55,22 @@ class _TvDeviceNameDialogState extends ConsumerState<TvDeviceNameDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Device name',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            Text(
+              context.tr('Device name'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Other devices see this name in the continuity device picker. '
-              'Leave it empty to use "${continuityDeviceName()}".',
+              context.tr(
+                'Other devices see this name in the continuity device picker. '
+                'Leave it empty to use "{name}".',
+                {'name': continuityDeviceName()},
+              ),
               style: TvTokens.body,
             ),
             const SizedBox(height: 20),
             TvTextField(
-              label: 'Name',
+              label: context.tr('Name'),
               controller: _name,
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.done,
@@ -78,12 +82,12 @@ class _TvDeviceNameDialogState extends ConsumerState<TvDeviceNameDialog> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TvButton(
-                  label: 'Cancel',
+                  label: context.tr('Cancel'),
                   onSelect: () => Navigator.of(context).pop(),
                 ),
                 const SizedBox(width: 10),
                 TvButton(
-                  label: 'Save',
+                  label: context.tr('Save'),
                   icon: Icons.check,
                   primary: true,
                   onSelect: _save,

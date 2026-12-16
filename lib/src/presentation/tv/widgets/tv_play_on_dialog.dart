@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/playback/output_controller.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
-import 'package:jplayer/src/presentation/shell/play_on.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_focusable.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_link_dialog.dart';
+import 'package:jplayer/src/presentation/widgets/playback_target_picker.dart';
 import 'package:optional_features/jellybox_cloud.dart';
 
 class TvPlayOnDialog extends ConsumerStatefulWidget {
@@ -53,15 +54,17 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
 
   String _subtitle(ConductorDevice device, CloudState cloud) {
     if (cloud.handingOffTo == device.id) {
-      return device.isOnline ? 'Connecting…' : 'Waking up…';
+      return context.tr(device.isOnline ? 'Connecting…' : 'Waking up…');
     }
-    if (_failed == device.id) return cloud.error ?? 'Could not take over';
+    if (_failed == device.id)
+      return cloud.error ?? context.tr('Could not take over');
     if (device.isRenderer && !ref.watch(remoteSessionOursProvider)) {
-      return 'Playing on a different server';
+      return context.tr('Playing on a different server');
     }
-    if (_onAnotherServer(device)) return 'Connected to a different server';
-    if (device.isRenderer) return 'Playing';
-    return device.isOnline ? 'Your device' : 'Asleep';
+    if (_onAnotherServer(device))
+      return context.tr('Connected to a different server');
+    if (device.isRenderer) return context.tr('Playing');
+    return context.tr(device.isOnline ? 'Your device' : 'Asleep');
   }
 
   @override
@@ -79,15 +82,18 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Play on',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+              Text(
+                context.tr('Play on'),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 14),
               _DeviceRow(
                 icon: Icons.tv_rounded,
-                title: 'This TV',
-                subtitle: onThisTv ? 'Playing' : null,
+                title: context.tr('This TV'),
+                subtitle: onThisTv ? context.tr('Playing') : null,
                 selected: onThisTv,
                 autofocus: onThisTv,
                 onSelect: onThisTv ? null : _playHere,
@@ -95,8 +101,8 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
               if (ref.watch(cloudAvailableProvider) && cloud.account == null)
                 _DeviceRow(
                   icon: Icons.cloud_off_outlined,
-                  title: 'Jellybox Link not connected',
-                  subtitle: 'Connect to play on your other devices',
+                  title: context.tr('Jellybox Link not connected'),
+                  subtitle: context.tr('Connect to play on your other devices'),
                   onSelect: () => unawaited(_connect()),
                 ),
               for (final device in cloud.targets)
@@ -115,10 +121,12 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
                       : () => unawaited(_handOffTo(device)),
                 ),
               if (cloud.account != null && cloud.targets.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(14, 4, 14, 8),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
                   child: Text(
-                    'No other devices are signed in to Jellybox Link.',
+                    context.tr(
+                      'No other devices are signed in to Jellybox Link.',
+                    ),
                     style: TvTokens.caption,
                   ),
                 ),

@@ -2,17 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jplayer/resources/resources.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/shell/pinned_items.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
-import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/anchored_dropdown.dart';
 import 'package:jplayer/src/presentation/widgets/circle_play_button.dart';
 import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/frosted_panel.dart';
 import 'package:jplayer/src/presentation/widgets/hover_zoom.dart';
+import 'package:jplayer/src/presentation/widgets/pinned_item_actions.dart';
+import 'package:jplayer/src/providers/color_scheme_provider.dart';
 import 'package:updatify_flutter/updatify_flutter.dart';
 
 const _columns = 3;
@@ -43,17 +45,19 @@ class _PinnedItemsButtonState extends ConsumerState<PinnedItemsButton> {
 
   void _openItem(LibraryItem item) {
     _dropdown.close();
-    final destination = switch (item.kind) {
-      ItemKind.album => AlbumDestination(item),
-      ItemKind.artist => ArtistDestination(item),
-      ItemKind.playlist => PlaylistDestination(item),
-      _ => null,
+    final (route, key) = switch (item.kind) {
+      ItemKind.album => (Routes.album, 'album'),
+      ItemKind.artist => (Routes.artist, 'artist'),
+      ItemKind.playlist => (Routes.playlist, 'playlist'),
+      _ => (null, ''),
     };
-    if (destination == null || !context.canOpen(destination)) return;
-    if (destination is PlaylistDestination) {
+    if (route == null) return;
+    if (item.kind == ItemKind.playlist) {
       ref.read(currentPlaylistProvider.notifier).setPlaylist(item);
     }
-    context.open(destination);
+    unawaited(
+      context.pushNamed(branchAwareName(context, route), extra: {key: item}),
+    );
   }
 
   Widget _panel(BuildContext context) {
@@ -98,7 +102,7 @@ class _PinnedItemsButtonState extends ConsumerState<PinnedItemsButton> {
       child: HoverZoom(
         builder: (context, hovered) => IconButton(
           onPressed: _dropdown.toggle,
-          tooltip: 'Pinned',
+          tooltip: context.tr('Pinned'),
           padding: EdgeInsets.zero,
           constraints: BoxConstraints.tight(Size.square(widget.tapSize)),
           style: IconButton.styleFrom(
@@ -173,8 +177,10 @@ class _PinnedGrid extends ConsumerWidget {
 
     if (pins.isEmpty) {
       return Text(
-        'Nothing pinned yet. Choose "Pin to home" in the '
-        'menu of an album, artist, playlist or song.',
+        context.tr(
+          'Nothing pinned yet. Choose "Pin to home" in the '
+          'menu of an album, artist, playlist or song.',
+        ),
         style: TextStyle(
           fontSize: 13,
           color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
@@ -234,7 +240,7 @@ class _PinnedCardState extends ConsumerState<_PinnedCard> {
   Future<LibraryItem?> _resolve(ScaffoldMessengerState? messenger) async {
     setState(() => _isLoading = true);
     try {
-      return await resolvePinnedItem(ref, _pin, notify: _snackBars(messenger));
+      return await resolvePinnedItem(ref, _pin, messenger: messenger);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -253,7 +259,7 @@ class _PinnedCardState extends ConsumerState<_PinnedCard> {
     final messenger = _messenger;
     final item = await _resolve(messenger);
     if (item == null) return;
-    await playResolvedPinnedItem(ref, item, notify: _snackBars(messenger));
+    await playResolvedPinnedItem(ref, item, messenger: messenger);
   }
 
   void _showMenu() {
@@ -265,13 +271,13 @@ class _PinnedCardState extends ConsumerState<_PinnedCard> {
           ContextMenuAction(
             entry: ContextMenuEntry.play,
             icon: const Icon(Icons.play_arrow),
-            label: const Text('Play'),
+            label: Text(context.tr('Play')),
             run: _play,
           ),
           ContextMenuAction(
             entry: ContextMenuEntry.pin,
             icon: const Icon(Icons.push_pin_outlined),
-            label: const Text('Unpin from home'),
+            label: Text(context.tr('Unpin from home')),
             run: () => pins.unpin(_pin.itemId),
           ),
         ],
@@ -354,6 +360,3 @@ class _PinnedCardState extends ConsumerState<_PinnedCard> {
     );
   }
 }
-
-void Function(String message) _snackBars(ScaffoldMessengerState? messenger) =>
-    (message) => messenger?.showSnackBar(SnackBar(content: Text(message)));

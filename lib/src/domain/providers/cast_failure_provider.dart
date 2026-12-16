@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 class CastFailure {
@@ -16,16 +17,23 @@ class CastFailure {
 
   String get message {
     if (trackByTrack) {
-      return '$deviceName did not take the whole queue, so this device sends '
-          'it one song at a time. Playback may stop when the phone locks.';
+      return tr(
+        '{device} did not take the whole queue, so this device sends it one song at a time. Playback may stop when the phone locks.',
+        {'device': deviceName},
+      );
     }
     if (takenOver) {
-      return '$deviceName is now playing something else — switched back to '
-          'this device.';
+      return tr(
+        '{device} is now playing something else — switched back to this device.',
+        {'device': deviceName},
+      );
     }
-    return 'Unable to cast to $deviceName — switched back to this device.'
-        '${reported ? ' An error report was submitted and Alex will look into '
-                  'whether this device can be supported.' : ''}';
+    final base = tr(
+      'Unable to cast to {device} — switched back to this device.',
+      {'device': deviceName},
+    );
+    if (!reported) return base;
+    return '$base ${tr('An error report was submitted and Alex will look into whether this device can be supported.')}';
   }
 }
 

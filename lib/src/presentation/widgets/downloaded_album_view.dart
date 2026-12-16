@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 
 @visibleForTesting
@@ -67,7 +68,7 @@ class DownloadedPlaylistView extends StatelessWidget {
   Widget build(BuildContext context) => DownloadedItemView(
     item: playlist.item,
     sizeInBytes: playlist.sizeInBytes,
-    subtitlePrefix: 'Playlist',
+    subtitlePrefix: context.tr('Playlist'),
     onTap: (onTap != null) ? () => onTap!.call(playlist) : null,
     onDelete: (onDelete != null) ? () => onDelete!.call(playlist) : null,
     onPlayPressed: (onPlayPressed != null)
@@ -111,7 +112,7 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
         key: widget.testKeys?.confirmationDialog,
         title: Text.rich(
           TextSpan(
-            text: 'Delete ',
+            text: context.tr('Delete '),
             children: [
               TextSpan(
                 text: '"${widget.item.name}"',
@@ -119,7 +120,7 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const TextSpan(text: '?'),
+              TextSpan(text: context.tr('?')),
             ],
           ),
           textAlign: TextAlign.center,
@@ -127,12 +128,12 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
         actions: [
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('No'),
+            child: Text(context.tr('No')),
           ),
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(true),
             isDestructiveAction: true,
-            child: const Text('Yes'),
+            child: Text(context.tr('Yes')),
           ),
         ],
       ),
@@ -142,7 +143,13 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
       setState(() => _isBusy = true);
       await widget.onDelete?.call();
       messenger?.showSnackBar(
-        SnackBar(content: Text('Removed "${widget.item.name}" from downloads')),
+        SnackBar(
+          content: Text(
+            context.tr('Removed "{name}" from downloads', {
+              'name': widget.item.name,
+            }),
+          ),
+        ),
       );
       _isBusy = false;
       if (mounted) setState(() {});
@@ -189,7 +196,7 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
             minimumSize: WidgetStatePropertyAll(Size.zero),
             visualDensity: VisualDensity.compact,
           ),
-          tooltip: 'Remove download',
+          tooltip: context.tr('Remove download'),
           iconSize: 20,
           icon: const Icon(JPlayer.trash_2),
         ),

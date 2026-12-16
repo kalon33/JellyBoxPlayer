@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/presentation/shell/item_actions.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_focusable.dart';
+import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 
 const tvContextMenuEntries = <ContextMenuEntry>{
   ContextMenuEntry.play,
@@ -14,13 +14,6 @@ const tvContextMenuEntries = <ContextMenuEntry>{
   ContextMenuEntry.goToAlbum,
 };
 
-const tvItemDialogs = ItemActionDialogs(notifier: _snackBars);
-
-void Function(String message) _snackBars(BuildContext context) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  return (message) => messenger?.showSnackBar(SnackBar(content: Text(message)));
-}
-
 Future<void> showTvItemOptions(
   BuildContext context,
   WidgetRef ref,
@@ -29,18 +22,17 @@ Future<void> showTvItemOptions(
   Future<void> Function(LibraryItem item)? onLike,
   bool finishedListening = false,
 }) async {
-  final actions = itemActions(
+  final actions = contextMenuActions(
     context,
     ref,
     item,
     scope: scope,
     onLike: onLike,
     finishedListening: finishedListening,
-    dialogs: tvItemDialogs,
   ).where((a) => tvContextMenuEntries.contains(a.entry) && a.run != null);
   if (actions.isEmpty) return;
 
-  final chosen = await showDialog<ItemAction>(
+  final chosen = await showDialog<ContextMenuAction>(
     context: context,
     builder: (context) => TvOptionsDialog(
       title: item.name,
@@ -61,7 +53,7 @@ class TvOptionsDialog extends StatelessWidget {
 
   final String title;
   final String? subtitle;
-  final List<ItemAction> actions;
+  final List<ContextMenuAction> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -93,11 +85,8 @@ class TvOptionsDialog extends StatelessWidget {
               const SizedBox(height: 14),
               for (final (index, action) in actions.indexed)
                 TvOptionRow(
-                  icon: switch (action.icon) {
-                    ItemGlyph(:final icon) => Icon(icon),
-                    ItemSvg() => const Icon(Icons.explore_outlined),
-                  },
-                  label: Text(action.label),
+                  icon: action.icon,
+                  label: action.label,
                   autofocus: index == 0,
                   onSelect: () => Navigator.of(context).pop(action),
                 ),

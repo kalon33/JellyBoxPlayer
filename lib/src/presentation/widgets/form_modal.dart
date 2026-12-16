@@ -1,10 +1,49 @@
 import 'package:flutter/material.dart';
-import 'package:jplayer/src/presentation/shell/dismiss_on_escape.dart';
+import 'package:flutter/services.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 
-export 'package:jplayer/src/presentation/shell/dismiss_on_escape.dart';
+Widget dismissOnEscape(BuildContext context, Widget child) =>
+    _DismissOnEscape(child: child);
+
+class _DismissOnEscape extends StatefulWidget {
+  const _DismissOnEscape({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DismissOnEscape> createState() => _DismissOnEscapeState();
+}
+
+class _DismissOnEscapeState extends State<_DismissOnEscape> {
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_onKey);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    super.dispose();
+  }
+
+  bool _onKey(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        !mounted ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return false;
+    }
+    Navigator.of(context).pop();
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
 
 Future<T?> showAppDialog<T>(
   BuildContext context, {
@@ -82,7 +121,7 @@ class ModalFormHeader extends StatelessWidget {
         ),
         HoverIconButton(
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Close',
+          tooltip: context.tr('Close'),
           color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
           hoverColor: theme.colorScheme.onPrimary,
           iconSize: 24,
@@ -126,7 +165,7 @@ class ModalFormActions extends StatelessWidget {
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
         style: buttonStyle(context),
-        child: const Text('Cancel'),
+        child: Text(context.tr('Cancel')),
       ),
       TextButton(
         onPressed: busy ? null : onSubmit,

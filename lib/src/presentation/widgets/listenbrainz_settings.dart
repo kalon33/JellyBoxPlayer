@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_service.dart';
 import 'package:jplayer/src/domain/providers/listenbrainz_account_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/listenbrainz_connect_form.dart';
 
@@ -42,7 +43,7 @@ class ListenBrainzSettings extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(left: 12),
             child: Text(
-              'Connected as ${account.userName}',
+              context.tr('Connected as {name}', {'name': account.userName}),
               style: TextStyle(color: muted),
             ),
           ),
@@ -52,7 +53,7 @@ class ListenBrainzSettings extends ConsumerWidget {
               ref.read(provider.notifier).disconnect(),
             ),
             style: _buttonStyle,
-            child: const Text('Disconnect'),
+            child: Text(context.tr('Disconnect')),
           ),
         ],
       ),
@@ -80,7 +81,9 @@ class ListenBrainzSettings extends ConsumerWidget {
                 : () => _openConnectForm(context),
             style: _buttonStyle,
             icon: const Icon(Icons.link),
-            label: Text('Connect ${service.name}'),
+            label: Text(
+              context.tr('Connect {service}', {'service': service.name}),
+            ),
           ),
         ],
       ),

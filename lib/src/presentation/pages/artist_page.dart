@@ -3,18 +3,22 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
+import 'package:jplayer/src/data/backend/library_query.dart';
 import 'package:jplayer/src/data/backend/stream_source.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/data/providers/providers.dart';
 import 'package:jplayer/src/domain/providers/catalog_provider.dart';
-import 'package:jplayer/src/domain/providers/server_capabilities_provider.dart';
-import 'package:jplayer/src/presentation/shell/artist_data.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
-import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
+import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/domain/providers/fanart_provider.dart';
+import 'package:jplayer/src/domain/providers/set_playback_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
+import 'package:jplayer/src/providers/color_scheme_provider.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 
@@ -34,13 +38,16 @@ class ArtistPage extends ConsumerStatefulWidget {
   ConsumerState<ArtistPage> createState() => _ArtistPageState();
 }
 
-class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
+class _ArtistPageState extends ConsumerState<ArtistPage> {
   final _scrollController = ScrollController();
   final GlobalKey _titleKey = GlobalKey(debugLabel: 'title');
   late final _titleFade = ScrollTitleFade(
     controller: _scrollController,
     titleKey: _titleKey,
   );
+  List<LibraryItem> _albums = [];
+  List<LibraryItem> _appearsOn = [];
+  List<LibraryItem> _topSongs = const [];
   var _showAllTopSongs = false;
   var _showFullBio = false;
   final GlobalKey _bioExcerptKey = GlobalKey(debugLabel: 'bio-excerpt');
@@ -49,23 +56,85 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
   var _bioBesideAvatar = 0.0;
   final GlobalKey _headerKey = GlobalKey(debugLabel: 'header');
   var _headerVisibleHeight = 0.0;
-  @override
-  LibraryItem get artist => widget.artist;
-
-  @override
-  void notify(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
-  }
+  late LibraryItem _artist = widget.artist;
+  late int _rating = widget.artist.userData.rating;
 
   late Size _screenSize;
   late ThemeData _theme;
   late DeviceType _device;
 
+  @override
+  void initState() {
+    super.initState();
+    _getAlbums();
+    _getAppearsOn();
+    _getTopSongs();
+    _refreshArtist();
+  }
+
+  Future<void> _getTopSongs() async {
+    if (ref.read(settingProvider(AppSetting.artistPopularHidden))) return;
+    final List<LibraryItem> songs;
+    try {
+      songs = await ref
+          .read(mediaServerClientProvider)
+          .getTopSongs(widget.artist);
+    } on Object {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _topSongs = songs);
+  }
+
+  void _onTopSongUpdated(LibraryItem updated) {
+    setState(() {
+      _topSongs = [
+        for (final song in _topSongs)
+          if (song.id == updated.id) updated else song,
+      ];
+    });
+  }
+
   void _onSeeMorePressed() =>
       setState(() => _showAllTopSongs = !_showAllTopSongs);
+
+  Future<void> _refreshArtist() async {
+    final LibraryItem fresh;
+    try {
+      fresh = await ref
+          .read(mediaServerClientProvider)
+          .getItem(widget.artist.id, kind: ItemKind.artist);
+    } on Object {
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _rating = fresh.userData.rating;
+      if (fresh.overview != null) _artist = fresh;
+    });
+  }
+
+  Future<void> _onRateArtist(int rating) async {
+    if (ref.read(isOfflineProvider)) {
+      _showOfflineSnackBar();
+      return;
+    }
+    final previous = _rating;
+    setState(() => _rating = rating);
+    try {
+      await rateItem(ref, widget.artist, rating);
+    } on Object {
+      if (mounted) setState(() => _rating = previous);
+      _showOfflineSnackBar();
+    }
+  }
+
+  void _showOfflineSnackBar() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.tr('Not available offline'))),
+    );
+  }
 
   Widget _ratingStars({
     required double size,
@@ -76,14 +145,97 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     return Padding(
       padding: padding,
       child: RatingStars(
-        rating: rating,
+        rating: _rating,
         size: size,
         spacing: spacing,
         color: _theme.colorScheme.primary,
         emptyColor: _theme.colorScheme.onPrimary.withValues(alpha: 0.35),
-        onChanged: ref.watch(isOfflineProvider) ? null : onRateArtist,
+        onChanged: ref.watch(isOfflineProvider) ? null : _onRateArtist,
       ),
     );
+  }
+
+  Future<void> _onAlbumLikePressed(LibraryItem album) async {
+    final updated = await toggleFavourite(ref, album);
+    if (!mounted) return;
+    LibraryItem replace(LibraryItem item) =>
+        item.id == updated.id ? updated : item;
+    setState(() {
+      _albums = _albums.map(replace).toList();
+      _appearsOn = _appearsOn.map(replace).toList();
+    });
+  }
+
+  Future<void> _getAppearsOn() async {
+    final resp = await ref
+        .read(mediaServerClientProvider)
+        .getAlbums(
+          LibraryQuery(
+            sort: ItemSort.releaseDate,
+            direction: SortDirection.descending,
+            appearsOnArtistId: widget.artist.id,
+          ),
+        );
+    setState(() {
+      _appearsOn = resp.items;
+    });
+  }
+
+  Future<void> _getAlbums() async {
+    final resp = await ref
+        .read(mediaServerClientProvider)
+        .getAlbums(
+          LibraryQuery(
+            sort: ItemSort.releaseDate,
+            direction: SortDirection.descending,
+            artistIds: [widget.artist.id],
+          ),
+        );
+    setState(() {
+      _albums = resp.items;
+    });
+  }
+
+  Future<void> _onAlbumPlayPressed(LibraryItem album) => _playSet(
+    album,
+    () => ref.read(setPlaybackProvider.notifier).playAlbum(album),
+  );
+
+  Future<void> _onArtistPlayPressed() => _playSet(
+    widget.artist,
+    () => ref.read(setPlaybackProvider.notifier).playArtist(widget.artist),
+  );
+
+  Future<void> _playSet(
+    LibraryItem setItem,
+    Future<SetPlaybackResult> Function() play,
+  ) async {
+    try {
+      final result = await play();
+      if (result == SetPlaybackResult.empty && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Nothing to play in "{name}"', {
+                'name': setItem.name,
+              }),
+            ),
+          ),
+        );
+      }
+    } on Object catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Could not start playing "{name}"', {
+                'name': setItem.name,
+              }),
+            ),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -148,7 +300,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
       backgroundColor: base,
       barOpacity: _titleFade,
       navigationBar: header.navigationBar,
-      background: backdropUri == null
+      background: _backdropUri == null
           ? null
           : LayoutBuilder(
               builder: (context, constraints) {
@@ -162,14 +314,14 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
             ),
       slivers: [
         ?header.sliver,
-        if (_device.isMobile && _showFullBio && details.overview != null)
-          _mobileHeaderWithBio(details.overview!)
+        if (_device.isMobile && _showFullBio && _artist.overview != null)
+          _mobileHeaderWithBio(_artist.overview!)
         else ...[
           _headerBody(),
           if (_showFullBio)
-            if (details.overview case final overview?) _fullBio(overview),
+            if (_artist.overview case final overview?) _fullBio(overview),
         ],
-        if (!popularHidden)
+        if (!ref.watch(settingProvider(AppSetting.artistPopularHidden)))
           if (_device.isMobile) ..._topSongsWidgets() else _popularAndNewest(),
         ..._albumsWidgets(),
       ],
@@ -226,7 +378,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
             spacing: 2,
             padding: const EdgeInsets.only(top: 4),
           ),
-        if (details.overview case final overview?)
+        if (_artist.overview case final overview?)
           if (!_showFullBio)
             KeyedSubtree(key: _bioExcerptKey, child: _bioExcerpt(overview))
           else
@@ -312,19 +464,37 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     super.dispose();
   }
 
+  Uri? get _backdropUri =>
+      _fanartBackground ??
+      ref
+          .read(imageServiceProvider)
+          .itemUri(widget.artist, kind: ImageKind.backdrop);
+
   Color? get _tint {
     if (!ref.watch(settingProvider(AppSetting.albumArtTint))) return null;
-    final backdrop = backdropUri;
+    final backdrop = _backdropUri;
     if (backdrop == null) return null;
     final color = ref.watch(artworkEdgeColorProvider(backdrop)).valueOrNull;
     if (color == null) return null;
     return AppColors.from(context).coverTint(color);
   }
 
+  Uri? get _fanartBackground {
+    if (!ref.watch(fanartArtistBackgroundsProvider)) return null;
+    final id = fanartArtistId(_artist);
+    if (id == null) return null;
+    return ref
+        .watch(fanartArtistImagesProvider(id))
+        .valueOrNull
+        ?.backgrounds
+        .firstOrNull
+        ?.uri;
+  }
+
   Widget _hero(Color base, double width, double height) {
     final images = ref.read(imageServiceProvider);
     final server = images.itemUri(widget.artist, kind: ImageKind.backdrop);
-    final fanart = fanartBackground;
+    final fanart = _fanartBackground;
     return Container(
       color: base,
       foregroundDecoration: BoxDecoration(
@@ -418,7 +588,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
               overflow: TextOverflow.ellipsis,
               style: _bioStyle,
             ),
-            if (overflows) _bioToggle('Read more'),
+            if (overflows) _bioToggle(context.tr('Read more')),
           ],
         ),
       );
@@ -436,7 +606,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (text.isNotEmpty) SelectableText(text, style: _bioStyle),
-          _bioToggle('Read less'),
+          _bioToggle(context.tr('Read less')),
         ],
       ),
     ),
@@ -486,15 +656,15 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
   );
 
   Widget _barPlayButton() => HoverPlayButton(
-    isLoading: isPlayLoading,
-    onPressed: onArtistPlayPressed,
+    isLoading: ref.watch(setPlaybackProvider) == widget.artist.id,
+    onPressed: _onArtistPlayPressed,
   );
 
   Widget _playButton() => SizedBox(
     height: ArtistHeaderBody.titleRowHeight,
     child: PlayButton(
-      isLoading: isPlayLoading,
-      onPressed: onArtistPlayPressed,
+      isLoading: ref.watch(setPlaybackProvider) == widget.artist.id,
+      onPressed: _onArtistPlayPressed,
     ),
   );
 
@@ -507,7 +677,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
         alignment: Alignment.topCenter,
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 350),
-          child: topSongs.isEmpty
+          child: _topSongs.isEmpty
               ? const SizedBox(width: double.infinity)
               : Row(
                   key: const ValueKey('popular'),
@@ -529,25 +699,25 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading(
-          label: 'Popular',
+        SectionHeading(
+          label: context.tr('Popular'),
           fontSize: 24,
           padding: EdgeInsets.only(top: 8),
         ),
         SongListSliver(
-          songs: topSongs,
+          songs: _topSongs,
           limit: _showAllTopSongs ? null : _topSongsPreview,
           edgePadding: 0,
           showPosition: true,
           showCover: true,
           asColumn: true,
-          onItemUpdated: onTopSongUpdated,
+          onItemUpdated: _onTopSongUpdated,
         ),
-        if (topSongs.length > _topSongsPreview)
+        if (_topSongs.length > _topSongsPreview)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: HoverTextButton(
-              label: _showAllTopSongs ? 'See less' : 'See more',
+              label: context.tr(_showAllTopSongs ? 'See less' : 'See more'),
               onPressed: _onSeeMorePressed,
               fontSize: 15,
             ),
@@ -562,8 +732,8 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeading(
-          label: 'Newest release',
+        SectionHeading(
+          label: context.tr('Newest release'),
           fontSize: 24,
           padding: EdgeInsets.only(top: 8),
         ),
@@ -580,38 +750,47 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
   }
 
   Widget? _newestReleaseCard() {
-    final owned = albums.firstOrNull;
-    final missing = newestMissingAlbum;
+    final owned = _albums.firstOrNull;
+    final missing = _newestMissingAlbum;
     if (missing != null &&
         (owned?.productionYear == null ||
             missing.releaseDate!.year > owned!.productionYear!)) {
       return CatalogAlbumCard(
         album: missing,
         muted: true,
-        subtitle: 'Not in your library',
-        onTap: () => context.open(CatalogAlbumDestination(missing)),
+        subtitle: context.tr('Not in your library'),
+        onTap: () => context.pushNamed(
+          branchAwareName(context, Routes.catalogAlbum),
+          extra: {'album': missing},
+        ),
       );
     }
     return owned == null ? null : _albumCard(owned);
   }
 
-  List<Widget> _topSongsWidgets() {
-    if (topSongs.isEmpty) return const [];
+  CatalogAlbum? get _newestMissingAlbum {
+    if (!_discoveryEnabled) return null;
+    final albums = ref.watch(missingAlbumsProvider(_catalogKey)).valueOrNull;
+    return albums?.where((album) => album.releaseDate != null).firstOrNull;
+  }
 
-    final canExpand = topSongs.length > _topSongsPreview;
+  List<Widget> _topSongsWidgets() {
+    if (_topSongs.isEmpty) return const [];
+
+    final canExpand = _topSongs.length > _topSongsPreview;
     final songs = SongListSliver(
-      songs: topSongs,
+      songs: _topSongs,
       limit: _showAllTopSongs ? null : _topSongsPreview,
       edgePadding: _device.isMobile ? 16 : _horizontalPadding,
       showPosition: true,
       showCover: true,
       asColumn: _device.isMobile,
-      onItemUpdated: onTopSongUpdated,
+      onItemUpdated: _onTopSongUpdated,
     );
 
     if (!_device.isMobile) {
       return [
-        _sectionHeading('Popular'),
+        _sectionHeading(context.tr('Popular')),
         songs,
         if (canExpand)
           SliverToBoxAdapter(
@@ -620,7 +799,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: HoverTextButton(
-                  label: _showAllTopSongs ? 'See less' : 'See more',
+                  label: context.tr(_showAllTopSongs ? 'See less' : 'See more'),
                   onPressed: _onSeeMorePressed,
                   fontSize: 15,
                 ),
@@ -631,7 +810,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     }
 
     return [
-      _sectionHeading('Popular'),
+      _sectionHeading(context.tr('Popular')),
       SliverToBoxAdapter(child: songs),
       if (canExpand) SliverToBoxAdapter(child: _seeMoreButton()),
     ];
@@ -641,7 +820,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     height: _seeMoreHeight,
     child: Center(
       child: HoverTextButton(
-        label: _showAllTopSongs ? 'See less' : 'See more',
+        label: context.tr(_showAllTopSongs ? 'See less' : 'See more'),
         onPressed: _onSeeMorePressed,
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
       ),
@@ -661,23 +840,30 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
 
   List<Widget> _albumsWidgets() {
     return [
-      for (final section in releaseTypeSections(albums)) ...[
+      for (final section in releaseTypeSections(_albums)) ...[
         _sectionHeading(section.label),
         _albumGrid(section.albums),
       ],
-      if (appearsOn.isNotEmpty) _sectionHeading('Appears On'),
-      _albumGrid(appearsOn, showType: true),
+      if (_appearsOn.isNotEmpty) _sectionHeading(context.tr('Appears On')),
+      _albumGrid(_appearsOn, showType: true),
       ..._missingAlbumsWidgets(),
       SliverToBoxAdapter(
         child: SimilarArtistsRow(
-          artists: ref.watch(similarArtistsProvider(catalogKey)),
+          artists: ref.watch(similarArtistsProvider(_catalogKey)),
           device: _device,
           horizontalPadding: _device.isMobile ? 16 : _horizontalPadding,
-          showPlaceholder: discoveryEnabled,
+          showPlaceholder: _discoveryEnabled,
         ),
       ),
     ];
   }
+
+  LibraryArtistKey get _catalogKey => (
+    artistId: widget.artist.id,
+    name: widget.artist.name,
+  );
+
+  bool get _discoveryEnabled => ref.watch(catalogSourcesProvider).isNotEmpty;
 
   bool get _albumsAsRows =>
       ref.watch(artistAlbumLayoutProvider) == BrowseLayout.rows;
@@ -717,22 +903,23 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
       edgePadding: _device.isMobile ? 16 : _horizontalPadding,
       optionsBuilder: (context) => _albumOptions(context, album),
       onTap: _onAlbumTap,
-      onPlayPressed: onAlbumPlayPressed,
+      onPlayPressed: _onAlbumPlayPressed,
     );
   }
 
   String? _albumLength(Duration duration) {
     final minutes = (duration.inSeconds / 60).round();
     if (minutes == 0) return null;
-    if (minutes < 60) return '$minutes min';
+    if (minutes < 60) return tr('{n} min', {'n': minutes});
     final rest = minutes % 60;
-    return rest == 0 ? '${minutes ~/ 60} h' : '${minutes ~/ 60} h $rest min';
+    return rest == 0
+        ? tr('{h} h', {'h': minutes ~/ 60})
+        : tr('{h} h {m} min', {'h': minutes ~/ 60, 'm': rest});
   }
 
   String? _songCount(int? count) => switch (count) {
     null || 0 => null,
-    1 => '1 song',
-    _ => '$count songs',
+    _ => trn(count, '{count} song', '{count} songs'),
   };
 
   List<ContextMenuAction> _albumOptions(
@@ -743,10 +930,13 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     ref,
     album,
     scope: ContextMenuScope.browse,
-    onLike: onAlbumLikePressed,
+    onLike: _onAlbumLikePressed,
   );
 
-  void _onAlbumTap(LibraryItem album) => context.open(AlbumDestination(album));
+  void _onAlbumTap(LibraryItem album) => context.pushNamed(
+    branchAwareName(context, Routes.album),
+    extra: {'album': album, 'artist': widget.artist},
+  );
 
   Widget _albumCard(LibraryItem album) => AlbumView(
     showArtist: false,
@@ -755,7 +945,7 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     alignTextStart: true,
     optionsBuilder: (context) => _albumOptions(context, album),
     onTap: _onAlbumTap,
-    onPlayPressed: onAlbumPlayPressed,
+    onPlayPressed: _onAlbumPlayPressed,
     mainTextStyle: TextStyle(fontSize: _device.isMobile ? 16 : 14),
     subTextStyle: const TextStyle(fontSize: 14),
   );
@@ -778,8 +968,8 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
   double get _albumTileAspectRatio => _device.isMobile ? 175 / 225 : 120 / 163;
 
   List<Widget> _missingAlbumsWidgets() {
-    if (!discoveryEnabled) return const [];
-    final missing = ref.watch(missingAlbumsProvider(catalogKey));
+    if (!_discoveryEnabled) return const [];
+    final missing = ref.watch(missingAlbumsProvider(_catalogKey));
     if (missing.isLoading) {
       return [
         SliverToBoxAdapter(
@@ -811,10 +1001,12 @@ class _ArtistPageState extends ConsumerState<ArtistPage> with ArtistData {
     }
     final albums = missing.valueOrNull ?? const <CatalogAlbum>[];
     if (albums.isEmpty) return const [];
-    void open(CatalogAlbum album) =>
-        context.open(CatalogAlbumDestination(album));
+    void open(CatalogAlbum album) => context.pushNamed(
+      branchAwareName(context, Routes.catalogAlbum),
+      extra: {'album': album},
+    );
     return [
-      _sectionHeading('Not in your library'),
+      _sectionHeading(context.tr('Not in your library')),
       if (_albumsAsRows)
         SliverPadding(
           padding: const EdgeInsets.symmetric(vertical: 8),

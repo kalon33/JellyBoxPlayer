@@ -6,13 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jplayer/resources/resources.dart';
-import 'package:jplayer/src/core/network/server_url.dart';
 import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/data/params/params.dart';
-import 'package:jplayer/src/domain/models/account/server_account.dart';
-import 'package:jplayer/src/domain/providers/certificate_trust_provider.dart';
+import 'package:jplayer/src/data/providers/providers.dart';
+import 'package:jplayer/src/data/services/server_probe_service.dart';
+import 'package:jplayer/src/data/storages/account_store.dart';
 import 'package:jplayer/src/domain/providers/discovered_servers_provider.dart';
-import 'package:jplayer/src/domain/providers/server_probe_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
 import 'package:jplayer/src/presentation/tv/pages/tv_login_view.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
@@ -243,7 +243,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
 
     final serverUrl = _effectiveServerUrl;
     if (serverUrl.isEmpty) {
-      setState(() => error = 'Server URL is required');
+      setState(() => error = context.tr('Server URL is required'));
       return;
     }
 
@@ -285,7 +285,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
     );
     if (credentials.serverUrl.isEmpty || credentials.username.isEmpty) {
       setState(() {
-        error = 'Server URL and login are required';
+        error = context.tr('Server URL and login are required');
         _submitting = false;
       });
       return;
@@ -294,9 +294,10 @@ class LoginPageState extends ConsumerState<LoginPage> {
     final serverUri = Uri.tryParse(credentials.serverUrl);
     if (serverUri == null || !serverUri.isAbsolute || serverUri.host.isEmpty) {
       setState(() {
-        error =
-            'Server URL is invalid. Try something like 192.168.1.10:8096 or '
-            'jellyfin.example.com';
+        error = context.tr(
+          'Server URL is invalid. Try something like 192.168.1.10:8096 or '
+          'jellyfin.example.com',
+        );
         _submitting = false;
       });
       return;
@@ -416,14 +417,14 @@ class LoginPageState extends ConsumerState<LoginPage> {
                       if (widget.addingServer) ...[
                         const SizedBox(height: 12),
                         UnderlineTextButton(
-                          label: 'Cancel',
+                          label: context.tr('Cancel'),
                           onPressed: context.pop,
                         ),
                       ] else ...[
                         ?_savedServers(),
                         const SizedBox(height: 40),
                         ColorThemePicker(
-                          label: 'Pick your colors',
+                          label: context.tr('Pick your colors'),
                           centered: true,
                           scrollable: DeviceType.fromScreenSize(
                             MediaQuery.sizeOf(context),
@@ -538,14 +539,14 @@ class LoginPageState extends ConsumerState<LoginPage> {
       : null;
 
   Widget _loginField() => LabeledTextField(
-    label: 'Login',
+    label: context.tr('Login'),
     keyboardType: TextInputType.text,
     controller: _emailInputController,
     textInputAction: TextInputAction.next,
   );
 
   Widget _passwordField() => LabeledTextField(
-    label: 'Password',
+    label: context.tr('Password'),
     controller: _passwordInputController,
     obscureText: true,
     keyboardType: TextInputType.visiblePassword,
@@ -562,7 +563,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
       foregroundColor: Theme.of(context).colorScheme.onPrimary,
     ),
     child: Text(
-      'Quick Connect',
+      context.tr('Quick Connect'),
       style: TextStyle(
         fontFamily: FontFamily.inter,
         fontSize: 12,
@@ -576,8 +577,8 @@ class LoginPageState extends ConsumerState<LoginPage> {
 
   Widget _signInButton() => ShadowedButton(
     onPressed: _submitting ? null : signIn,
-    child: const Text(
-      'Sign in',
+    child: Text(
+      context.tr('Sign in'),
       style: TextStyle(
         fontFamily: FontFamily.inter,
         fontSize: 16,

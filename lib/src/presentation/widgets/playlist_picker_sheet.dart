@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
@@ -41,14 +42,14 @@ class PlaylistPickerSheet extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Text(
-                'Add to playlist',
+              Text(
+                context.tr('Add to playlist'),
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               HoverIconButton(
                 icon: const Icon(Icons.close),
-                tooltip: 'Close',
+                tooltip: context.tr('Close'),
                 iconSize: 24,
                 onPressed: () => Navigator.pop(context),
               ),
@@ -59,9 +60,9 @@ class PlaylistPickerSheet extends ConsumerWidget {
             key: formKey,
             child: DropdownButtonFormField<LibraryItem>(
               onSaved: (value) => Navigator.of(context).pop(value),
-              hint: const Text(
-                'Select a playlist',
-                style: TextStyle(fontSize: 14),
+              hint: Text(
+                context.tr('Select a playlist'),
+                style: const TextStyle(fontSize: 14),
               ),
               onChanged: (_) {},
               items: data.value?.items
@@ -94,7 +95,7 @@ class PlaylistPickerSheet extends ConsumerWidget {
                       formKey.currentState!.save();
                     }
                   },
-                  child: const Text('Add to playlist'),
+                  child: Text(context.tr('Add to playlist')),
                 ),
               ],
             ),

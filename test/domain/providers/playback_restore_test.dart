@@ -673,8 +673,7 @@ void main() {
       );
     }
 
-    test('- re-attaches to a renderer still playing the saved queue',
-        () async {
+    test('- re-attaches to a renderer still playing the saved queue', () async {
       await saveQueue();
       rendererPlays('b');
       final container = containerWith(
@@ -704,8 +703,7 @@ void main() {
       ).called(1);
     });
 
-    test('- follows the renderer past the track the snapshot saved',
-        () async {
+    test('- follows the renderer past the track the snapshot saved', () async {
       await saveQueue();
       rendererPlays('c', position: const Duration(seconds: 5));
       final container = containerWith(

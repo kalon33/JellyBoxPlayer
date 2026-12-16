@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/server_accounts.dart';
 import 'package:jplayer/src/providers/accounts_provider.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
@@ -29,7 +30,7 @@ class OfflineBanner extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Offline — only downloads are available',
+                    context.tr('Offline — only downloads are available'),
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.2,
@@ -44,7 +45,7 @@ class OfflineBanner extends ConsumerWidget {
                       mouseCursor: WidgetStateMouseCursor.clickable,
                       onTap: () => unawaited(showServerSwitcher(context)),
                       child: Text(
-                        'Switch server',
+                        context.tr('Switch server'),
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.2,
@@ -55,7 +56,7 @@ class OfflineBanner extends ConsumerWidget {
                     ),
                   ),
                 Text(
-                  'Retry',
+                  context.tr('Retry'),
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.2,

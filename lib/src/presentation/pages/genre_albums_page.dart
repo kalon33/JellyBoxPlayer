@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/shell/genre_data.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
@@ -18,8 +18,7 @@ class GenreAlbumsPage extends ConsumerStatefulWidget {
   ConsumerState<GenreAlbumsPage> createState() => _GenreAlbumsPageState();
 }
 
-class _GenreAlbumsPageState extends ConsumerState<GenreAlbumsPage>
-    with GenreData {
+class _GenreAlbumsPageState extends ConsumerState<GenreAlbumsPage> {
   late ThemeData _theme;
   late DeviceType _device;
 
@@ -31,19 +30,44 @@ class _GenreAlbumsPageState extends ConsumerState<GenreAlbumsPage>
         childAspectRatio: 175 / 215.7,
       );
 
-  @override
-  LibraryItem get genre => widget.genre;
-
-  @override
-  void notify(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+  Future<void> _onAlbumLikePressed(LibraryItem album) async {
+    final updated = await toggleFavourite(ref, album);
+    ref.read(genreAlbumsProvider(widget.genre.id).notifier).updateItem(updated);
   }
 
   void _onAlbumTap(LibraryItem album) {
-    context.open(AlbumDestination(album));
+    context.pushNamed(
+      branchAwareName(context, Routes.album),
+      extra: {'album': album},
+    );
+  }
+
+  Future<void> _onPlayPressed() async {
+    final name = widget.genre.name;
+    try {
+      final result = await ref
+          .read(setPlaybackProvider.notifier)
+          .playGenre(widget.genre);
+      if (result == SetPlaybackResult.empty && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Nothing to play in "{name}"', {'name': name}),
+            ),
+          ),
+        );
+      }
+    } on Object catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Could not start playing "{name}"', {'name': name}),
+            ),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -78,13 +102,14 @@ class _GenreAlbumsPageState extends ConsumerState<GenreAlbumsPage>
                 ),
               ),
               HoverPlayButton(
-                isLoading: isPlayLoading,
-                onPressed: onPlayPressed,
+                isLoading: ref.watch(setPlaybackProvider) == widget.genre.id,
+                onPressed: _onPlayPressed,
               ),
             ],
           ),
         ),
-        loadMoreData: loadMoreAlbums,
+        loadMoreData: () =>
+            ref.read(genreAlbumsProvider(widget.genre.id).notifier).loadMore(),
         contentPadding: EdgeInsets.only(
           left: _device.isMobile ? 16 : 30,
           right: _device.isMobile ? 16 : 30,
@@ -107,7 +132,7 @@ class _GenreAlbumsPageState extends ConsumerState<GenreAlbumsPage>
                         ref,
                         item,
                         scope: ContextMenuScope.browse,
-                        onLike: onAlbumLikePressed,
+                        onLike: _onAlbumLikePressed,
                       ),
                     );
                   },
@@ -116,8 +141,9 @@ class _GenreAlbumsPageState extends ConsumerState<GenreAlbumsPage>
                 error: (error, stackTrace) => SliverToBoxAdapter(
                   child: ref.watch(isOfflineProvider)
                       ? OfflineNotice(
-                          message:
-                              "You're offline. This genre needs a connection.",
+                          message: context.tr(
+                            "You're offline. This genre needs a connection.",
+                          ),
                           showDownloadsLink: true,
                         )
                       : Text(error.toString()),

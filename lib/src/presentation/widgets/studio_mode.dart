@@ -11,29 +11,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/resources/entypo_icons.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
-import 'package:jplayer/src/core/shaders/shaders.dart';
-import 'package:jplayer/src/core/window/window_fit.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/domain/providers/shader_config_provider.dart';
-import 'package:jplayer/src/presentation/kit/window_chrome.dart';
-import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/utils/studio_stage_layout.dart';
 import 'package:jplayer/src/presentation/widgets/animated_cover_video.dart';
 import 'package:jplayer/src/presentation/widgets/aurora_background.dart';
+import 'package:jplayer/src/presentation/widgets/desktop_window_chrome.dart';
 import 'package:jplayer/src/presentation/widgets/flip_panel.dart';
-import 'package:jplayer/src/presentation/widgets/fluid_background.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 import 'package:jplayer/src/presentation/widgets/live_cover_menu.dart';
-import 'package:jplayer/src/presentation/widgets/keep_screen_awake.dart';
 import 'package:jplayer/src/presentation/widgets/lyrics_overlay.dart';
 import 'package:jplayer/src/presentation/widgets/play_pause_button.dart';
 import 'package:jplayer/src/presentation/widgets/position_labels.dart';
 import 'package:jplayer/src/presentation/widgets/position_slider.dart';
 import 'package:jplayer/src/presentation/widgets/snowfall.dart';
 import 'package:jplayer/src/presentation/widgets/studio_clock.dart';
+import 'package:jplayer/src/core/shaders/shaders.dart';
+import 'package:jplayer/src/core/window/window_fit.dart';
+import 'package:jplayer/src/domain/providers/shader_config_provider.dart';
+import 'package:jplayer/src/presentation/widgets/fluid_background.dart';
+import 'package:jplayer/src/presentation/widgets/keep_screen_awake.dart';
 import 'package:jplayer/src/presentation/widgets/studio_tuning_panel.dart';
-import 'package:jplayer/src/providers/image_service_provider.dart';
+import 'package:jplayer/src/providers/color_scheme_provider.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -434,7 +435,7 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
                                 onPressed: _toggleTuning,
                                 color: Colors.white,
                                 iconSize: 24,
-                                tooltip: 'Flow tuning',
+                                tooltip: context.tr('Flow tuning'),
                                 isSelected: ref.watch(
                                   studioTuningPanelProvider,
                                 ),
@@ -448,7 +449,7 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
                               onPressed: _close,
                               color: Colors.white,
                               iconSize: 24,
-                              tooltip: 'Exit studio mode',
+                              tooltip: context.tr('Exit studio mode'),
                               icon: const Icon(Icons.fullscreen_exit),
                             ),
                           ],
@@ -630,10 +631,10 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
         disabledColor: Colors.white.withValues(alpha: 0.3),
         iconSize: 24,
         tooltip: switch ((hasLyrics, showLyrics)) {
-          (_, true) => 'Hide lyrics',
-          (true, false) => 'Lyrics',
-          (false, false) when isLookingUp => 'Looking for lyrics',
-          (false, false) => 'No lyrics for this track',
+          (_, true) => context.tr('Hide lyrics'),
+          (true, false) => context.tr('Lyrics'),
+          (false, false) when isLookingUp => context.tr('Looking for lyrics'),
+          (false, false) => context.tr('No lyrics for this track'),
         },
         icon: isLookingUp
             ? const LyricsLookupIndicator(icon: Icon(Icons.lyrics_outlined))

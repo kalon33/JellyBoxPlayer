@@ -23,6 +23,7 @@ import 'package:jplayer/src/data/backend/subsonic/subsonic_query.dart';
 import 'package:jplayer/src/data/dto/subsonic/subsonic_dto.dart';
 import 'package:jplayer/src/data/params/params.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class SubsonicClient implements MediaServerClient {
   SubsonicClient({
@@ -823,9 +824,9 @@ class SubsonicClient implements MediaServerClient {
     return LibraryPage(items: items, totalRecordCount: items.length);
   }
 
-  static const _allMusicLibrary = LibraryItem(
+  static LibraryItem get _allMusicLibrary => LibraryItem(
     id: SubsonicApi.allMusicFolderId,
-    name: 'All music',
+    name: tr('All music'),
     kind: ItemKind.library,
     collectionType: 'music',
   );

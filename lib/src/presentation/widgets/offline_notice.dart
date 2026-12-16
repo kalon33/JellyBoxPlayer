@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/server_address_settings.dart';
@@ -39,8 +41,8 @@ class OfflineNotice extends ConsumerWidget {
       if (showDownloadsLink)
         TextButton(
           style: buttonStyle,
-          onPressed: () => context.open(const DownloadsDestination()),
-          child: const Text('Open downloads'),
+          onPressed: () => context.goNamed(Routes.downloads.name),
+          child: Text(context.tr('Open downloads')),
         ),
       if (isOffline && addresses != null)
         TextButton(
@@ -51,8 +53,8 @@ class OfflineNotice extends ConsumerWidget {
           ),
           child: Text(
             addresses.remote == null
-                ? 'Add remote address'
-                : 'Change remote address',
+                ? context.tr('Add remote address')
+                : context.tr('Change remote address'),
           ),
         ),
     ];

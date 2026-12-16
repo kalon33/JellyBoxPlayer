@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/config/routes.dart';
+import 'package:jplayer/src/data/providers/server_capabilities_provider.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
@@ -35,7 +37,7 @@ class ServersSettings extends ConsumerWidget {
             onPressed: () => context.go(Routes.profiles.path),
             style: settingsButtonStyle(),
             icon: const Icon(Icons.people_outline),
-            label: const Text("Who's listening?"),
+            label: Text(context.tr("Who's listening?")),
           ),
         ],
         const SettingsGroupHeader('Addresses'),
@@ -60,8 +62,8 @@ class ServersSettings extends ConsumerWidget {
             icon: const Icon(JPlayer.log_out),
             label: Text(
               ref.watch(accountsProvider).length > 1
-                  ? 'Log out of all servers'
-                  : 'Log out',
+                  ? context.tr('Log out of all servers')
+                  : context.tr('Log out'),
             ),
           ),
         ],

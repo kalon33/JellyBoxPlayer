@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'package:jplayer/src/l10n/language_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
@@ -102,6 +105,8 @@ class InterfaceSettings extends ConsumerWidget {
           value: artistAlbumLayoutProvider,
           options: _artistAlbumLayoutLabels,
         ),
+        SettingsGroupHeader(context.tr('Language')),
+        const _LanguageSetting(),
         const SettingsGroupHeader('Look'),
         const ColorThemePicker(),
         SettingsEnumDropdown<AppFont>(
@@ -193,8 +198,10 @@ class InterfaceSettings extends ConsumerWidget {
             icon: const Icon(Icons.motion_photos_on_outlined),
             label: Text(
               hidden == 1
-                  ? 'Show 1 hidden live cover'
-                  : 'Show $hidden hidden live covers',
+                  ? context.tr('Show 1 hidden live cover')
+                  : context.tr('Show {count} hidden live covers', {
+                      'count': hidden,
+                    }),
             ),
           ),
         if (TvMode.isChoosable) ...[
@@ -220,7 +227,7 @@ class InterfaceSettings extends ConsumerWidget {
     return AppCheckbox(
       padding: const EdgeInsets.fromLTRB(9, 8, 12, 8),
       value: enabled,
-      label: Text('Enable ${_browseTabLabels[tab]} tab'),
+      label: Text(tr('Enable {tab} tab', {'tab': tr(_browseTabLabels[tab]!)})),
       onChanged: enabled && visible.length == 1
           ? null
           : (value) => ref
@@ -228,4 +235,23 @@ class InterfaceSettings extends ConsumerWidget {
                 .setBrowseTabVisible(tab, visible: value),
     );
   }
+}
+
+class _LanguageSetting extends ConsumerWidget {
+  const _LanguageSetting();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      SettingDropdown<LanguagePreference>(
+        label: context.tr('Interface language'),
+        value: ref.watch(languagePreferenceProvider),
+        width: 240,
+        options: {
+          for (final preference in LanguagePreference.values)
+            preference: languageLabel(preference),
+        },
+        onChanged: (preference) => unawaited(
+          ref.read(languagePreferenceProvider.notifier).choose(preference),
+        ),
+      );
 }

@@ -5,9 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/data/backend/server_type.dart';
-import 'package:jplayer/src/domain/models/account/server_account.dart';
-import 'package:jplayer/src/domain/providers/account_actions_provider.dart';
+import 'package:jplayer/src/data/services/server_data_cleaner.dart';
+import 'package:jplayer/src/data/storages/account_store.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/queue_cache_page.dart';
 import 'package:jplayer/src/presentation/utils/server_logo.dart';
 import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';
@@ -69,7 +70,7 @@ class ServerAccountList extends ConsumerWidget {
               ),
             ),
             icon: const Icon(Icons.add),
-            label: const Text('Add server'),
+            label: Text(context.tr('Add server')),
           ),
       ],
     );
@@ -96,39 +97,53 @@ Future<void> confirmRemoveAccount(
   ServerAccount account,
 ) async {
   final auth = ref.read(authProvider.notifier);
-  final (:shared, downloads: summary) = await ref
-      .read(accountActionsProvider)
-      .removalPreview(account);
+  final shared = ref
+      .read(accountsProvider)
+      .any(
+        (other) =>
+            other.serverId == account.serverId &&
+            other.userId != account.userId,
+      );
+  final summary = await ServerDataCleaner(
+    account.serverId,
+    userId: account.userId,
+  ).downloads(wholeServer: !shared);
   if (!context.mounted) return;
   final name = shared && account.userName != null
-      ? '${account.userName} on ${account.displayName}'
+      ? context.tr('{user} on {server}', {
+          'user': account.userName,
+          'server': account.displayName,
+        })
       : account.displayName;
   final downloads = summary.songs == 0
       ? ''
-      : ' Its ${summary.songs} downloaded '
-            '${summary.songs == 1 ? 'song' : 'songs'} '
-            '(${QueueCachePage.formatBytes(summary.bytes)}) '
-            'will be deleted from this device.';
+      : ' ${trn(
+          summary.songs,
+          'Its {count} downloaded song ({size}) will be deleted from this '
+              'device.',
+          'Its {count} downloaded songs ({size}) will be deleted from this '
+              'device.',
+        ).replaceAll('{size}', QueueCachePage.formatBytes(summary.bytes))}';
   final confirmed = await showAdaptiveDialog<bool>(
     context: context,
     builder: (context) => AlertDialog.adaptive(
       title: Text(
-        'Log out of $name?',
+        context.tr('Log out of {name}?', {'name': name}),
         textAlign: TextAlign.center,
       ),
       content: Text(
-        'You will be signed out of this server.$downloads',
+        '${context.tr('You will be signed out of this server.')}$downloads',
         textAlign: TextAlign.center,
       ),
       actions: [
         AdaptiveDialogAction(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
         AdaptiveDialogAction(
           onPressed: () => Navigator.of(context).pop(true),
           isDestructiveAction: true,
-          child: const Text('Log out'),
+          child: Text(context.tr('Log out')),
         ),
       ],
     ),
@@ -181,7 +196,7 @@ class _AccountRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    account.needsReauth ? 'Sign in again' : details,
+                    account.needsReauth ? context.tr('Sign in again') : details,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -198,7 +213,7 @@ class _AccountRow extends StatelessWidget {
             if (onRemove case final remove?)
               IconButton(
                 onPressed: remove,
-                tooltip: 'Log out of this server',
+                tooltip: context.tr('Log out of this server'),
                 visualDensity: VisualDensity.compact,
                 iconSize: 18,
                 icon: Icon(Icons.logout, color: muted),

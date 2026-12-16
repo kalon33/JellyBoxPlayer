@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/presentation/shell/downloads_overview.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 
@@ -33,17 +35,72 @@ class DownloadsPage extends StatelessWidget {
       );
 
   void _onAlbumTap(BuildContext context, DownloadedAlbum album) =>
-      context.open(AlbumDestination(album.item));
+      context.pushNamed(
+        Routes.album.name,
+        extra: {'album': album.item},
+      );
 
-  void _onPlaylistTap(BuildContext context, DownloadedPlaylist playlist) =>
-      context.open(downloadedPlaylistDestination(playlist.item));
+  void _onPlaylistTap(BuildContext context, DownloadedPlaylist playlist) {
+    final item = playlist.item;
+    switch (EphemeralPlaylistId.parse(item.id)?.kind) {
+      case EphemeralPlaylistKind.likedSongs:
+        context.pushNamed(Routes.homeFavouriteSongs.name);
+      case EphemeralPlaylistKind.onRepeat:
+        context.pushNamed(Routes.homeOnRepeat.name);
+      case EphemeralPlaylistKind.instantMix:
+      case EphemeralPlaylistKind.soundMix:
+      case EphemeralPlaylistKind.genreInstantMix:
+        context.pushNamed(Routes.homeInstantMix.name, extra: {'mix': item});
+      case EphemeralPlaylistKind.genreMix:
+      case EphemeralPlaylistKind.genreDiscovery:
+        context.pushNamed(
+          Routes.homeGeneratedPlaylist.name,
+          extra: {'playlist': item},
+        );
+      case EphemeralPlaylistKind.smart:
+      case EphemeralPlaylistKind.shuffleAll:
+      case null:
+        context.pushNamed(Routes.playlist.name, extra: {'playlist': item});
+    }
+  }
 
-  void Function(String message) _notifier(BuildContext context) => (message) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
-  };
+  Future<void> _play(
+    BuildContext context,
+    LibraryItem item,
+    Future<SetPlaybackResult> Function() start,
+  ) async {
+    try {
+      final result = await start();
+      if (result == SetPlaybackResult.empty && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Nothing to play in "{name}"', {'name': item.name}),
+            ),
+          ),
+        );
+      }
+    } on Object catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Could not start playing "{name}"', {
+                'name': item.name,
+              }),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  String _counterLabel(int albumCount, int playlistCount, int songCount) => [
+    trn(albumCount, '{count} album', '{count} albums'),
+    if (playlistCount > 0)
+      trn(playlistCount, '{count} playlist', '{count} playlists'),
+    if (songCount > 0) trn(songCount, '{count} song', '{count} songs'),
+  ].join(' • ');
 
   Widget _sectionHeader(DeviceType device, String title) => SliverToBoxAdapter(
     child: Padding(
@@ -71,7 +128,7 @@ class DownloadsPage extends StatelessWidget {
         child: Row(
           children: [
             Text(
-              'Downloads',
+              context.tr('Downloads'),
               style: TextStyle(
                 fontSize: device.isMobile ? 24 : 36,
                 fontWeight: FontWeight.w600,
@@ -82,8 +139,23 @@ class DownloadsPage extends StatelessWidget {
             Flexible(
               child: Consumer(
                 builder: (context, ref, child) {
+                  final albumCount =
+                      ref.watch(downloadedAlbumsProvider).valueOrNull?.length ??
+                      0;
+                  final playlistCount =
+                      ref
+                          .watch(downloadedPlaylistsProvider)
+                          .valueOrNull
+                          ?.length ??
+                      0;
+                  final songCount =
+                      ref
+                          .watch(standaloneDownloadedSongsProvider)
+                          .valueOrNull
+                          ?.length ??
+                      0;
                   return Text(
-                    downloadsCounter(ref),
+                    _counterLabel(albumCount, playlistCount, songCount),
                     key: testKeys?.counterText,
                     style: TextStyle(
                       fontSize: device.isMobile ? 12 : 16,
@@ -104,56 +176,85 @@ class DownloadsPage extends StatelessWidget {
       slivers: [
         Consumer(
           builder: (context, ref, child) {
-            final downloads = downloadsOverview(ref);
-            switch (downloads.state) {
-              case DownloadsState.failed:
+            final albums = ref.watch(downloadedAlbumsProvider);
+            final playlists = ref.watch(downloadedPlaylistsProvider);
+            final songs = ref.watch(standaloneDownloadedSongsProvider);
+
+            if (!albums.hasValue || !playlists.hasValue || !songs.hasValue) {
+              final error = albums.error ?? playlists.error ?? songs.error;
+              if (error != null) {
                 return SliverToBoxAdapter(
-                  child: Center(child: Text('Error: ${downloads.error}')),
+                  child: Center(
+                    child: Text(context.tr('Error: {error}', {'error': error})),
+                  ),
                 );
-              case DownloadsState.loading:
-                return AlbumCardsGridShimmer(
-                  device: device,
-                  gridDelegate: _gridDelegate(device),
-                );
-              case DownloadsState.empty:
-                return const SliverToBoxAdapter(
-                  child: Center(child: Text('No downloads yet')),
-                );
-              case DownloadsState.ready:
+              }
+              return AlbumCardsGridShimmer(
+                device: device,
+                gridDelegate: _gridDelegate(device),
+              );
             }
-            final playlistItems = downloads.playlists;
-            final albumItems = downloads.albums;
-            final songItems = downloads.songs;
-            final sections = downloads.sectionCount;
-            final notify = _notifier(context);
+
+            final albumItems = albums.valueOrNull ?? const [];
+            final playlistItems = playlists.valueOrNull ?? const [];
+            final songItems = [
+              for (final song in songs.valueOrNull ?? const <DownloadedSong>[])
+                song.item,
+            ];
+            final sections = [
+              playlistItems,
+              albumItems,
+              songItems,
+            ].where((items) => items.isNotEmpty).length;
+
+            if (sections == 0) {
+              return SliverToBoxAdapter(
+                child: Center(child: Text(context.tr('No downloads yet'))),
+              );
+            }
 
             return SliverMainAxisGroup(
               slivers: [
                 if (playlistItems.isNotEmpty) ...[
-                  if (sections > 1) _sectionHeader(device, 'Playlists'),
+                  if (sections > 1)
+                    _sectionHeader(device, context.tr('Playlists')),
                   SliverGrid.builder(
                     gridDelegate: _gridDelegate(device),
                     itemBuilder: (context, index) => DownloadedPlaylistView(
                       playlist: playlistItems[index],
                       onTap: (playlist) => _onPlaylistTap(context, playlist),
-                      onPlayPressed: (playlist) =>
-                          playDownloaded(ref, playlist.item, notify: notify),
-                      onDelete: (playlist) =>
-                          deleteDownloaded(ref, playlist.item),
+                      onPlayPressed: (playlist) => _play(
+                        context,
+                        playlist.item,
+                        () => ref
+                            .read(setPlaybackProvider.notifier)
+                            .playPlaylist(playlist.item),
+                      ),
+                      onDelete: (playlist) => ref
+                          .read(downloadManagerProvider)
+                          .deletePlaylist(playlist.item.id),
                     ),
                     itemCount: playlistItems.length,
                   ),
                 ],
                 if (albumItems.isNotEmpty) ...[
-                  if (sections > 1) _sectionHeader(device, 'Albums'),
+                  if (sections > 1)
+                    _sectionHeader(device, context.tr('Albums')),
                   SliverGrid.builder(
                     gridDelegate: _gridDelegate(device),
                     itemBuilder: (context, index) => DownloadedAlbumView(
                       album: albumItems[index],
                       onTap: (album) => _onAlbumTap(context, album),
-                      onPlayPressed: (album) =>
-                          playDownloaded(ref, album.item, notify: notify),
-                      onDelete: (album) => deleteDownloaded(ref, album.item),
+                      onPlayPressed: (album) => _play(
+                        context,
+                        album.item,
+                        () => ref
+                            .read(setPlaybackProvider.notifier)
+                            .playAlbum(album.item),
+                      ),
+                      onDelete: (album) => ref
+                          .read(downloadManagerProvider)
+                          .deleteAlbum(album.item.id),
                     ),
                     itemCount: albumItems.length,
                   ),
@@ -162,7 +263,7 @@ class DownloadsPage extends StatelessWidget {
                   if (sections > 1)
                     SliverPadding(
                       padding: const EdgeInsets.only(top: 24),
-                      sliver: _sectionHeader(device, 'Songs'),
+                      sliver: _sectionHeader(device, context.tr('Songs')),
                     ),
                   SongListSliver(
                     songs: songItems,

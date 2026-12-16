@@ -2,16 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
+import 'package:jplayer/src/data/providers/providers.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/shell/item_actions.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
+import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/offline_notice.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
@@ -178,14 +181,34 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
   void _open(LibraryItem item, ItemList view) {
     switch (view) {
       case ItemList.albums:
-        context.open(AlbumDestination(item));
+        unawaited(
+          context.pushNamed(
+            branchAwareName(context, Routes.album),
+            extra: {'album': item},
+          ),
+        );
       case ItemList.artists:
-        context.open(ArtistDestination(item));
+        unawaited(
+          context.pushNamed(
+            branchAwareName(context, Routes.artist),
+            extra: {'artist': item},
+          ),
+        );
       case ItemList.genres:
-        context.open(GenreDestination(item));
+        unawaited(
+          context.pushNamed(
+            branchAwareName(context, Routes.genre),
+            extra: {'genre': item},
+          ),
+        );
       case ItemList.playlists:
         ref.read(currentPlaylistProvider.notifier).setPlaylist(item);
-        context.open(PlaylistDestination(item));
+        unawaited(
+          context.pushNamed(
+            branchAwareName(context, Routes.playlist),
+            extra: {'playlist': item},
+          ),
+        );
       case ItemList.songs:
         break;
     }
@@ -201,7 +224,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
       images: song.images,
     );
     await ref.read(playbackProvider.notifier).play(song, songs, album);
-    if (mounted) context.open(const NowPlayingDestination());
+    if (mounted) unawaited(context.pushNamed(Routes.nowPlaying.name));
   }
 
   void _options(LibraryItem item, {required bool fromSearch}) => unawaited(
@@ -228,7 +251,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
   String _label(ItemList view) =>
       view == ItemList.artists &&
           ref.watch(effectiveArtistScopeProvider) == ArtistScope.albumArtists
-      ? 'Album Artists'
+      ? tr('Album Artists')
       : searchCategoryLabel(view);
 
   @override
@@ -322,7 +345,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
     final list = ref.watch(itemListProvider(view));
     return list.when(
       data: (items) {
-        if (items.isEmpty) return const _Message('Nothing here yet');
+        if (items.isEmpty) return _Message(context.tr('Nothing here yet'));
         return TvCardGrid(
           key: ValueKey(view),
           itemCount: items.length,
@@ -352,7 +375,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
     final images = ref.read(imageServiceProvider);
     return list.when(
       data: (items) {
-        if (items.isEmpty) return const _Message('Nothing here yet');
+        if (items.isEmpty) return _Message(context.tr('Nothing here yet'));
         return FocusTraversalGroup(
           child: ListView.builder(
             key: const ValueKey(ItemList.songs),
@@ -396,7 +419,8 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
         results.values.every(
           (value) => value.valueOrNull?.items.isEmpty ?? true,
         );
-    if (empty) return _Message('No results for "$query"');
+    if (empty)
+      return _Message(context.tr('No results for "{query}"', {'query': query}));
     final songs = results[ItemList.songs]!;
 
     return SingleChildScrollView(
@@ -418,14 +442,14 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
                 onLongSelect: (item) => _options(item, fromSearch: true),
               ),
           if (songs.valueOrNull?.items.isNotEmpty ?? false) ...[
-            const Padding(
-              padding: EdgeInsets.fromLTRB(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
                 TvTokens.pagePaddingH,
                 0,
                 TvTokens.pagePaddingH,
                 8,
               ),
-              child: Text('Songs', style: TvTokens.sectionTitle),
+              child: Text(context.tr('Songs'), style: TvTokens.sectionTitle),
             ),
             FocusTraversalGroup(
               child: Padding(
@@ -457,15 +481,16 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
   }
 
   Widget _error() => ref.watch(isOfflineProvider)
-      ? const Padding(
-          padding: EdgeInsets.all(TvTokens.pagePaddingH),
+      ? Padding(
+          padding: const EdgeInsets.all(TvTokens.pagePaddingH),
           child: OfflineNotice(
-            message:
-                "You're offline. Your library will be back "
-                'once the server is reachable.',
+            message: context.tr(
+              "You're offline. Your library will be back "
+              'once the server is reachable.',
+            ),
           ),
         )
-      : const _Message('Could not load this list');
+      : _Message(context.tr('Could not load this list'));
 }
 
 class _SortDialog extends StatelessWidget {
@@ -484,9 +509,9 @@ class _SortDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Sort by',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            Text(
+              context.tr('Sort by'),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 14),
             for (final option in options)

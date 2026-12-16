@@ -2,8 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/src/data/params/params.dart';
+import 'package:jplayer/src/data/providers/media_server_client_provider.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/domain/providers/library_actions_provider.dart';
+import 'package:jplayer/src/domain/providers/current_user_provider.dart';
+import 'package:jplayer/src/domain/providers/home_sections_provider.dart';
+import 'package:jplayer/src/domain/providers/item_list_providers.dart';
+import 'package:jplayer/src/domain/providers/playlist_covers_provider.dart';
+import 'package:jplayer/src/domain/providers/playlist_songs_source.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/app_text_input.dart';
@@ -38,20 +45,56 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
       _busy = true;
       _error = null;
     });
-    final result = await ref
-        .read(libraryActionsProvider)
-        .saveAsPlaylist(
-          (id: widget.playlist.id, name: widget.playlist.name),
-          name,
+    final client = ref.read(mediaServerClientProvider);
+    String? createdId;
+    try {
+      final songs = await ref
+          .read(playlistSongsSourceProvider)
+          .songsOf(widget.playlist.id);
+      if (songs.isEmpty) {
+        _fail(context.tr('This playlist has no songs yet.'));
+        return;
+      }
+      createdId = await client.createPlaylist(
+        PlaylistData(
+          name: name,
+          userId: ref.read(currentUserProvider)!.userId,
           isPublic: _isPublic,
-        );
-    switch (result) {
-      case SaveAsPlaylistResult.saved:
-        if (mounted) Navigator.of(context).pop(true);
-      case SaveAsPlaylistResult.empty:
-        _fail('This playlist has no songs yet.');
-      case SaveAsPlaylistResult.failed:
-        _fail("Couldn't save the playlist to your server.");
+        ),
+      );
+      if (createdId == null) throw StateError('no playlist id');
+      await client.replacePlaylistItems(
+        playlistId: createdId,
+        itemIds: [for (final song in songs) song.id],
+      );
+      await _copyCover(createdId, name);
+      ref
+        ..invalidate(playlistsProvider)
+        ..invalidate(homePlaylistsProvider);
+      if (mounted) Navigator.of(context).pop(true);
+    } on Object catch (error) {
+      debugPrint('[SmartPlaylists] save as playlist failed: $error');
+      if (createdId case final id?) {
+        await client.deletePlaylist(id).catchError((Object _) {});
+      }
+      _fail(context.tr("Couldn't save the playlist to your server."));
+    }
+  }
+
+  Future<void> _copyCover(String playlistId, String name) async {
+    final covers = ref.read(playlistCoversProvider.notifier);
+    try {
+      await covers.restored;
+      final design = covers.designOf(widget.playlist.id);
+      if (design == null) return;
+      await covers.save(
+        playlistId,
+        design.title == widget.playlist.name
+            ? design.copyWith(title: name)
+            : design,
+      );
+    } on Object catch (error) {
+      debugPrint('[SmartPlaylists] copying the cover failed: $error');
     }
   }
 
@@ -77,11 +120,13 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ModalFormHeader('Save as playlist'),
+            ModalFormHeader(context.tr('Save as playlist')),
             const SizedBox(height: 8),
             Text(
-              'Saves the current songs as a normal playlist on your server. '
-              'It does not change when this smart playlist updates.',
+              context.tr(
+                'Saves the current songs as a normal playlist on your server. '
+                'It does not change when this smart playlist updates.',
+              ),
               style: secondary,
             ),
             const SizedBox(height: 12),
@@ -89,14 +134,14 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
               controller: _name,
               fontSize: 16,
               autofocus: true,
-              hint: 'Playlist name',
+              hint: context.tr('Playlist name'),
               onChanged: (_) => setState(() {}),
             ),
             if (_error case final error?)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  error,
+                  context.tr(error),
                   style: TextStyle(
                     fontSize: 13,
                     color: Theme.of(context).colorScheme.error,
@@ -108,13 +153,13 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
               alignment: AlignmentDirectional.centerStart,
               child: AppCheckbox(
                 value: _isPublic,
-                label: const Text('Is public'),
+                label: Text(context.tr('Is public')),
                 onChanged: (value) => setState(() => _isPublic = value),
               ),
             ),
             const SizedBox(height: 16),
             ModalFormActions(
-              submitLabel: 'Save',
+              submitLabel: context.tr('Save'),
               onSubmit: _name.text.trim().isEmpty
                   ? null
                   : () => unawaited(_submit()),

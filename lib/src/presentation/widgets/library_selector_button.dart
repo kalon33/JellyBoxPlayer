@@ -1,17 +1,24 @@
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:jplayer/src/config/routes.dart';
+import 'package:jplayer/src/data/providers/server_capabilities_provider.dart';
 import 'package:jplayer/src/data/services/artwork_cache.dart';
-import 'package:jplayer/src/domain/models/account/server_account.dart';
+import 'package:jplayer/src/data/storages/account_store.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/presentation/shell/library_switcher.dart';
+import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/app_dropdown.dart';
 import 'package:jplayer/src/presentation/widgets/rail_collapse_animation.dart';
 import 'package:jplayer/src/presentation/widgets/server_accounts.dart';
+import 'package:jplayer/src/providers/accounts_provider.dart';
+import 'package:jplayer/src/providers/auth_provider.dart';
+import 'package:jplayer/src/providers/current_account_user_id_provider.dart';
+import 'package:jplayer/src/providers/current_server_id_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 
 @immutable
@@ -135,44 +142,66 @@ class LibrarySelectorButton extends ConsumerWidget {
   List<AppDropdownEntry<_Choice>> _activeEntries(
     WidgetRef ref,
     ThemeData theme,
-    LibrarySwitcher switcher,
-    LibraryGroup group,
-  ) => [
-    for (final lib in group.libraries)
-      AppDropdownEntry(
-        value: _Library(switcher.active, lib),
-        label: lib.name,
-        leadingBuilder: (color) => _avatar(ref, theme, lib, 28),
-        trailingBuilder:
-            switcher.multiSelect && lib.id != LibrarySelection.allLibrariesId
-            ? (color) => _LibraryCheckbox(
-                library: lib,
-                libraries: switcher.libraries,
-                color: color,
-              )
-            : null,
-      ),
-  ];
+    AccountKey active,
+    List<LibraryItem> libraries,
+  ) {
+    final multi =
+        libraries.length > 1 && ref.watch(multiLibrarySelectionProvider);
+    return [
+      for (final lib in LibrarySelection.choices(
+        libraries,
+        includeAll: ref.watch(settingProvider(AppSetting.allLibrariesChoice)),
+      ))
+        AppDropdownEntry(
+          value: _Library(active, lib),
+          label: lib.name,
+          leadingBuilder: (color) => _avatar(ref, theme, lib, 28),
+          trailingBuilder: multi && lib.id != LibrarySelection.allLibrariesId
+              ? (color) => _LibraryCheckbox(
+                  library: lib,
+                  libraries: libraries,
+                  color: color,
+                )
+              : null,
+        ),
+    ];
+  }
 
   List<AppDropdownEntry<_Choice>> _otherEntries(
+    WidgetRef ref,
     ThemeData theme,
     ServerAccount account,
-    List<SavedLibrary> libraries,
   ) {
     if (account.needsReauth) {
       return [
         AppDropdownEntry(
           value: _Server(account.key),
-          label: 'Sign in again',
+          label: tr('Sign in again'),
           leadingBuilder: (color) => Icon(Icons.login, size: 20, color: color),
         ),
       ];
     }
+    final fetched = ref
+        .watch(accountLibrariesProvider(account.key))
+        .valueOrNull;
+    final known = fetched == null || fetched.isEmpty
+        ? account.libraries
+        : fetched;
+    final libraries = known.isNotEmpty
+        ? known
+        : [
+            if (account.libraryId case final id?)
+              SavedLibrary(
+                id: id,
+                name: account.libraryName ?? '',
+                path: account.libraryPath,
+              ),
+          ];
     if (libraries.isEmpty) {
       return [
         AppDropdownEntry(
           value: _Server(account.key),
-          label: 'Open',
+          label: tr('Open'),
           leadingBuilder: (color) =>
               Icon(Icons.dns_outlined, size: 20, color: color),
         ),
@@ -217,7 +246,9 @@ class LibrarySelectorButton extends ConsumerWidget {
         Navigator.of(menuContext).pop();
         unawaited(confirmRemoveAccount(context, ref, account));
       },
-      tooltip: 'Log out of ${account.displayName}',
+      tooltip: context.tr('Log out of {name}', {
+        'name': account.displayName,
+      }),
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints.tightFor(width: 28, height: 28),
@@ -234,11 +265,15 @@ class LibrarySelectorButton extends ConsumerWidget {
   ) {
     switch (choice) {
       case _Library(:final account, :final library?) when account == active:
-        selectLibrary(ref, library);
+        unawaited(
+          ref.read(currentLibraryProvider.notifier).setLibrary(library),
+        );
       case _Library(:final account, :final library):
-        switchAccount(ref, account, library: library);
+        unawaited(
+          ref.read(authProvider.notifier).switchTo(account, library: library),
+        );
       case _Server(:final account, header: false):
-        switchAccount(ref, account);
+        unawaited(ref.read(authProvider.notifier).switchTo(account));
       case _Server():
         break;
       case _AddServer():
@@ -249,36 +284,61 @@ class LibrarySelectorButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final switcher = librarySwitcher(ref);
-    final active = switcher.active;
+    final current = ref.watch(currentLibraryProvider).valueOrNull;
+    final libraries =
+        ref.watch(librariesProvider).valueOrNull ?? const <LibraryItem>[];
+    final multiUser = ref.watch(settingProvider(AppSetting.multiUser));
+    final accounts = multiUser
+        ? ref.watch(activeProfileAccountsProvider)
+        : ref.watch(accountsProvider);
+    final active = (
+      serverId: ref.watch(currentServerIdProvider) ?? '',
+      userId: ref.watch(currentAccountUserIdProvider) ?? '',
+    );
+    bool sharesServer(ServerAccount account) => accounts.any(
+      (other) =>
+          other.serverId == account.serverId && other.userId != account.userId,
+    );
+
+    // The library restored from prefs carries no imageTags, so resolve the
+    // full DTO from librariesProvider (by id) to show the real cover image.
+    final selected = LibrarySelection.choices(
+      libraries,
+      includeAll: true,
+    ).firstWhereOrNull((l) => l.id == current?.id);
 
     final entries = <AppDropdownEntry<_Choice>>[
-      for (final group in switcher.groups) ...[
-        if (group.account case final account?)
+      if (accounts.length < 2)
+        ..._activeEntries(ref, theme, active, libraries)
+      else
+        for (final account in accounts) ...[
           AppDropdownEntry.header(
             value: _Server(account.key, header: true),
-            label: group.title ?? account.displayName,
+            label: sharesServer(account) && account.userName != null
+                ? '${account.displayName} · ${account.userName}'
+                : account.displayName,
             leadingBuilder: (_) => ServerLogo(account: account),
             trailingBuilder: (color) =>
                 _logoutButton(context, ref, account, color),
           ),
-        if (group.isActive)
-          ..._activeEntries(ref, theme, switcher, group)
-        else
-          ..._otherEntries(theme, group.account!, group.saved),
-      ],
+          if (account.key == active)
+            ..._activeEntries(ref, theme, active, libraries)
+          else
+            ..._otherEntries(ref, theme, account),
+        ],
       AppDropdownEntry(
         value: const _AddServer(),
-        label: 'Add server',
+        label: tr('Add server'),
         leadingBuilder: (color) => Icon(Icons.add, size: 20, color: color),
       ),
     ];
-    final value = _Library(active, switcher.selected);
+    final value = _Library(active, selected);
 
     return AppDropdown<_Choice>(
       width: 240,
       value: entries.any((entry) => entry.value == value) ? value : null,
-      buttonBuilder: (isOpened) => _customButton(ref, theme, switcher.shown),
+      buttonBuilder: (isOpened) =>
+          _customButton(ref, theme, selected ?? current),
       onChanged: (choice) => _onChanged(context, ref, choice, active),
       entries: entries,
     );
@@ -298,13 +358,27 @@ class _LibraryCheckbox extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final check = libraryCheck(ref, library, libraries);
+    final current = ref.watch(currentLibraryProvider).valueOrNull;
+    final chosen = LibrarySelection.chosenIds(current, libraries);
+    final checked = chosen.contains(library.id);
     return Checkbox(
-      value: check.checked,
+      value: checked,
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       side: BorderSide(color: color, width: 1.5),
-      onChanged: check.toggle == null ? null : (_) => check.toggle!(),
+      onChanged: checked && chosen.length == 1
+          ? null
+          : (_) {
+              final next = LibrarySelection.toggled(
+                current,
+                library.id,
+                libraries,
+              );
+              if (next == null) return;
+              unawaited(
+                ref.read(currentLibraryProvider.notifier).setLibrary(next),
+              );
+            },
     );
   }
 }

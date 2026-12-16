@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/presentation/shell/collection_download.dart';
+import 'package:jplayer/src/domain/providers/download_activity_provider.dart';
+import 'package:jplayer/src/domain/providers/download_badge_provider.dart';
+import 'package:jplayer/src/domain/providers/download_manager_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
+import 'package:jplayer/src/providers/connectivity_provider.dart';
 
 class CollectionDownloadButtonKeys {
   const CollectionDownloadButtonKeys({
@@ -18,7 +23,7 @@ class CollectionDownloadButtonKeys {
   final Key confirmationDialog;
 }
 
-class CollectionDownloadButton extends StatelessWidget {
+class CollectionDownloadButton extends ConsumerStatefulWidget {
   const CollectionDownloadButton({
     required this.item,
     required this.songs,
@@ -33,29 +38,40 @@ class CollectionDownloadButton extends StatelessWidget {
   final CollectionDownloadButtonKeys? testKeys;
 
   @override
-  Widget build(BuildContext context) => CollectionDownload(
-    item: item,
-    songs: songs,
-    canDownload: canDownload,
-    confirmRemove: _confirmRemove,
-    notifier: _snackBars,
-    builder: _button,
-  );
+  ConsumerState<CollectionDownloadButton> createState() =>
+      _CollectionDownloadButtonState();
+}
 
-  Widget _button(BuildContext context, CollectionDownloadLook look) {
+class _CollectionDownloadButtonState
+    extends ConsumerState<CollectionDownloadButton> {
+  var _preparing = false;
+
+  LibraryItem get item => widget.item;
+
+  bool get _isAlbum => item.kind == ItemKind.album;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = ref.watch(downloadBadgeProvider((item.kind, item.id)));
+    if (badge == null &&
+        (!widget.canDownload || ref.watch(isOfflineProvider))) {
+      return const SizedBox.shrink();
+    }
     final onPrimary = Theme.of(context).colorScheme.onPrimary;
-    if (look.busy) {
+    if (_preparing || badge == DownloadBadge.downloading) {
       return HoverIconButton(
-        key: testKeys?.delete,
-        onPressed: look.onPressed,
-        tooltip: 'Stop download',
+        key: widget.testKeys?.delete,
+        onPressed: _preparing ? null : _cancel,
+        tooltip: context.tr('Stop download'),
         icon: SizedBox.square(
           dimension: 24,
           child: Stack(
             alignment: Alignment.center,
             children: [
               CircularProgressIndicator(
-                value: look.progress,
+                value: _preparing
+                    ? null
+                    : ref.watch(downloadProgressProvider(item.id)),
                 strokeWidth: 2,
                 backgroundColor: onPrimary.withValues(alpha: 0.24),
               ),
@@ -66,52 +82,97 @@ class CollectionDownloadButton extends StatelessWidget {
       );
     }
     return HoverIconButton(
-      key: look.downloaded ? testKeys?.delete : testKeys?.download,
-      onPressed: look.onPressed,
-      tooltip: !look.downloaded
-          ? 'Download'
-          : canDownload
-          ? 'Remove download'
-          : "Remove download (it isn't updated)",
-      icon: Icon(look.downloaded ? JPlayer.trash_2 : JPlayer.download),
+      key: badge == null ? widget.testKeys?.download : widget.testKeys?.delete,
+      onPressed: badge == null ? _download : _remove,
+      tooltip: badge == null
+          ? context.tr('Download')
+          : widget.canDownload
+          ? context.tr('Remove download')
+          : context.tr("Remove download (it isn't updated)"),
+      icon: Icon(badge == null ? JPlayer.download : JPlayer.trash_2),
     );
   }
 
-  Future<bool?> _confirmRemove(BuildContext context, LibraryItem item) =>
-      showAppDialog<bool>(
-        context,
-        builder: (context) => AlertDialog.adaptive(
-          key: testKeys?.confirmationDialog,
-          title: Text.rich(
-            TextSpan(
-              text: 'Delete downloaded ',
-              children: [
-                TextSpan(
-                  text: '"${item.name}"',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const TextSpan(text: '?'),
-              ],
-            ),
-            textAlign: TextAlign.center,
+  Future<void> _download() async {
+    setState(() => _preparing = true);
+    final List<LibraryItem> list;
+    try {
+      list = await widget.songs();
+    } on Object {
+      if (mounted) {
+        setState(() => _preparing = false);
+        _notify(context.tr('Not available offline'));
+      }
+      return;
+    }
+    if (list.isEmpty) {
+      if (mounted) {
+        setState(() => _preparing = false);
+        _notify(context.tr('Nothing to download'));
+      }
+      return;
+    }
+    final manager = ref.read(downloadManagerProvider);
+    final download = _isAlbum
+        ? manager.downloadAlbum(item, list)
+        : manager.downloadPlaylist(item, list);
+    if (mounted) setState(() => _preparing = false);
+    await download;
+  }
+
+  Future<void> _cancel() => _delete();
+
+  Future<void> _remove() async {
+    final shouldDelete = await showAppDialog<bool>(
+      context,
+      builder: (context) => AlertDialog.adaptive(
+        key: widget.testKeys?.confirmationDialog,
+        title: Text.rich(
+          TextSpan(
+            text: context.tr('Delete downloaded '),
+            children: [
+              TextSpan(
+                text: '"${item.name}"',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              TextSpan(text: context.tr('?')),
+            ],
           ),
-          actions: [
-            AdaptiveDialogAction(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('No'),
-            ),
-            AdaptiveDialogAction(
-              onPressed: () => Navigator.of(context).pop(true),
-              isDestructiveAction: true,
-              child: const Text('Yes'),
-            ),
-          ],
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          AdaptiveDialogAction(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.tr('No')),
+          ),
+          AdaptiveDialogAction(
+            onPressed: () => Navigator.of(context).pop(true),
+            isDestructiveAction: true,
+            child: Text(context.tr('Yes')),
+          ),
+        ],
+      ),
+    );
+    if (!(shouldDelete ?? false) || !mounted) return;
+    await _delete();
+    if (mounted)
+      _notify(
+        context.tr(
+          _isAlbum
+              ? 'Successfully deleted album'
+              : 'Successfully deleted playlist',
         ),
       );
-
-  static void Function(String message) _snackBars(BuildContext context) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    return (message) =>
-        messenger?.showSnackBar(SnackBar(content: Text(message)));
   }
+
+  Future<void> _delete() {
+    final manager = ref.read(downloadManagerProvider);
+    return _isAlbum
+        ? manager.deleteAlbum(item.id)
+        : manager.deletePlaylist(item.id);
+  }
+
+  void _notify(String message) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: Text(message)));
 }

@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/resources/resources.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
 import 'package:jplayer/src/presentation/widgets/offline_notice.dart';
@@ -27,7 +29,7 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
 
   Future<void> _select(LibraryItem library) async {
     await ref.read(currentLibraryProvider.notifier).setLibrary(library);
-    if (mounted) context.open(const HomeDestination());
+    if (mounted) context.goNamed(Routes.home.name);
   }
 
   void _autoSelectSingle(LibraryItem library) {
@@ -53,10 +55,10 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
           children: [
             Row(
               children: [
-                const Text('Choose a library', style: TvTokens.title),
+                Text(context.tr('Choose a library'), style: TvTokens.title),
                 const Spacer(),
                 TvButton(
-                  label: 'Sign out',
+                  label: context.tr('Sign out'),
                   icon: JPlayer.log_out,
                   onSelect: () =>
                       unawaited(ref.read(authProvider.notifier).logout()),
@@ -72,9 +74,9 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
                     return _loading();
                   }
                   if (list.isEmpty) {
-                    return const Center(
+                    return Center(
                       child: Text(
-                        'No music libraries found on this server',
+                        context.tr('No music libraries found on this server'),
                         style: TvTokens.body,
                       ),
                     );
@@ -92,8 +94,10 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
                 error: (_, _) => Center(
                   child: OfflineNotice(
                     message: ref.watch(isOfflineProvider)
-                        ? "You're offline, so your libraries can't be loaded."
-                        : 'Could not load your libraries.',
+                        ? context.tr(
+                            "You're offline, so your libraries can't be loaded.",
+                          )
+                        : context.tr('Could not load your libraries.'),
                   ),
                 ),
               ),

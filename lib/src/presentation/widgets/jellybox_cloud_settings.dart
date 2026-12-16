@@ -6,6 +6,7 @@ import 'package:jplayer/src/config/constants.dart';
 import 'package:jplayer/src/data/backend/server_type.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
 import 'package:jplayer/src/presentation/widgets/continuity_intro.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
@@ -40,9 +41,9 @@ class JellyboxCloudSettings extends ConsumerWidget {
       ref.read(cloudProvider.notifier).track(const {'k': 'resync'}),
     );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Syncing everything again. This can take a minute.',
+          context.tr('Syncing everything again. This can take a minute.'),
         ),
       ),
     );
@@ -60,7 +61,9 @@ class JellyboxCloudSettings extends ConsumerWidget {
           style: _buttonStyle,
           icon: Icon(account == null ? Icons.cloud_outlined : Icons.cloud_done),
           label: Text(
-            account == null ? 'Connect' : 'Connected as ${account.email}',
+            account == null
+                ? context.tr('Connect')
+                : context.tr('Connected as {email}', {'email': account.email}),
           ),
         ),
         if (account != null)
@@ -73,7 +76,7 @@ class JellyboxCloudSettings extends ConsumerWidget {
             ),
             style: _buttonStyle,
             icon: const Icon(Icons.tv_outlined),
-            label: const Text('Link a TV'),
+            label: Text(context.tr('Link a TV')),
           ),
         if (account != null)
           const SettingCheckbox(
@@ -87,14 +90,14 @@ class JellyboxCloudSettings extends ConsumerWidget {
             onPressed: () => _resync(context, ref),
             style: _buttonStyle,
             icon: const Icon(Icons.sync),
-            label: const Text('Sync everything again'),
+            label: Text(context.tr('Sync everything again')),
           ),
         const _ServerConnectionRow(),
         TextButton.icon(
           onPressed: () => unawaited(LinkPrivacySheet.show(context)),
           style: _buttonStyle,
           icon: const Icon(Icons.privacy_tip_outlined),
-          label: const Text('What Link sees'),
+          label: Text(context.tr('What Link sees')),
         ),
       ],
     );
@@ -119,10 +122,19 @@ class _ServerConnectionRow extends ConsumerWidget {
     ).colorScheme.onPrimary.withValues(alpha: 0.5);
 
     final (icon, label) = switch (connection) {
-      ServerConnection.direct => (Icons.lan_outlined, 'Direct'),
-      ServerConnection.remote => (Icons.public_outlined, 'Remote address'),
-      ServerConnection.tunnel => (Icons.vpn_lock_outlined, 'Tunnel'),
-      ServerConnection.offline => (Icons.cloud_off_outlined, 'Offline'),
+      ServerConnection.direct => (Icons.lan_outlined, context.tr('Direct')),
+      ServerConnection.remote => (
+        Icons.public_outlined,
+        context.tr('Remote address'),
+      ),
+      ServerConnection.tunnel => (
+        Icons.vpn_lock_outlined,
+        context.tr('Tunnel'),
+      ),
+      ServerConnection.offline => (
+        Icons.cloud_off_outlined,
+        context.tr('Offline'),
+      ),
     };
 
     return Padding(
@@ -132,29 +144,40 @@ class _ServerConnectionRow extends ConsumerWidget {
         children: [
           Row(
             spacing: 8,
-            children: [Icon(icon, size: 18), Text('Connection: $label')],
+            children: [
+              Icon(icon, size: 18),
+              Text(context.tr('Connection: {label}', {'label': label})),
+            ],
           ),
           Padding(
             padding: const EdgeInsets.only(left: 26, top: 2),
             child: Text(
               switch ((hasTunnel, tunnelUp)) {
                 (false, _) => switch (addresses?.relayDenied) {
-                  'plan_full' =>
+                  'plan_full' => context.tr(
                     "This server's Jellybox Cloud plan has no free seat for "
-                        'your user. Ask the owner to make room.',
-                  'no_password' =>
+                    'your user. Ask the owner to make room.',
+                  ),
+                  'no_password' => context.tr(
                     'Remote access needs a password on your Jellyfin user.',
-                  'not_assigned' =>
+                  ),
+                  'not_assigned' => context.tr(
                     'Your Jellyfin user has no remote access seat. Ask the '
-                        "server's owner to give you one.",
-                  _ => 'No remote access address for this server yet.',
+                    "server's owner to give you one.",
+                  ),
+                  _ => context.tr(
+                    'No remote access address for this server yet.',
+                  ),
                 },
-                (true, false) =>
+                (true, false) => context.tr(
                   "Remote access isn't working right now. The server "
-                      'may be off, or remote access was turned off for '
-                      "you. The server's owner can see why in Jellyfin "
-                      'under Dashboard → Plugins → JellyBox Remote Access.',
-                _ => 'Remote access is set up and the tunnel is ready.',
+                  'may be off, or remote access was turned off for '
+                  "you. The server's owner can see why in Jellyfin "
+                  'under Dashboard → Plugins → JellyBox Remote Access.',
+                ),
+                _ => context.tr(
+                  'Remote access is set up and the tunnel is ready.',
+                ),
               },
               style: TextStyle(fontSize: 12, height: 1.3, color: muted),
             ),
@@ -171,7 +194,7 @@ class _ServerConnectionRow extends ConsumerWidget {
                   ),
                 ),
                 child: Text(
-                  'Set up the JellyBox Relay plugin',
+                  context.tr('Set up the JellyBox Relay plugin'),
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.3,

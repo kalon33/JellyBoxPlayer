@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/providers/fanart_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/fanart_keys_form.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 
@@ -35,9 +36,11 @@ class FanartSettings extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(left: 12),
             child: Text(
-              account.credentials.hasOwnKey
-                  ? 'Using your own project key'
-                  : 'Using Jellybox Link with your personal key',
+              context.tr(
+                account.credentials.hasOwnKey
+                    ? 'Using your own project key'
+                    : 'Using Jellybox Link with your personal key',
+              ),
               style: TextStyle(color: muted),
             ),
           ),
@@ -45,13 +48,13 @@ class FanartSettings extends ConsumerWidget {
           TextButton(
             onPressed: () => _openKeysForm(context),
             style: _buttonStyle,
-            child: const Text('Change'),
+            child: Text(context.tr('Change')),
           ),
           TextButton(
             onPressed: () =>
                 unawaited(ref.read(fanartAccountProvider.notifier).useLink()),
             style: _buttonStyle,
-            child: const Text('Remove keys'),
+            child: Text(context.tr('Remove keys')),
           ),
         ],
       ),
@@ -79,7 +82,7 @@ class FanartSettings extends ConsumerWidget {
                 : () => _openKeysForm(context),
             style: _buttonStyle,
             icon: const Icon(Icons.key),
-            label: const Text('Use your own fanart.tv keys'),
+            label: Text(context.tr('Use your own fanart.tv keys')),
           ),
         ],
       ),

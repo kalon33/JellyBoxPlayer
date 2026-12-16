@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/domain/providers/player_bar_provider.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_button.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_focusable.dart';
@@ -51,7 +53,7 @@ class TvMiniPlayer extends ConsumerWidget {
                       Expanded(
                         child: TvFocusable(
                           onSelect: () =>
-                              context.open(const NowPlayingDestination()),
+                              context.pushNamed(Routes.nowPlaying.name),
                           scrollOnFocus: false,
                           debugLabel: 'mini-player',
                           builder: (context, focused) => AnimatedContainer(
@@ -98,7 +100,9 @@ class TvMiniPlayer extends ConsumerWidget {
                                       ),
                                       Text(
                                         elsewhere != null
-                                            ? 'Playing on ${elsewhere.name}'
+                                            ? context.tr('Playing on {name}', {
+                                                'name': elsewhere.name,
+                                              })
                                             : item.artist ?? '',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,

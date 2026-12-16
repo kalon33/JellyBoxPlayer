@@ -11,6 +11,7 @@ import 'package:jplayer/src/data/storages/keychain_access.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 enum FanartStatus { loading, link, checking, ownKeys, rejected }
 
@@ -91,13 +92,15 @@ class FanartAccountNotifier extends StateNotifier<FanartAccount> {
     } on FanartException catch (error) {
       if (attempt != _attempt) return false;
       return _fail(switch (error.failure) {
-        FanartFailure.badKey => 'fanart.tv rejected these keys',
-        _ => 'Could not reach fanart.tv: ${error.message}',
+        FanartFailure.badKey => tr('fanart.tv rejected these keys'),
+        _ => tr('Could not reach fanart.tv: {message}', {
+          'message': error.message,
+        }),
       }, credentials: credentials);
     } on Object catch (error) {
       if (attempt != _attempt) return false;
       return _fail(
-        'Could not reach fanart.tv: $error',
+        tr('Could not reach fanart.tv: {message}', {'message': error}),
         credentials: credentials,
       );
     }

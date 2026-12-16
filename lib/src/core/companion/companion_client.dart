@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:jplayer/src/core/companion/companion_models.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 
 class CompanionException implements Exception {
   CompanionException(this.message, {this.status, this.code = ''});
@@ -20,11 +21,15 @@ class CompanionException implements Exception {
     }
     if (response == null) {
       return CompanionException(
-        "Can't reach the companion. Check that it is running and the address is right.",
+        tr(
+          "Can't reach the companion. Check that it is running and the address is right.",
+        ),
       );
     }
     return CompanionException(
-      'The companion answered with an error (${response.statusCode}).',
+      tr('The companion answered with an error ({code}).', {
+        'code': response.statusCode,
+      }),
       status: response.statusCode,
     );
   }

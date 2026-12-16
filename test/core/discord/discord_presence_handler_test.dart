@@ -328,5 +328,4 @@ void main() {
       expect(largeImage(), 'jellybox');
     });
   });
-
 }

@@ -63,7 +63,9 @@ void main() {
   test('- a bare "play" resumes the current queue', () async {
     final (env, siri) = build(playback: playbackState([song('s1')], 0));
 
-    final resolved = await siri.handle(const MethodCall('resolve', <String, Object?>{}));
+    final resolved = await siri.handle(
+      const MethodCall('resolve', <String, Object?>{}),
+    );
     expect(resolved, containsPair('type', 'resume'));
 
     await siri.handle(const MethodCall('play', {'type': 'resume'}));

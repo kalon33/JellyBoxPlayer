@@ -3,17 +3,22 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
+import 'package:jplayer/src/data/providers/providers.dart';
+import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/album/album_page.dart';
-import 'package:jplayer/src/presentation/shell/album_data.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
-import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
+import 'package:jplayer/src/providers/color_scheme_provider.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
+import 'package:jplayer/src/providers/image_service_provider.dart';
 
-mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
+mixin AlbumPageState<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  LibraryItem get album;
   AlbumPageKeys? get testKeys;
   double get edgePadding;
   double get navTitleFontSize;
@@ -23,23 +28,42 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
 
   final GlobalKey titleKey = GlobalKey(debugLabel: 'title');
   final ScrollController scrollController = ScrollController();
+  final ValueNotifier<String?> playingSongId = ValueNotifier<String?>(null);
+  List<LibraryItem> songs = [];
+  bool isLoadingSongs = true;
+  bool loadFailed = false;
+  String? description;
   bool descriptionExpanded = false;
+  late bool isFavorite;
+  late int albumRating;
+  late List<String> genres;
+  late final ImageService imageService;
   late ThemeData theme;
   late DeviceType device;
 
-  @override
-  void notify(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
-  }
+  ImageProvider get albumCover => imageService.itemImage(album);
 
   @override
-  void onPlayingSongChanged() {
-    ref.read(imageSchemeProvider.notifier).state = imageService.itemImage(
-      album,
-    );
+  void initState() {
+    super.initState();
+    isFavorite = album.userData.isFavorite;
+    albumRating = album.userData.rating;
+    genres = album.genres;
+    description = album.overview;
+    imageService = ref.read(imageServiceProvider);
+    unawaited(_loadSongs());
+    unawaited(_loadDescription());
+    playingSongId.value = ref.read(barSongProvider)?.id;
+    ref.listenManual<String?>(barSongProvider.select((song) => song?.id), (
+      _,
+      songId,
+    ) {
+      if (!mounted) return;
+      playingSongId.value = songId;
+      ref.read(imageSchemeProvider.notifier).state = imageService.itemImage(
+        album,
+      );
+    });
   }
 
   @override
@@ -52,10 +76,92 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
   @override
   void dispose() {
     scrollController.dispose();
+    playingSongId.dispose();
     super.dispose();
   }
 
-  void showOfflineSnackBar() => notify(offlineMessage);
+  void showOfflineSnackBar() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.tr('Not available offline'))),
+    );
+  }
+
+  Future<void> _loadSongs() async {
+    var downloaded = const <DownloadedSong>[];
+    try {
+      downloaded = await ref
+          .read(downloadDatabaseProvider)
+          .getDownloadedSongs(album.id);
+    } on Object catch (error) {
+      debugPrint('[AlbumPage] could not read downloaded songs: $error');
+    }
+    if (!mounted) return;
+
+    if (downloaded.isNotEmpty) {
+      setState(() {
+        songs = _sortedByIndex(downloaded.map((s) => s.item).toList());
+        isLoadingSongs = false;
+      });
+    }
+
+    await _getSongs(silent: downloaded.isNotEmpty);
+  }
+
+  Future<void> _getSongs({bool silent = true}) async {
+    if (ref.read(isOfflineProvider)) {
+      if (mounted) {
+        setState(() {
+          isLoadingSongs = false;
+          if (!silent) loadFailed = true;
+        });
+      }
+      return;
+    }
+
+    try {
+      final response = await ref
+          .read(mediaServerClientProvider)
+          .getSongs(album.id);
+      if (!mounted) return;
+      setState(() {
+        songs = _sortedByIndex(response.items);
+        isLoadingSongs = false;
+        loadFailed = false;
+      });
+    } on Object catch (error) {
+      debugPrint('[AlbumPage] could not load songs: $error');
+      unawaited(ref.read(connectivityProvider.notifier).refresh());
+      if (!mounted) return;
+      setState(() {
+        isLoadingSongs = false;
+        if (!silent) loadFailed = true;
+      });
+    }
+  }
+
+  Future<void> _loadDescription() async {
+    if (ref.read(isOfflineProvider)) return;
+    final LibraryItem fresh;
+    try {
+      fresh = await ref
+          .read(mediaServerClientProvider)
+          .getItem(album.id, kind: ItemKind.album);
+    } on Object {
+      return;
+    }
+    unawaited(ref.read(downloadDatabaseProvider).updateDownloadedAlbum(fresh));
+    final text = fresh.overview?.trim();
+    if (!mounted) return;
+    setState(() {
+      albumRating = fresh.userData.rating;
+      if (fresh.genres.isNotEmpty) genres = fresh.genres;
+      if (text != null && text.isNotEmpty) description = text;
+    });
+  }
+
+  List<LibraryItem> _sortedByIndex(List<LibraryItem> items) =>
+      [...items]..sort(LibraryItem.compareAlbumOrder);
 
   List<Widget> contentSlivers() => [
     if (songs.isEmpty)
@@ -88,7 +194,7 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
                 edgePadding: edgePadding,
                 playingColor: playingRowColor,
                 onLikePressed: onSongLikePressed,
-                onRatingChanged: onSongRated,
+                onRatingChanged: _onSongRated,
                 optionsBuilder: (context) => contextMenuActions(
                   context,
                   ref,
@@ -111,7 +217,9 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     return DiscHeader(
       title:
           section.title ??
-          (section.discNumber != null ? 'Disc ${section.discNumber}' : 'Other'),
+          (section.discNumber != null
+              ? context.tr('Disc {number}', {'number': section.discNumber})
+              : context.tr('Other')),
       fontSize: discHeaderFontSize,
       edgePadding: edgePadding,
       leading: coverArt != null && coverArt != album.images.primary
@@ -127,7 +235,7 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
           : null,
       trailing: HoverIconButton(
         icon: const Icon(Icons.play_arrow_outlined),
-        tooltip: 'Play disc',
+        tooltip: context.tr('Play disc'),
         color: headerColor,
         onPressed: () => _playDisc(section),
       ),
@@ -162,16 +270,18 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     }
 
     if (!loadFailed && !ref.watch(isOfflineProvider)) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: Text('No songs in this album')),
+        child: Center(child: Text(context.tr('No songs in this album'))),
       );
     }
 
     return OfflineNotice(
-      message: ref.watch(isOfflineProvider)
-          ? "You're offline and this album isn't downloaded."
-          : 'Could not load this album.',
+      message: context.tr(
+        ref.watch(isOfflineProvider)
+            ? "You're offline and this album isn't downloaded."
+            : 'Could not load this album.',
+      ),
     );
   }
 
@@ -186,10 +296,13 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
         final link = ClickableWidget(
           onPressed: () async {
             final item = await ref
-                .read(libraryActionsProvider)
-                .lookup(a.id, kind: ItemKind.artist);
+                .read(mediaServerClientProvider)
+                .getItem(a.id, kind: ItemKind.artist);
             if (!mounted) return;
-            context.open(ArtistDestination(item));
+            await context.pushNamed(
+              branchAwareName(context, Routes.artist),
+              extra: {'artist': item},
+            );
           },
           textStyle: style,
           child: Text(a.name),
@@ -236,6 +349,35 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     onPressed: onPlayAlbumPressed,
   );
 
+  Future<void> onPlayAlbumPressed() async {
+    try {
+      final result = await ref
+          .read(setPlaybackProvider.notifier)
+          .playAlbum(album);
+      if (result == SetPlaybackResult.empty && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Nothing to play in "{name}"', {'name': album.name}),
+            ),
+          ),
+        );
+      }
+    } on Object catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('Could not start playing "{name}"', {
+                'name': album.name,
+              }),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
   Widget likeAlbumButton() => IconButton(
     onPressed: onLikeAlbumPressed,
     icon: Icon(CupertinoIcons.heart, color: theme.colorScheme.onPrimary),
@@ -261,9 +403,44 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
         spacing: spacing,
         color: theme.colorScheme.primary,
         emptyColor: theme.colorScheme.onPrimary.withValues(alpha: 0.35),
-        onChanged: isOffline ? null : rateAlbum,
+        onChanged: isOffline ? null : _onRateAlbum,
       ),
     );
+  }
+
+  Future<void> _onRateAlbum(int rating) async {
+    if (ref.read(isOfflineProvider)) {
+      showOfflineSnackBar();
+      return;
+    }
+    final previous = albumRating;
+    setState(() => albumRating = rating);
+    try {
+      await rateItem(ref, album, rating);
+    } on Object {
+      if (mounted) setState(() => albumRating = previous);
+      showOfflineSnackBar();
+    }
+  }
+
+  Future<void> onLikeAlbumPressed() async {
+    if (ref.read(isOfflineProvider)) {
+      showOfflineSnackBar();
+      return;
+    }
+    final next = !isFavorite;
+    setState(() => isFavorite = next);
+    try {
+      await ref
+          .read(mediaServerClientProvider)
+          .setFavorite(album.id, favorite: next);
+      ref.read(favouritesChangedProvider.notifier).state++;
+    } on Object {
+      if (mounted) setState(() => isFavorite = !next);
+      showOfflineSnackBar();
+      return;
+    }
+    ref.invalidate(favouriteAlbumsProvider);
   }
 
   Widget downloadAlbumButton() => CollectionDownloadButton(
@@ -291,7 +468,7 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     return [
       SliverToBoxAdapter(
         child: SectionHeading(
-          label: 'About',
+          label: context.tr('About'),
           fontSize: sectionTitleFontSize,
           padding: EdgeInsets.only(
             left: edgePadding,
@@ -353,7 +530,9 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Text(
-                      descriptionExpanded ? 'Show less' : 'Read more',
+                      context.tr(
+                        descriptionExpanded ? 'Show less' : 'Read more',
+                      ),
                       style: style.copyWith(
                         fontWeight: FontWeight.bold,
                         color: theme.colorScheme.onPrimary,
@@ -374,7 +553,9 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     final albums = ref.watch(moreFromArtistProvider(key)).valueOrNull;
     if (albums == null || albums.isEmpty) return const [];
     return _albumRowSlivers(
-      title: 'More from ${album.albumArtists.first.name}',
+      title: context.tr('More from {name}', {
+        'name': album.albumArtists.first.name,
+      }),
       albums: albums,
       onLike: _onMoreFromArtistLikePressed,
     );
@@ -384,7 +565,7 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     final albums = ref.watch(similarAlbumsProvider(album.id)).valueOrNull;
     if (albums == null || albums.isEmpty) return const [];
     return _albumRowSlivers(
-      title: 'You may also like',
+      title: context.tr('You may also like'),
       albums: albums,
       onLike: _onSuggestedAlbumLikePressed,
     );
@@ -436,7 +617,10 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
                     scope: ContextMenuScope.browse,
                     onLike: onLike,
                   ),
-                  onTap: (album) => context.open(AlbumDestination(album)),
+                  onTap: (album) => context.pushNamed(
+                    branchAwareName(context, Routes.album),
+                    extra: {'album': album},
+                  ),
                   onPlayPressed: (album) =>
                       ref.read(setPlaybackProvider.notifier).playAlbum(album),
                 ),
@@ -460,5 +644,37 @@ mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
     await toggleFavourite(ref, album);
     final key = _moreFromArtistKey;
     if (key != null) ref.invalidate(moreFromArtistProvider(key));
+  }
+
+  Future<void> onSongLikePressed(LibraryItem song) async {
+    if (ref.read(isOfflineProvider)) {
+      showOfflineSnackBar();
+      return;
+    }
+    try {
+      await ref
+          .read(mediaServerClientProvider)
+          .setFavorite(song.id, favorite: !song.userData.isFavorite);
+      ref.read(favouritesChangedProvider.notifier).state++;
+    } on Object {
+      showOfflineSnackBar();
+      return;
+    }
+    ref.invalidate(favouriteSongsProvider);
+    unawaited(_getSongs());
+  }
+
+  Future<void> _onSongRated(LibraryItem song, int rating) async {
+    if (ref.read(isOfflineProvider)) {
+      showOfflineSnackBar();
+      return;
+    }
+    try {
+      await rateItem(ref, song, rating);
+    } on Object {
+      showOfflineSnackBar();
+      rethrow;
+    }
+    unawaited(_getSongs());
   }
 }

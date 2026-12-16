@@ -4,6 +4,7 @@ import 'package:jplayer/src/core/discord/discord_presence_handler.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_service.dart';
 import 'package:jplayer/src/core/telemetry/telemetry.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 
@@ -65,7 +66,9 @@ class IntegrationsSettings extends ConsumerWidget {
         const SettingsGroupHeader('Discover'),
         SettingCheckbox(
           setting: AppSetting.catalogDiscovery,
-          label: 'Discover music on ${catalog.brand.name}',
+          label: context.tr('Discover music on {name}', {
+            'name': catalog.brand.name,
+          }),
         ),
         SettingNote(catalog.brand.description),
       ],

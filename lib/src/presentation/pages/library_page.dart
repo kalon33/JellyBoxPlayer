@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/presentation/skin/skin.dart';
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
@@ -26,7 +28,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 
   Future<void> _onLibraryTap(LibraryItem lib) async {
     await ref.read(currentLibraryProvider.notifier).setLibrary(lib);
-    if (mounted) context.open(const HomeDestination());
+    if (mounted) context.goNamed(Routes.home.name);
   }
 
   void _autoSelectSingleLibrary(LibraryItem lib) {
@@ -110,9 +112,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           bottom: true,
           child: Center(
             child: OfflineNotice(
-              message: ref.watch(isOfflineProvider)
-                  ? "You're offline, so your libraries can't be loaded."
-                  : 'Could not load your libraries.',
+              message: context.tr(
+                ref.watch(isOfflineProvider)
+                    ? "You're offline, so your libraries can't be loaded."
+                    : 'Could not load your libraries.',
+              ),
               showDownloadsLink: true,
             ),
           ),
@@ -128,11 +132,11 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     super.dispose();
   }
 
-  Widget _noLibrariesMessage() => const SliverFillRemaining(
+  Widget _noLibrariesMessage() => SliverFillRemaining(
     hasScrollBody: false,
     child: Center(
       child: Text(
-        'No libraries found :(',
+        context.tr('No libraries found :('),
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 18,
@@ -178,8 +182,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     ),
   );
 
-  Widget _titleText() => const Text(
-    'Select Library',
+  Widget _titleText() => Text(
+    context.tr('Select Library'),
     style: TextStyle(
       fontSize: 24,
       fontWeight: FontWeight.w600,
