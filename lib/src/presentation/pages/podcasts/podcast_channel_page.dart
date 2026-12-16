@@ -1,5 +1,6 @@
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/presentation/widgets/podcast/expandable_description.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/podcast_provider.dart';
@@ -101,10 +102,9 @@ class PodcastChannelPage extends ConsumerWidget {
                           ),
                           if (current.description != null) ...[
                             const SizedBox(height: 8),
-                            Text(
-                              current.description!,
-                              maxLines: device.isMobile ? 3 : 5,
-                              overflow: TextOverflow.ellipsis,
+                            ExpandableDescription(
+                              text: current.description!,
+                              collapsedLines: device.isMobile ? 3 : 5,
                               style: TextStyle(
                                 color: colors.muted,
                                 fontSize: 13,

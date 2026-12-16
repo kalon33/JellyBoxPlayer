@@ -109,6 +109,15 @@ class TvSettingsPage extends ConsumerWidget {
               settings.setValue(AppSetting.defaultBrowseTab, tab.name),
         ),
         const SizedBox(height: 24),
+        Text(context.tr('Podcasts'), style: TvTokens.sectionTitle),
+        const SizedBox(height: 8),
+        _TvSwitchRow(
+          label: context.tr('Always show Podcasts'),
+          value: ref.watch(settingProvider(AppSetting.forcePodcasts)),
+          onChanged: (value) =>
+              settings.setEnabled(AppSetting.forcePodcasts, value: value),
+        ),
+        const SizedBox(height: 24),
         Text(context.tr('Profiles'), style: TvTokens.sectionTitle),
         const SizedBox(height: 8),
         _TvSwitchRow(

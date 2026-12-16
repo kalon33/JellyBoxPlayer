@@ -6,6 +6,8 @@ import 'package:jplayer/src/data/podcasts/podcast_repository.dart';
 import 'package:jplayer/src/data/providers/media_server_client_provider.dart';
 import 'package:jplayer/src/data/providers/podcast_database_provider.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/core/enums/enums.dart';
+import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
 
 final podcastFeedFetcherProvider = Provider<PodcastFeedFetcher>(
@@ -26,10 +28,13 @@ final podcastServerSupportedProvider = FutureProvider<bool>(
   (ref) => ref.watch(podcastRepositoryProvider).serverSupported(),
 );
 
-/// Whether the Podcasts tab is shown: only when the connected server
-/// implements podcasts (a Subsonic server with a podcast provider).
+/// Whether the Podcasts tab is shown: when the connected server implements
+/// podcasts (a Subsonic server with a podcast provider), or when the user
+/// forces it on to follow feeds kept on the device.
 final podcastsAvailableProvider = Provider.autoDispose<bool>(
-  (ref) => ref.watch(podcastServerSupportedProvider).valueOrNull ?? false,
+  (ref) =>
+      ref.watch(settingProvider(AppSetting.forcePodcasts)) ||
+      (ref.watch(podcastServerSupportedProvider).valueOrNull ?? false),
 );
 
 /// Whether the account may add, remove and refresh podcasts on the server.

@@ -1,5 +1,6 @@
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:flutter/material.dart';
+import 'package:jplayer/src/presentation/widgets/podcast/expandable_description.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/podcast/podcast_cover.dart';
@@ -105,10 +106,9 @@ class PodcastEpisodeTile extends StatelessWidget {
                   ),
                   if (showDescription && episode.description != null) ...[
                     const SizedBox(height: 4),
-                    Text(
-                      episode.description!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    ExpandableDescription(
+                      text: episode.description!,
+                      collapsedLines: 2,
                       style: TextStyle(fontSize: 13, color: colors.muted),
                     ),
                   ],

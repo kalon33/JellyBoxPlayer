@@ -29,6 +29,15 @@ class GeneralSettings extends StatelessWidget {
           options: _closeActionLabels,
         ),
       ],
+      const SettingsGroupHeader('Podcasts'),
+      const SettingCheckbox(
+        setting: AppSetting.forcePodcasts,
+        label: 'Always show Podcasts',
+      ),
+      const SettingNote(
+        'Shows the Podcasts tab even when the server has no podcast support. '
+        'Feeds are then kept on this device.',
+      ),
       const SettingsGroupHeader('Casting'),
       const SettingCheckbox(
         setting: AppSetting.manualDlnaDevices,

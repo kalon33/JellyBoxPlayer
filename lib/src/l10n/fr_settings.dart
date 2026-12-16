@@ -295,4 +295,10 @@ const frSettings = <String, String>{
   'This will help me to buy new devices to develop for and test on':
       'Cela m’aidera à acheter de nouveaux appareils pour développer et tester',
   'There is no log yet': 'Il n’y a pas encore de journal',
+  'Always show Podcasts': 'Toujours afficher les podcasts',
+  'Shows the Podcasts tab even when the server has no podcast support. '
+          'Feeds are then kept on this device.':
+      "Affiche l'onglet Podcasts même si le serveur ne gère pas les podcasts. "
+      "Les flux sont alors conservés sur cet appareil.",
+  'Description': 'Description',
 };

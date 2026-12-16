@@ -57,6 +57,14 @@ class TvPodcastChannelPage extends ConsumerWidget {
                   playPodcastEpisode(context, ref, next, channel: current),
                 ),
         ),
+        if (current.description != null)
+          TvButton(
+            label: context.tr('Description'),
+            icon: Icons.notes,
+            onSelect: () => unawaited(
+              _showText(context, current.title, current.description!),
+            ),
+          ),
         TvButton(
           label: context.tr('Reload'),
           icon: Icons.refresh,
@@ -82,16 +90,9 @@ class TvPodcastChannelPage extends ConsumerWidget {
                   onSelect: () => unawaited(
                     playPodcastEpisode(context, ref, episode, channel: current),
                   ),
-                  // Long press toggles played / unplayed.
+                  // Long press: the full description, with the played toggle.
                   onLongSelect: () => unawaited(
-                    handlePodcastEpisodeAction(
-                      context,
-                      ref,
-                      episode,
-                      played
-                          ? PodcastEpisodeAction.markUnplayed
-                          : PodcastEpisodeAction.markPlayed,
-                    ),
+                    _showEpisode(context, ref, episode, played),
                   ),
                 );
               },
@@ -99,3 +100,65 @@ class TvPodcastChannelPage extends ConsumerWidget {
     );
   }
 }
+
+Future<void> _showText(BuildContext context, String title, String text) =>
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: SizedBox(
+          width: 640,
+          child: SingleChildScrollView(child: Text(text)),
+        ),
+        actions: [
+          TextButton(
+            autofocus: true,
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(context.tr('Close')),
+          ),
+        ],
+      ),
+    );
+
+Future<void> _showEpisode(
+  BuildContext context,
+  WidgetRef ref,
+  PodcastEpisode episode,
+  bool played,
+) => showDialog<void>(
+  context: context,
+  builder: (dialogContext) => AlertDialog(
+    title: Text(episode.title),
+    content: SizedBox(
+      width: 640,
+      child: SingleChildScrollView(
+        child: Text(episode.description ?? ''),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () {
+          Navigator.of(dialogContext).pop();
+          unawaited(
+            handlePodcastEpisodeAction(
+              context,
+              ref,
+              episode,
+              played
+                  ? PodcastEpisodeAction.markUnplayed
+                  : PodcastEpisodeAction.markPlayed,
+            ),
+          );
+        },
+        child: Text(
+          context.tr(played ? 'Mark as unplayed' : 'Mark as played'),
+        ),
+      ),
+      TextButton(
+        autofocus: true,
+        onPressed: () => Navigator.of(dialogContext).pop(),
+        child: Text(context.tr('Close')),
+      ),
+    ],
+  ),
+);
