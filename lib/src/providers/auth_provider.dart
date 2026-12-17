@@ -1,3 +1,4 @@
+import 'package:jplayer/src/l10n/app_language.dart';
 import 'dart:async';
 import 'dart:developer';
 import 'dart:math' show Random;
@@ -43,7 +44,6 @@ import 'package:jplayer/src/providers/download_service_provider.dart';
 import 'package:jplayer/src/providers/profile_gate_provider.dart';
 import 'package:jplayer/src/providers/server_addresses_provider.dart';
 import 'package:jplayer/src/providers/session_providers.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
 
 class AuthNotifier extends AsyncNotifier<bool?> {
   AuthNotifier() {
@@ -86,6 +86,10 @@ class AuthNotifier extends AsyncNotifier<bool?> {
       tr('Server is not accessible. Check the server URL and your connection.');
   static String get invalidCredentialsError =>
       tr('Incorrect login or password');
+  static String get invalidApiKeyError =>
+      tr('The server did not accept this API key.');
+  static String get apiKeyUnsupportedError =>
+      tr('This server does not support API keys. Sign in with your password.');
   static String get untrustedCertificateError =>
       tr("The server's security certificate is not trusted.");
   static String get quickConnectUnavailableError =>
@@ -193,6 +197,42 @@ class AuthNotifier extends AsyncNotifier<bool?> {
     } finally {
       _authenticating = false;
     }
+  }
+
+  Future<String?> loginWithApiKey(
+    String serverUrl,
+    String apiKey, {
+    required ServerType serverType,
+  }) async {
+    if (_authenticating) return null;
+    final normalized = normalizeServerUrl(serverUrl);
+    final authenticator = apiKeyAuthenticatorFor(
+      serverType,
+      dio: _signInClient(serverType),
+    );
+    if (authenticator == null) return apiKeyUnsupportedError;
+    ref.read(certificateTrustProvider).clearRejections();
+    _authenticating = true;
+    try {
+      final session = await authenticator.signInWithApiKey(
+        apiKey,
+        serverUrl: normalized,
+      );
+      return await _completeSignIn(serverType, normalized, session);
+    } on ApiKeyAuthUnsupportedException {
+      return apiKeyUnsupportedError;
+    } on DioException catch (e) {
+      return _apiKeyErrorMessage(MediaServerException.fromDio(e), normalized);
+    } on MediaServerException catch (e) {
+      return _apiKeyErrorMessage(e, normalized);
+    } finally {
+      _authenticating = false;
+    }
+  }
+
+  String _apiKeyErrorMessage(MediaServerException e, String serverUrl) {
+    final message = _loginErrorMessage(e, serverUrl);
+    return message == invalidCredentialsError ? invalidApiKeyError : message;
   }
 
   Future<ServerType> _detectServerType(String serverUrl) async {
@@ -544,7 +584,9 @@ class AuthNotifier extends AsyncNotifier<bool?> {
   }
 
   Future<AsyncValue<bool>> _restoreInto(ServerAccount account) async {
-    final restored = await AsyncValue.guard(() => _restoreSession(account.url));
+    final restored = await AsyncValue.guard(
+      () => _restoreSession(account.url),
+    );
     if (restored.valueOrNull == true && account.libraryId == null) {
       await _selectFirstLibrary(account.key);
     }
@@ -1072,7 +1114,10 @@ class AuthNotifier extends AsyncNotifier<bool?> {
     for (final MapEntry(key: serverId, value: userIds) in users.entries) {
       if (userIds.length != 1) continue;
       try {
-        await database.claimUnowned(serverId: serverId, userId: userIds.single);
+        await database.claimUnowned(
+          serverId: serverId,
+          userId: userIds.single,
+        );
       } on Object {
         continue;
       }
@@ -1242,9 +1287,9 @@ class AuthNotifier extends AsyncNotifier<bool?> {
 
   void _removeAuthHeader() {
     for (final serverType in ServerType.values) {
-      _authHeadersOf(
-        serverType,
-      ).managedKeys.forEach(_client.options.headers.remove);
+      _authHeadersOf(serverType).managedKeys.forEach(
+        _client.options.headers.remove,
+      );
     }
 
     if (kDebugMode) _notifyDeveloper();

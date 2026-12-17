@@ -1,5 +1,23 @@
 /// French text for the TV screens. The key is the English text.
 const frTv = <String, String>{
+  'Continue': 'Continuer',
+  'Change server': 'Changer de serveur',
+  'Get a code': 'Obtenir un code',
+  'Enter your server address': 'Saisissez l’adresse de votre serveur',
+  'No Jellyfin, Emby or Subsonic server answered at this address.':
+      'Aucun serveur Jellyfin, Emby ou Subsonic ne répond à cette adresse.',
+  'You will get a code to approve in an app where you are already signed in to this server.':
+      'Vous recevrez un code à approuver dans une application où vous êtes déjà connecté à ce serveur.',
+  'Server URL and API key are required':
+      'L’adresse du serveur et la clé API sont obligatoires',
+  'The server did not accept this API key.':
+      'Le serveur n’a pas accepté cette clé API.',
+  'This server does not support API keys. Sign in with your password.':
+      'Ce serveur ne prend pas en charge les clés API. Connectez-vous avec votre mot de passe.',
+  'Enter your account details with the remote.':
+      'Saisissez les informations de votre compte avec la télécommande.',
+  'Enter your server address with the remote, or pick a server found on your network.':
+      'Saisissez l’adresse de votre serveur avec la télécommande, ou choisissez un serveur trouvé sur votre réseau.',
   'Add profile': 'Ajouter un profil',
   'Album Artists': 'Artistes d’albums',
   'Appears on': 'Apparaît sur',
