@@ -390,7 +390,7 @@ class _LandscapePlayerViewState extends ConsumerState<_LandscapePlayerView> {
       const PositionSlider.bar(),
       PositionLabels.bar(
         fontSize: 12,
-        middle: AudioQualityBadge.heard(song?.extras, textColor: _foreground),
+        middle: NowPlayingQualityBadge(textColor: _foreground),
       ),
       const SizedBox(height: 12),
       IconTheme.merge(

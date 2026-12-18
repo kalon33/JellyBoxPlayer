@@ -316,7 +316,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
         const PositionSlider.bar(),
         PositionLabels.bar(fontSize: _isMobile ? 12 : 13),
         SizedBox(height: _isMobile ? 8 : 12),
-        AudioQualityBadge.heard(currentSong?.extras),
+        const NowPlayingQualityBadge(),
         SizedBox(height: _isMobile ? 12 : 24),
         IconTheme.merge(
           data: IconThemeData(size: _isMobile ? 40 : 44),
@@ -519,8 +519,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
                                   ),
                                   if (_isDesktop) const SizedBox(width: 8),
                                   if (_isDesktop)
-                                    AudioQualityBadge.heard(
-                                      currentSong?.extras,
+                                    NowPlayingQualityBadge(
                                       fontSize: floating ? 9 : 10,
                                     ),
                                   if (_isDesktop)
@@ -533,13 +532,21 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
                               ),
                         subtitle: device != null
                             ? _deviceLine(device)
+                            : !_isDesktop
+                            ? Text(
+                                currentSong?.artist ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: _isMobile || floating ? 12 : 18,
+                                  height: 1.2,
+                                ),
+                              )
                             : Align(
                                 alignment: Alignment.centerLeft,
                                 child: ClickableWidget(
                                   onPressed:
-                                      (_isDesktop &&
-                                          currentSong?.extras?['artistId'] !=
-                                              null)
+                                      currentSong?.extras?['artistId'] != null
                                       ? () async {
                                           final artistId =
                                               currentSong!.extras!['artistId']

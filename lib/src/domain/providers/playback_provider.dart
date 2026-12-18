@@ -145,6 +145,7 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
   var _skipStreak = 0;
   int? _skipAim;
   int? _burstIndex;
+  int? _endedIndex;
   String? _burstSongId;
   var _burstPlays = false;
   var _burstPresses = 0;
@@ -379,9 +380,10 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     // TODO: Come up with some better idea, this is shit and smells like shit
     // This is hack which I have no idea how to do right currently. Basically it fixes issue when currenply playing song would point to wrong object right after reorder.
     final burst = _burstIndex;
+    final held = _holdsEndedTrack(targetState);
     final index =
         burst ??
-        (_queueEditsInFlight > 0
+        (_queueEditsInFlight > 0 || held
             ? state.currentMediaIndex
             : targetState.currentIndex);
 
@@ -405,14 +407,15 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     }
 
     if (burst == null &&
+        !held &&
         index == _reportedIndex &&
         targetState.position > Duration.zero) {
       _reportedPositionMs = targetState.position.inMilliseconds;
     }
 
     state = state.copyWith(
-      position: burst == null ? targetState.position : Duration.zero,
-      cacheProgress: burst == null
+      position: burst == null && !held ? targetState.position : Duration.zero,
+      cacheProgress: burst == null && !held
           ? targetState.bufferedPosition ?? Duration.zero
           : Duration.zero,
       totalDuration: _durationFor(index),
@@ -444,6 +447,7 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     if (targetState.completed && state.status.isPlaying) {
       _reportStopped();
       _stopProgressReports();
+      _endedIndex = targetState.currentIndex;
       _reportedIndex = 0;
       _reportedPositionMs = 0;
       state = state.copyWith(
@@ -476,6 +480,17 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
       _reportProgress();
       _startPausedIdleTimer();
     }
+  }
+
+  bool _holdsEndedTrack(TargetPlaybackState targetState) {
+    final ended = _endedIndex;
+    if (ended == null) return false;
+    if (targetState.currentIndex == ended &&
+        (targetState.completed || !targetState.status.isPlaying)) {
+      return true;
+    }
+    _endedIndex = null;
+    return false;
   }
 
   void _startPausedIdleTimer() {
@@ -935,6 +950,7 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
 
       _preparingQueue = false;
       _reportedIndex = effectiveIndex;
+      _endedIndex = null;
       _reportedPositionMs = startPosition.inMilliseconds;
       if (autoPlay) {
         _reportStarted(
@@ -1071,6 +1087,15 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     }
   }
 
+  Future<AudioSourceInfo?> _downloadedQuality(String id) async {
+    try {
+      return await _ref.read(downloadDatabaseProvider).qualityOf(id);
+    } on Object catch (error) {
+      debugPrint('[Playback] reading downloaded quality failed: $error');
+      return null;
+    }
+  }
+
   Future<({LibraryItem song, TargetTrack track})?> _resolveTrack(
     LibraryItem song,
     LibraryItem album,
@@ -1111,9 +1136,11 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     var quality = audioSource;
     if (localPath != null) {
       uri = Uri.file(localPath);
-      if (downloadedPath == null) {
-        quality = await _cachedQuality(song.id) ?? audioSource;
-      }
+      quality =
+          await (downloadedPath == null
+              ? _cachedQuality(song.id)
+              : _downloadedQuality(song.id)) ??
+          audioSource;
     } else {
       if (target.kind == PlaybackTargetKind.local) {
         await _ref.read(networkTypeProvider.notifier).ready;
