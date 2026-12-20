@@ -98,6 +98,7 @@ enum AppSetting {
   streamQualityWifi('stream_quality_wifi', defaultValue: 'original'),
   streamQualityCellular('stream_quality_cellular', defaultValue: 'original'),
   downloadQuality('download_quality', defaultValue: 'original'),
+  transcodeCodec('transcode_codec', defaultValue: 'automatic'),
   downloadSyncOnCellular('download_sync_on_cellular'),
   downloadLocation('download_location', defaultValue: ''),
   offlineModeToggle('offline_mode_toggle'),
@@ -286,6 +287,15 @@ final streamQualityCellularProvider = Provider<StreamQuality>(
 
 final downloadQualityProvider = Provider<StreamQuality>(
   (ref) => _streamQuality(ref, AppSetting.downloadQuality),
+);
+
+final transcodeCodecProvider = Provider<TranscodeCodec>(
+  (ref) =>
+      TranscodeCodec.values.asNameMap()[_asString(
+        ref.watch(appSettingsProvider)[AppSetting.transcodeCodec],
+        AppSetting.transcodeCodec,
+      )] ??
+      TranscodeCodec.automatic,
 );
 
 StreamQuality _streamQuality(Ref ref, AppSetting setting) =>

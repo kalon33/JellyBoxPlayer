@@ -1110,7 +1110,7 @@ class SubsonicClient implements MediaServerClient {
     final lossless = profile.transcodesLossless;
     final format = lossless
         ? losslessTranscodeFormat
-        : target.preference.codec?.codec ?? lossyTranscodeFormat;
+        : target.preferredLossyTarget?.codec ?? lossyTranscodeFormat;
     final bitRate = profile.bitRateCap ?? transcodeBitRate;
     final delivered = profile.deliveredQuality(audioSource, transcodes: true);
     final location = _api.streamLocation(

@@ -1,6 +1,12 @@
 /// French text for the Settings screens. The key is the English text;
 /// `{name}` placeholders are kept as they are.
 const frSettings = <String, String>{
+  'Automatic': 'Automatique',
+  'Conversion format': 'Format de conversion',
+  'Format your server converts downloaded and cached songs to. Opus sounds better than AAC or MP3 at the same bitrate. Streaming stays AAC on this device, at 1.5x the bitrate to make up for it.':
+      'Format dans lequel votre serveur convertit les morceaux téléchargés et mis en cache. L’Opus sonne mieux que l’AAC ou le MP3 au même débit. Le streaming reste en AAC sur cet appareil, avec un débit multiplié par 1,5 pour compenser.',
+  'Format your server converts songs to, for streaming and downloads. Opus sounds better than AAC or MP3 at the same bitrate. Songs that need to stay lossless are not affected.':
+      'Format dans lequel votre serveur convertit les morceaux, pour le streaming et les téléchargements. L’Opus sonne mieux que l’AAC ou le MP3 au même débit. Les morceaux qui doivent rester sans perte ne sont pas concernés.',
   // Sections
   'General': 'Général',
   'Servers': 'Serveurs',
