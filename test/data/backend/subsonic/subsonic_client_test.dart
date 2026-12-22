@@ -116,20 +116,41 @@ void main() {
       expect(source.delivered?.bitRate, 320000);
     });
 
-    test('- asks for the codec of the preference when one is set', () async {
+    test('- asks for Opus when the preference picks it', () async {
       final source = await client.resolveStreamSource(
         song(),
         playSessionId: 'session-1',
-        target: StreamTargetProfile.localPlayer(isAndroid: false)
-            .withPreference(
+        target: StreamTargetProfile.localPlayer(isAndroid: true).withPreference(
+          const StreamPreference(
+            maxBitRate: 128,
+            codec: TranscodeTarget.opus,
+          ),
+        ),
+      );
+
+      expect(source.uri.queryParameters['format'], 'opus');
+      expect(source.uri.queryParameters['maxBitRate'], '128');
+      expect(source.outputContainer, 'opus');
+      expect(source.delivered?.sampleRate, 48000);
+    });
+
+    test('- falls back to mp3 when Opus is preferred on Apple', () async {
+      final source = await client.resolveStreamSource(
+        song(),
+        playSessionId: 'session-1',
+        target:
+            StreamTargetProfile.localPlayer(
+              isAndroid: false,
+              isDarwin: true,
+            ).withPreference(
               const StreamPreference(
                 maxBitRate: 128,
-                codec: TranscodeTarget.aac,
+                codec: TranscodeTarget.opus,
               ),
             ),
       );
 
-      expect(source.uri.queryParameters['format'], 'aac');
+      expect(source.uri.queryParameters['format'], 'mp3');
     });
 
     test(
@@ -298,6 +319,31 @@ void main() {
       expect(uri.queryParameters['size'], '2');
       expect(uri.queryParameters['offset'], '100');
       expect(uri.queryParameters['musicFolderId'], '1');
+    });
+
+    test('- recently played browses the recent album list', () async {
+      server.ok('getAlbumList2', {
+        'albumList2': {
+          'album': [albumJson('a2', name: 'Two'), albumJson('a1', name: 'One')],
+        },
+      });
+
+      expect(client.capabilities.albumPlayedSort, isTrue);
+      final page = await client.getAlbums(
+        LibraryQuery(
+          libraryId: '1',
+          sort: ItemSort.datePlayed,
+          direction: SortDirection.descending,
+          startIndex: 40,
+          limit: 2,
+        ),
+      );
+
+      expect(page.items.map((a) => a.id), ['a2', 'a1']);
+      final uri = server.calls('getAlbumList2').single;
+      expect(uri.queryParameters['type'], 'recent');
+      expect(uri.queryParameters['size'], '2');
+      expect(uri.queryParameters['offset'], '40');
     });
 
     test('- a combined library id asks for every folder in it', () async {

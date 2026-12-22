@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/audio/audio_container_mime.dart';
 import 'package:jplayer/src/core/audio/audio_stream_profile.dart';
 import 'package:jplayer/src/core/audio/stream_target_profile.dart';
@@ -68,6 +69,7 @@ class SubsonicClient implements MediaServerClient {
     playlistFavourites: false,
     ratings: true,
     albumRatingSort: true,
+    albumPlayedSort: true,
     artistRatingSort: true,
     likedTimestamp: true,
     playSubmissions: true,
@@ -822,9 +824,9 @@ class SubsonicClient implements MediaServerClient {
     return LibraryPage(items: items, totalRecordCount: items.length);
   }
 
-  static const _allMusicLibrary = LibraryItem(
+  static LibraryItem get _allMusicLibrary => LibraryItem(
     id: SubsonicApi.allMusicFolderId,
-    name: 'All music',
+    name: S.current.allMusic,
     kind: ItemKind.library,
     collectionType: 'music',
   );
@@ -1116,7 +1118,7 @@ class SubsonicClient implements MediaServerClient {
     final lossless = profile.transcodesLossless;
     final format = lossless
         ? losslessTranscodeFormat
-        : target.preference.codec?.codec ?? lossyTranscodeFormat;
+        : target.preferredLossyTarget?.codec ?? lossyTranscodeFormat;
     final bitRate = profile.bitRateCap ?? transcodeBitRate;
     final delivered = profile.deliveredQuality(audioSource, transcodes: true);
     final location = _api.streamLocation(

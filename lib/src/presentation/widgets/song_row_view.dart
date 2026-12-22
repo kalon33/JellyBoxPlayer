@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/core/enums/download_status.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
@@ -105,7 +106,9 @@ class SongRowView extends ConsumerWidget {
         .watch(isSongDownloadedProvider(song.id))
         .valueOrNull;
     final currentTask = ref.watch(songDownloadTaskProvider(song.id));
-    final quality = ref.watch(songQualityProvider(song));
+    final quality = ref.watch(settingProvider(AppSetting.qualityBadgesShown))
+        ? ref.watch(songQualityProvider(song))
+        : null;
     final secondaryColor =
         secondaryTextColor ?? theme.colorScheme.onPrimary.withOpacity(0.6);
     final isCached = ref.watch(
@@ -340,7 +343,7 @@ class _CachedBadgeState extends State<_CachedBadge> {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Cached track',
+    message: S.of(context).cachedTrack,
     child: MouseRegion(
       onEnter: (_) => _setHovered(true),
       onExit: (_) => _setHovered(false),

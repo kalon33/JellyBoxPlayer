@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
@@ -53,6 +54,7 @@ enum AppSetting {
   recentReleasesHidden('hide_recent_releases'),
   recentReleasesTinted('recent_releases_tinted', defaultValue: true),
   ratingsHidden('hide_ratings', syncs: true),
+  qualityBadgesShown('show_quality_badges', syncs: true),
   defaultBrowseTab('default_browse_tab', defaultValue: 'albums', syncs: true),
   hiddenBrowseTabs(
     'hidden_browse_tabs',
@@ -73,6 +75,8 @@ enum AppSetting {
     'home_playlist_sort_descending',
     defaultValue: true,
   ),
+  moodsWithPlaylists('moods_with_playlists', syncs: true),
+  moodCoversAuto('mood_covers_auto', defaultValue: true, syncs: true),
   letterRuler('letter_ruler', defaultValue: true, syncs: true),
   allLibrariesChoice('all_libraries_choice', defaultValue: true),
   multiLibrarySelection('multi_library_selection', defaultValue: true),
@@ -96,6 +100,7 @@ enum AppSetting {
   infinitePlayback('infinite_playback', defaultValue: true),
   volumeNormalization('volume_normalization', defaultValue: 'off'),
   playerTimeDisplay('player_time_display', defaultValue: 'remaining'),
+  miniPlayerSeekLocked('mini_player_seek_locked'),
   sleepTimerLast('sleep_timer_last', defaultValue: '', syncs: true),
   forwardCacheLimit('forward_cache_limit', defaultValue: 'off'),
   forwardCacheWindow('forward_cache_window', defaultValue: 'min30'),
@@ -108,6 +113,7 @@ enum AppSetting {
     defaultValue: 'original',
   ),
   downloadQuality('download_quality', defaultValue: 'original'),
+  transcodeCodec('transcode_codec', defaultValue: 'automatic'),
   downloadSyncOnCellular('download_sync_on_cellular'),
   downloadLocation('download_location', defaultValue: ''),
   offlineModeToggle('offline_mode_toggle'),
@@ -136,6 +142,7 @@ enum AppSetting {
     defaultValue: <String, double>{},
     syncs: true,
   ),
+  appLanguage('app_language', defaultValue: 'system'),
   lidarrUrl('lidarr_url', defaultValue: ''),
   lidarrRootFolder('lidarr_root_folder', defaultValue: ''),
   lidarrQualityProfile(
@@ -304,6 +311,15 @@ final streamQualityCellularProvider = Provider<StreamQuality>(
 
 final downloadQualityProvider = Provider<StreamQuality>(
   (ref) => _streamQuality(ref, AppSetting.downloadQuality),
+);
+
+final transcodeCodecProvider = Provider<TranscodeCodec>(
+  (ref) =>
+      TranscodeCodec.values.asNameMap()[_asString(
+        ref.watch(appSettingsProvider)[AppSetting.transcodeCodec],
+        AppSetting.transcodeCodec,
+      )] ??
+      TranscodeCodec.automatic,
 );
 
 StreamQuality _streamQuality(Ref ref, AppSetting setting) =>
@@ -485,6 +501,16 @@ final defaultStartPageProvider = Provider<StartPage>(
       )] ??
       StartPage.home,
 );
+
+final appLocaleProvider = Provider<Locale?>((ref) {
+  final value = _asString(
+    ref.watch(appSettingsProvider)[AppSetting.appLanguage],
+    AppSetting.appLanguage,
+  );
+  if (value.isEmpty || value == 'system') return null;
+  final parts = value.split('_');
+  return parts.length > 1 ? Locale(parts[0], parts[1]) : Locale(parts[0]);
+});
 
 bool _asBool(Object? value, AppSetting setting) {
   final resolved = value ?? setting.defaultValue;

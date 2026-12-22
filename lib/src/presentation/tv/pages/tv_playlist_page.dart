@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/domain/providers/playlist_covers_provider.dart';
+import 'package:jplayer/src/domain/providers/mood_covers_provider.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/presentation/shell/item_actions.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
@@ -102,7 +103,7 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
     if (!mounted) return;
     if (result == SetPlaybackResult.empty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Nothing to play in "${playlist.name}"')),
+        SnackBar(content: Text(S.of(context).nothingToPlayIn(playlist.name))),
       );
       return;
     }
@@ -111,12 +112,9 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
     }
   }
 
-  Future<void> _shuffleAll() async {
-    if (_songs.isEmpty) return;
-    final playback = ref.read(playbackProvider.notifier);
-    await playback.setShuffle(enabled: true);
-    await playback.play(_songs.first, _songs, playlist, sourceId: playlist.id);
-  }
+  Future<void> _shuffleAll() => ref
+      .read(setPlaybackProvider.notifier)
+      .shufflePlay(playlist, () async => _songs);
 
   Future<void> _playSong(LibraryItem song) async {
     await ref
@@ -155,7 +153,7 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
     final hasCover =
         playlist.images.hasCover ||
         UserPlaylist.of(playlist.id) != null ||
-        ref.watch(customPlaylistCoverProvider(playlist.id)) != null;
+        ref.watch(playlistCoverFileProvider(playlist)) != null;
     final coverSongs = _songs.take(4).toList();
     final busy = ref.watch(setPlaybackProvider) == playlist.id;
 
@@ -171,15 +169,15 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
             ),
       title: playlist.name,
       subtitle: switch (widget.source) {
-        TvPlaylistSource.playlist => 'Playlist',
-        TvPlaylistSource.likedSongs => 'Your liked songs',
-        TvPlaylistSource.onRepeat => 'Your most played songs, last 30 days',
-        TvPlaylistSource.generated => 'Made for you',
+        TvPlaylistSource.playlist => S.of(context).playlist,
+        TvPlaylistSource.likedSongs => S.of(context).yourLikedSongs,
+        TvPlaylistSource.onRepeat => S.of(context).yourMostPlayedLast30Days,
+        TvPlaylistSource.generated => S.of(context).madeForYou,
       },
       details: _details(),
       actions: [
         TvButton(
-          label: 'Play',
+          label: S.of(context).play,
           icon: Icons.play_arrow_rounded,
           primary: true,
           autofocus: true,
@@ -187,7 +185,7 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
           onSelect: () => unawaited(_playAll()),
         ),
         TvButton(
-          label: 'Shuffle',
+          label: S.of(context).shuffle,
           icon: Icons.shuffle_rounded,
           onSelect: _songs.isEmpty ? null : () => unawaited(_shuffleAll()),
         ),
@@ -247,8 +245,8 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
       return Center(
         child: OfflineNotice(
           message: ref.watch(isOfflineProvider)
-              ? "You're offline, so this playlist can't be loaded."
-              : 'Could not load this playlist.',
+              ? S.of(context).offlinePlaylistNotLoaded
+              : S.of(context).couldNotLoadThisPlaylist,
         ),
       );
     }
@@ -256,8 +254,8 @@ class _TvPlaylistPageState extends ConsumerState<TvPlaylistPage> {
       return Center(
         child: Text(
           widget.source == TvPlaylistSource.onRepeat
-              ? 'Nothing played in the last 30 days.'
-              : "There's no songs yet.",
+              ? S.of(context).nothingPlayedLast30Days
+              : S.of(context).noSongsYet,
           style: TvTokens.body,
         ),
       );
