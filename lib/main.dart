@@ -59,6 +59,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player_media_kit/video_player_media_kit.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:jplayer/src/domain/providers/podcast_provider.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 late String deviceId;
 late PackageInfo appInfo;
