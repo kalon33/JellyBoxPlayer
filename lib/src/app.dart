@@ -289,7 +289,6 @@ class _AppState extends ConsumerState<App>
       scaffoldMessengerKey: _scaffoldMessengerKey,
       theme: _skin.theme(ref),
       debugShowCheckedModeBanner: false,
-      locale: ref.watch(appLocaleProvider),
       localizationsDelegates: const [
         GlobalWidgetsLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/queue_cache_page.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
@@ -17,9 +16,6 @@ class DownloadLocationSetting extends ConsumerWidget {
     final location = ref.watch(downloadLocationProvider);
     final loaded = ref.watch(removableVolumesProvider).valueOrNull;
     final volumes = loaded ?? const [];
-    final note = context.tr(
-      'You can change this only when you have no downloads.',
-    );
     if (volumes.isEmpty && location.isEmpty) return const SizedBox.shrink();
 
     final note = S.of(context).downloadLocationNote;
