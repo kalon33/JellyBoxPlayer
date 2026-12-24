@@ -2,7 +2,7 @@ import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/data/backend/library_query.dart';
 import 'package:jplayer/src/domain/models/library_item/item_kind.dart';
 import 'package:jplayer/src/domain/models/library_item/library_item.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 abstract final class LibrarySelection {
   static const allLibrariesId = 'all-libraries';

@@ -14,7 +14,7 @@ import 'package:jplayer/src/presentation/widgets/marquee_text.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:responsive_builder/responsive_builder.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class SongRowViewKeys {
   const SongRowViewKeys({

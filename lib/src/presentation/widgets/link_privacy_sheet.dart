@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jplayer/generated/l10n.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/shell/settings/link_info.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/podcast_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/pages/podcasts/podcast_actions.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/widgets/podcast/podcast_episode_tile.dart';

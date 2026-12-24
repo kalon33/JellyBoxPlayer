@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/shaders/shaders.dart';
 import 'package:jplayer/src/domain/providers/shader_config_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 
 class StudioTuningPanel extends ConsumerWidget {

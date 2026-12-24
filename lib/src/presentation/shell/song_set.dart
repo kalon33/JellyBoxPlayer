@@ -22,7 +22,7 @@ import 'package:jplayer/src/domain/providers/set_playback_provider.dart';
 import 'package:jplayer/src/domain/providers/todays_playlists_provider.dart';
 import 'package:jplayer/src/presentation/shell/now_playing_actions.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 enum SongSetBody { list, loading, empty, error, offline }
 

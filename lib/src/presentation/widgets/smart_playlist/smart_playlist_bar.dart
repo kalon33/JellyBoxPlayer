@@ -8,7 +8,7 @@ import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/download_manager_provider.dart';
 import 'package:jplayer/src/domain/providers/downloaded_playlists_provider.dart';
 import 'package:jplayer/src/domain/providers/smart_playlists_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/utils/smart_rule_labels.dart';
 import 'package:jplayer/src/presentation/widgets/app_dropdown.dart';

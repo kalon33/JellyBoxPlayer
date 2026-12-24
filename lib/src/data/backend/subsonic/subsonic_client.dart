@@ -25,7 +25,7 @@ import 'package:jplayer/src/data/backend/subsonic/subsonic_query.dart';
 import 'package:jplayer/src/data/dto/subsonic/subsonic_dto.dart';
 import 'package:jplayer/src/data/params/params.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class SubsonicClient implements MediaServerClient {
   SubsonicClient({

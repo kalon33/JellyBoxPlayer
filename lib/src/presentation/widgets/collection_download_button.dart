@@ -7,7 +7,7 @@ import 'package:jplayer/src/presentation/utils/bold_name_span.dart';
 import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class CollectionDownloadButtonKeys {
   const CollectionDownloadButtonKeys({

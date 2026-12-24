@@ -16,7 +16,7 @@ import 'package:jplayer/src/presentation/widgets/page_navigation_bar.dart';
 import 'package:jplayer/src/presentation/widgets/scrollable_page_scaffold.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
 import 'package:jplayer/src/presentation/widgets/song_list_sliver.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class FavouritesPage extends ConsumerStatefulWidget {
   const FavouritesPage({super.key});

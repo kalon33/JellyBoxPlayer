@@ -11,7 +11,7 @@ import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/smart_playlist/save_as_playlist_form.dart';
 import 'package:jplayer/src/presentation/widgets/smart_playlist/smart_playlist_editor.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 Future<SmartPlaylist?> editSmartPlaylist(
   BuildContext context,

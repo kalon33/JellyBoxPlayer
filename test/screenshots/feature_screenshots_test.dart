@@ -17,6 +17,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:jplayer/src/data/api/subsonic/subsonic_api.dart';
@@ -31,7 +32,7 @@ import 'package:jplayer/src/domain/providers/listening_stats_provider.dart';
 import 'package:jplayer/src/domain/providers/podcast_provider.dart';
 import 'package:jplayer/src/domain/providers/podcast_stats_provider.dart';
 import 'package:jplayer/src/domain/stats/podcast_stats.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/pages/stats/podcast_stats_page.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/tv/pages/tv_podcast_channel_page.dart';
@@ -631,8 +632,12 @@ void main() {
   });
 
   group('in French', () {
-    setUp(() => AppLanguage.set('fr'));
-    tearDown(() => AppLanguage.set('en'));
+    setUp(() async {
+      await S.load(const Locale('fr'));
+    });
+    tearDown(() async {
+      await S.load(const Locale('en'));
+    });
 
     testWidgets('podcasts tab and statistics are translated', (tester) async {
       final c = container(serverSupported: false, playing: 's1');
@@ -693,8 +698,10 @@ void main() {
     });
 
     testWidgets('podcasts page in French', (tester) async {
-      await AppLanguage.set('fr');
-      addTearDown(() => AppLanguage.set('en'));
+      await S.load(const Locale('fr'));
+      addTearDown(() async {
+        await S.load(const Locale('en'));
+      });
       final c = container(serverSupported: false, playing: 's1');
       await pump(tester, c, tvPage(const TvPodcastsPage()), size: tvSize);
       expect(find.text('Vos podcasts'), findsOneWidget);

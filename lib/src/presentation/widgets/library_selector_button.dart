@@ -14,7 +14,7 @@ import 'package:jplayer/src/presentation/widgets/app_dropdown.dart';
 import 'package:jplayer/src/presentation/widgets/rail_collapse_animation.dart';
 import 'package:jplayer/src/presentation/widgets/server_accounts.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 @immutable
 sealed class _Choice {

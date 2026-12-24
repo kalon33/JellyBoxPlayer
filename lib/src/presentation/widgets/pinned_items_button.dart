@@ -15,7 +15,7 @@ import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/frosted_panel.dart';
 import 'package:jplayer/src/presentation/widgets/hover_zoom.dart';
 import 'package:updatify_flutter/updatify_flutter.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 const _columns = 3;
 const _gridSpacing = 12.0;

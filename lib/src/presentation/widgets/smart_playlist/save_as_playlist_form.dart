@@ -10,7 +10,7 @@ import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/app_text_input.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/smart_playlist/smart_modal_theme.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class SaveAsPlaylistForm extends ConsumerStatefulWidget {
   const SaveAsPlaylistForm({required this.playlist, super.key});

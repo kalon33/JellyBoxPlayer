@@ -4,7 +4,7 @@ import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/upnp/upnp_renderer.dart';
 import 'package:jplayer/src/domain/providers/saved_renderers_provider.dart';
 import 'package:jplayer/src/domain/providers/upnp_renderers_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/labeled_text_field.dart';
 

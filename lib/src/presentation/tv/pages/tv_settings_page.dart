@@ -9,8 +9,6 @@ import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
-import 'package:jplayer/src/l10n/language_provider.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
@@ -43,6 +41,9 @@ class TvSettingsPage extends ConsumerWidget {
       settingProvider(AppSetting.loginToLastProfile),
     );
     final tvMode = ref.watch(tvModePreferenceProvider);
+    final appLanguage =
+        ref.watch(appSettingsProvider)[AppSetting.appLanguage] as String? ??
+        'system';
 
     return ListView(
       padding: const EdgeInsets.symmetric(
@@ -148,16 +149,25 @@ class TvSettingsPage extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: 24),
-        Text(context.tr('Language'), style: TvTokens.sectionTitle),
+        Text(S.of(context).language, style: TvTokens.sectionTitle),
         const SizedBox(height: 8),
-        _TvChoiceRow<LanguagePreference>(
-          label: context.tr('Interface language'),
-          value: ref.watch(languagePreferenceProvider),
-          options: LanguagePreference.values,
-          labelFor: languageLabel,
-          onChanged: (preference) => unawaited(
-            ref.read(languagePreferenceProvider.notifier).choose(preference),
-          ),
+        _TvChoiceRow<String>(
+          label: S.of(context).language,
+          value: appLanguage,
+          options: [
+            'system',
+            for (final locale in S.delegate.supportedLocales)
+              locale.toString(),
+          ],
+          labelFor: (language) => switch (language) {
+            'system' => S.of(context).system,
+            'en' => 'English',
+            'de' => 'Deutsch',
+            'fr' => 'Français',
+            _ => language,
+          },
+          onChanged: (language) =>
+              settings.setValue(AppSetting.appLanguage, language),
         ),
         if (TvMode.isChoosable) ...[
           const SizedBox(height: 24),

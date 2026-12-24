@@ -7,7 +7,7 @@ import 'package:jplayer/src/domain/providers/library_actions_provider.dart';
 import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/labeled_text_field.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class CreatePlaylistForm extends ConsumerStatefulWidget {
   const CreatePlaylistForm({

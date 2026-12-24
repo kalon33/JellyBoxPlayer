@@ -10,7 +10,7 @@ import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_button.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_focusable.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class TvMiniPlayer extends ConsumerWidget {
   const TvMiniPlayer({super.key});

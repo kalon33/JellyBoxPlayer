@@ -58,8 +58,6 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player_media_kit/video_player_media_kit.dart';
 import 'package:window_manager/window_manager.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
-import 'package:jplayer/src/l10n/language_provider.dart';
 import 'package:jplayer/src/domain/providers/podcast_provider.dart';
 
 late String deviceId;
@@ -146,10 +144,6 @@ Future<void> main() async {
   }
 
   final prefs = await SharedPreferences.getInstance();
-  final languagePreference = LanguagePreference.parse(
-    prefs.getString(languagePreferenceKey),
-  );
-  await AppLanguage.apply(languagePreference);
   await AppSettingsNotifier.pinColorTheme(prefs);
   await S.load(_initialLocale(prefs));
   await CertificateTrust.instance.load(prefs);

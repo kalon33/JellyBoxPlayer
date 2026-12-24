@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 /// Limit for building a mobile or tablet UI
 const int kTabletBreakpoint = 600;

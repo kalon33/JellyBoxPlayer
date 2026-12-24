@@ -1,4 +1,4 @@
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:dio/dio.dart';
 import 'package:jplayer/src/data/backend/subsonic/subsonic_podcasts.dart';
 import 'package:jplayer/src/data/podcasts/podcast_rss_parser.dart';

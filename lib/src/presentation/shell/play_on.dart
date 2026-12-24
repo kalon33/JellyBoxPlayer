@@ -27,7 +27,7 @@ import 'package:jplayer/src/providers/diagnostics_provider.dart';
 import 'package:native_route_picker/native_route_picker.dart';
 import 'package:optional_features/jellybox_cloud.dart';
 import 'package:optional_features/upnp_quirks.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 typedef PlayOnTap = void Function(BuildContext row);
 

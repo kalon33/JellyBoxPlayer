@@ -38,7 +38,7 @@ import 'package:jplayer/src/presentation/widgets/studio_tuning_panel.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:window_manager/window_manager.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class StudioMode extends ConsumerWidget {
   const StudioMode({super.key});

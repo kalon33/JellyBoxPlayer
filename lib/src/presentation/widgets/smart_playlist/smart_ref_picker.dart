@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jplayer/generated/l10n.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/core/smart_playlists/smart_rules.dart';
 import 'package:jplayer/src/presentation/shell/smart_ref_picking.dart';
 import 'package:jplayer/src/presentation/shell/smart_rule_editing.dart';

@@ -16,7 +16,7 @@ import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/device_type.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 enum ContextMenuScope { browse, albumPage, playlistPage, nowPlaying, queue }
 

@@ -31,7 +31,7 @@ import 'package:jplayer/src/presentation/widgets/snowfall.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:just_audio_background/just_audio_background.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 const List<DeviceOrientation> _portraitOrientations = [
   DeviceOrientation.portraitUp,

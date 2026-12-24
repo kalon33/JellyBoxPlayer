@@ -5,7 +5,7 @@ import 'package:jplayer/src/domain/providers/dev_queues_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
 import 'package:jplayer/src/presentation/pages/queue_cache_page.dart';
 import 'package:jplayer/src/presentation/widgets/resume_set_button.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class DevQueuesPage extends ConsumerWidget {
   const DevQueuesPage({super.key});

@@ -9,7 +9,7 @@ import 'package:jplayer/src/data/backend/server_type.dart';
 import 'package:jplayer/src/domain/models/account/server_account.dart';
 import 'package:jplayer/src/domain/providers/account_actions_provider.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/pages/queue_cache_page.dart';
 import 'package:jplayer/src/presentation/utils/server_logo.dart';
 import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';

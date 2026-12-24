@@ -1,7 +1,7 @@
 import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/smart_playlists/smart_rules.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 String smartFieldLabel(SmartField field, {bool linked = false}) =>
     switch (field) {

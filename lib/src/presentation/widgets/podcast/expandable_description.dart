@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 /// A description clipped to [collapsedLines] lines, with a "Read more" /
 /// "Show less" toggle when the text does not fit. The text can also be

@@ -13,7 +13,7 @@ import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 mixin AlbumPageState<T extends ConsumerStatefulWidget> on AlbumData<T> {
   AlbumPageKeys? get testKeys;

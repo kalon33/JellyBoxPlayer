@@ -7,7 +7,7 @@ import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
 import 'package:jplayer/src/presentation/widgets/login_logo.dart';
 import 'package:jplayer/src/presentation/widgets/sign_in_method_selector.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class TvLoginView extends StatelessWidget {
   const TvLoginView({required this.state, super.key});

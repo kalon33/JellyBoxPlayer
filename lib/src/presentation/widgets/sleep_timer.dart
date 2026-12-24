@@ -10,7 +10,7 @@ import 'package:jplayer/src/presentation/shell/sleep_timer_data.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class SleepTimerButton extends ConsumerWidget {
   const SleepTimerButton({this.color, this.iconSize, this.style, super.key});

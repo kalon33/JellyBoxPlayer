@@ -12,7 +12,7 @@ import 'package:jplayer/src/data/storages/keychain_access.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 enum FanartStatus { loading, link, checking, ownKeys, rejected }
 

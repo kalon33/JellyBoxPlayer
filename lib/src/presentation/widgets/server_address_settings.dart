@@ -10,7 +10,7 @@ import 'package:jplayer/src/presentation/widgets/labeled_text_field.dart';
 import 'package:jplayer/src/providers/auth_provider.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/server_addresses_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class ServerAddressSettings extends ConsumerWidget {
   const ServerAddressSettings({super.key});

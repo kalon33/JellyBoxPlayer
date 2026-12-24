@@ -1,5 +1,5 @@
 import 'package:jplayer/src/core/enums/network_exceptions.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class NetworkException implements Exception {
   NetworkException.badResponse({this.statusCode, this.message})

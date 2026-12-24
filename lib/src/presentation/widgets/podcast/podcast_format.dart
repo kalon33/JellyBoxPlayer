@@ -1,4 +1,4 @@
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:intl/intl.dart';
 
 String formatPodcastDuration(Duration duration) {

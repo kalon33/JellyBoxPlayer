@@ -8,7 +8,7 @@ import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/data/services/artwork_cache.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 abstract final class TvHomeChannel {
   static const _channel = MethodChannel('jellybox/platform');

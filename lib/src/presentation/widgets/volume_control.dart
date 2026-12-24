@@ -10,7 +10,7 @@ import 'package:jplayer/src/domain/providers/volume_provider.dart';
 import 'package:jplayer/src/presentation/shell/device_volume.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 IconData volumeIcon(VolumeLoudness loudness) => switch (loudness) {
   VolumeLoudness.silent => Icons.volume_off_rounded,

@@ -10,7 +10,7 @@ import 'package:jplayer/src/presentation/kit/synced_lyrics.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
 import 'package:jplayer/src/presentation/widgets/loading_icon.dart';
 import 'package:jplayer/src/presentation/widgets/shimmer.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class LyricsLookupIndicator extends StatelessWidget {
   const LyricsLookupIndicator({required this.icon, super.key});

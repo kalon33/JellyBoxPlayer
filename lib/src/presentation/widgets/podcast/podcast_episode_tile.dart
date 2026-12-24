@@ -1,4 +1,4 @@
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:flutter/material.dart';
 import 'package:jplayer/src/presentation/widgets/podcast/expandable_description.dart';
 import 'package:jplayer/src/domain/models/models.dart';

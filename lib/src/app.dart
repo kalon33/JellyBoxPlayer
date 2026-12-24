@@ -43,8 +43,6 @@ import 'package:jplayer/src/providers/player_provider.dart';
 import 'package:jplayer/src/providers/profile_gate_provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
-import 'package:jplayer/src/l10n/language_provider.dart';
 
 class App extends ConsumerStatefulWidget {
   const App({this.initialRoute, super.key});
@@ -289,14 +287,14 @@ class _AppState extends ConsumerState<App>
       scaffoldMessengerKey: _scaffoldMessengerKey,
       theme: _skin.theme(ref),
       debugShowCheckedModeBanner: false,
+      locale: ref.watch(appLocaleProvider),
       localizationsDelegates: const [
         GlobalWidgetsLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
         S.delegate,
       ],
-      locale: Locale(ref.watch(languageCodeProvider)),
-      supportedLocales: AppLanguage.supported,
+      supportedLocales: S.delegate.supportedLocales,
       routerConfig: _router,
       builder: (context, child) {
         final theme = Theme.of(context);

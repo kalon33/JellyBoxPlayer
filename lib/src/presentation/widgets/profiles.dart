@@ -9,7 +9,7 @@ import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/data/backend/server_session.dart';
 import 'package:jplayer/src/domain/models/account/server_account.dart';
 import 'package:jplayer/src/domain/providers/profiles_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_button.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_confirm_dialog.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';

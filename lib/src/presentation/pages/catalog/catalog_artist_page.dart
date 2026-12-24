@@ -11,7 +11,7 @@ import 'package:jplayer/src/presentation/shell/catalog_pages.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class CatalogArtistPage extends ConsumerStatefulWidget {
   const CatalogArtistPage({required this.artist, super.key});

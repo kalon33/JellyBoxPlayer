@@ -4,7 +4,7 @@ import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/presentation/shell/song_set.dart';
 import 'package:jplayer/src/presentation/widgets/song_set_page.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 
 class InstantMixPage extends ConsumerStatefulWidget {
   const InstantMixPage({required this.mix, super.key});
