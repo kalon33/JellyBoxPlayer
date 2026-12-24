@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
@@ -10,7 +11,7 @@ import 'package:jplayer/src/providers/connectivity_provider.dart';
 import 'package:jplayer/src/providers/image_service_provider.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 
-const offlineMessage = 'Not available offline';
+String get offlineMessage => S.current.notAvailableOffline;
 
 mixin AlbumData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   LibraryItem get album;
@@ -137,10 +138,10 @@ mixin AlbumData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           .read(setPlaybackProvider.notifier)
           .playAlbum(album);
       if (result == SetPlaybackResult.empty) {
-        notify(tr('Nothing to play in "{name}"', {'name': album.name}));
+        notify(S.current.nothingToPlayIn(album.name));
       }
     } on Object catch (_) {
-      notify(tr('Could not start playing "{name}"', {'name': album.name}));
+      notify(S.current.couldNotStartPlaying(album.name));
     }
   }
 

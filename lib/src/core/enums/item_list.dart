@@ -27,12 +27,15 @@ enum ItemList {
 
   List<EntityFilter> sortOptions({
     bool albumRatingSort = false,
+    bool albumPlayedSort = false,
     bool artistRatingSort = false,
   }) => switch (this) {
     ItemList.albums => [
       EntityFilter.sortName,
       EntityFilter.albumArtist,
       EntityFilter.dateCreated,
+      EntityFilter.releaseDate,
+      if (albumPlayedSort) EntityFilter.datePlayed,
       if (albumRatingSort) EntityFilter.rating,
       EntityFilter.random,
     ],

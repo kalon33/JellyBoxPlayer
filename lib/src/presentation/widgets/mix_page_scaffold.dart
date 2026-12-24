@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
@@ -281,7 +282,7 @@ class _MixPageScaffoldState extends State<MixPageScaffold> {
             padding: EdgeInsets.only(right: 6),
             child: Icon(JPlayer.music, size: 14),
           ),
-          Text(context.tr('{count} songs', {'count': count})),
+          Text(S.of(context).songsCount(count)),
         ],
       ),
     );

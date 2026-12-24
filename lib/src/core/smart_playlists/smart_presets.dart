@@ -1,10 +1,16 @@
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/smart_playlists/smart_rules.dart';
 
 class SmartPreset {
-  const SmartPreset({required this.name, required this.rules});
+  const SmartPreset({
+    required String Function() name,
+    required this.rules,
+  }) : _name = name;
 
-  final String name;
+  final String Function() _name;
   final SmartRules rules;
+
+  String get name => _name();
 
   bool get needsRatings =>
       rules.sort.field == SmartSortField.rating ||
@@ -13,7 +19,7 @@ class SmartPreset {
 
 const smartPresets = [
   SmartPreset(
-    name: 'Never played',
+    name: _neverPlayed,
     rules: SmartRules(
       root: RuleGroup(
         children: [
@@ -27,7 +33,7 @@ const smartPresets = [
     ),
   ),
   SmartPreset(
-    name: 'Recently added',
+    name: _recentlyAdded,
     rules: SmartRules(
       root: RuleGroup(
         children: [
@@ -42,7 +48,7 @@ const smartPresets = [
     ),
   ),
   SmartPreset(
-    name: 'Forgotten favourites',
+    name: _forgottenFavourites,
     rules: SmartRules(
       root: RuleGroup(
         children: [
@@ -58,7 +64,7 @@ const smartPresets = [
     ),
   ),
   SmartPreset(
-    name: 'Most played this month',
+    name: _mostPlayedThisMonth,
     rules: SmartRules(
       root: RuleGroup(
         children: [
@@ -79,7 +85,7 @@ const smartPresets = [
     ),
   ),
   SmartPreset(
-    name: 'Top rated',
+    name: _topRated,
     rules: SmartRules(
       root: RuleGroup(
         children: [
@@ -94,3 +100,13 @@ const smartPresets = [
     ),
   ),
 ];
+
+String _neverPlayed() => S.current.smartPresetNeverPlayed;
+
+String _recentlyAdded() => S.current.recentlyAdded;
+
+String _forgottenFavourites() => S.current.smartPresetForgottenFavourites;
+
+String _mostPlayedThisMonth() => S.current.smartPresetMostPlayedThisMonth;
+
+String _topRated() => S.current.smartPresetTopRated;

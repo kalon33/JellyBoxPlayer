@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/platform/device_name.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
@@ -56,21 +57,17 @@ class _TvDeviceNameDialogState extends ConsumerState<TvDeviceNameDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.tr('Device name'),
+              S.of(context).deviceName,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              context.tr(
-                'Other devices see this name in the continuity device picker. '
-                'Leave it empty to use "{name}".',
-                {'name': continuityDeviceName()},
-              ),
+              S.of(context).tvDeviceNameNote(continuityDeviceName()),
               style: TvTokens.body,
             ),
             const SizedBox(height: 20),
             TvTextField(
-              label: context.tr('Name'),
+              label: S.of(context).name,
               controller: _name,
               keyboardType: TextInputType.text,
               textInputAction: TextInputAction.done,
@@ -82,12 +79,12 @@ class _TvDeviceNameDialogState extends ConsumerState<TvDeviceNameDialog> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TvButton(
-                  label: context.tr('Cancel'),
+                  label: S.of(context).cancel,
                   onSelect: () => Navigator.of(context).pop(),
                 ),
                 const SizedBox(width: 10),
                 TvButton(
-                  label: context.tr('Save'),
+                  label: S.of(context).save,
                   icon: Icons.check,
                   primary: true,
                   onSelect: _save,

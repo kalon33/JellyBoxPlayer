@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/domain/library/metadata_links.dart';
@@ -217,6 +218,7 @@ class ItemActionDialogs {
   const ItemActionDialogs({
     required this.notifier,
     this.pickPlaylist,
+    this.addToPlaylists,
     this.editCover,
     this.editSmartRules,
     this.saveSmartAsPlaylist,
@@ -225,6 +227,8 @@ class ItemActionDialogs {
 
   final void Function(String message) Function(BuildContext context) notifier;
   final Future<LibraryItem?> Function(BuildContext context)? pickPlaylist;
+  final Future<void> Function(BuildContext context, LibraryItem item)?
+  addToPlaylists;
   final Future<void> Function(BuildContext context, LibraryItem playlist)?
   editCover;
   final ItemPlaylistDialog? editSmartRules;
@@ -288,7 +292,9 @@ List<ItemAction> itemActions(
               ? actions.finishedListening()
               : null,
         ContextMenuEntry.addToPlaylist =>
-          dialogs.pickPlaylist == null ? null : actions.addToPlaylist(),
+          dialogs.pickPlaylist == null && dialogs.addToPlaylists == null
+              ? null
+              : actions.addToPlaylist(),
         ContextMenuEntry.playNext => actions.playNext(),
         ContextMenuEntry.addToQueue => actions.addToQueue(),
         ContextMenuEntry.instantMix => actions.instantMix(),
@@ -378,7 +384,7 @@ class _ItemActions {
 
   bool _guardOffline() {
     if (!ref.read(isOfflineProvider)) return false;
-    _say('Not available offline');
+    _say(S.current.notAvailableOffline);
     return true;
   }
 
@@ -400,13 +406,12 @@ class _ItemActions {
     entry: ContextMenuEntry.play,
     icon: const ItemGlyph(Icons.play_arrow),
     label: switch (item.kind) {
-      ItemKind.album => context.tr('Play album'),
-      ItemKind.artist => context.tr('Play artist'),
-      ItemKind.playlist => context.tr(
-        isInstantMixId(item.id) ? tr('Play mix') : tr('Play playlist'),
-      ),
-      ItemKind.genre => context.tr('Play genre'),
-      _ => context.tr('Play'),
+      ItemKind.album => S.current.playAlbum,
+      ItemKind.artist => S.current.playArtist,
+      ItemKind.playlist =>
+        isInstantMixId(item.id) ? S.current.playMix : S.current.playPlaylist,
+      ItemKind.genre => S.current.playGenre,
+      _ => S.current.play,
     },
     run: () async {
       final notifier = ref.read(setPlaybackProvider.notifier);
@@ -423,10 +428,10 @@ class _ItemActions {
           _ => Future.value(SetPlaybackResult.busy),
         };
         if (result == SetPlaybackResult.empty) {
-          _say('Nothing to play in "${item.name}"');
+          _say(S.current.nothingToPlayIn(item.name));
         }
       } on Object {
-        _say('Could not start playing "${item.name}"');
+        _say(S.current.couldNotStartPlaying(item.name));
       }
     },
   );
@@ -434,10 +439,10 @@ class _ItemActions {
   ItemAction resume(ResumePoint point) => ItemAction(
     entry: ContextMenuEntry.resume,
     icon: const ItemGlyph(Icons.play_circle_outline),
-    label: tr('Resume · {song}', {'song': point.songName}),
+    label: S.current.resumeAtSong(point.songName),
     run: () async {
       if (!await resumeSetPlayback(ref, point)) {
-        _say('Nothing to resume in "${point.item.name}"');
+        _say(S.current.nothingToResumeIn(point.item.name));
       }
     },
   );
@@ -445,16 +450,17 @@ class _ItemActions {
   ItemAction finishedListening() => ItemAction(
     entry: ContextMenuEntry.finishedListening,
     icon: const ItemGlyph(Icons.check_circle_outline),
-    label: tr('Finished listening'),
+    label: S.current.finishedListening,
     run: () => ref.read(playbackProvider.notifier).finishResumePoint(item.id),
   );
 
   ItemAction addToPlaylist() => ItemAction(
     entry: ContextMenuEntry.addToPlaylist,
     icon: const ItemGlyph(CupertinoIcons.text_badge_plus),
-    label: tr('Add to playlist'),
+    label: S.current.addToPlaylist,
     run: () async {
       if (_guardOffline()) return;
+      if (dialogs.addToPlaylists case final add?) return add(context, item);
       final playlist = await dialogs.pickPlaylist!(context);
       if (playlist == null || !_mounted) return;
       final actions = ref.read(libraryActionsProvider);
@@ -462,22 +468,22 @@ class _ItemActions {
       try {
         batches = await actions.playlistBatchesFor(item);
       } on Object {
-        _say('Could not add "${item.name}" to playlist');
+        _say(S.current.couldNotAddToPlaylist(item.name));
         return;
       }
       final (:added, :failed) = await actions.addToPlaylist(playlist, batches);
       if (failed) {
-        _say('Could not add "${item.name}" to playlist');
+        _say(S.current.couldNotAddToPlaylist(item.name));
         return;
       }
       if (added == 0) {
-        _say('Nothing to add from "${item.name}"');
+        _say(S.current.nothingToAddFrom(item.name));
         return;
       }
       _say(
         item.kind == ItemKind.song
-            ? context.tr('Successfully added to playlist')
-            : context.tr('Added {count} songs to playlist', {'count': added}),
+            ? S.current.successfullyAddedToPlaylist
+            : S.current.addedSongsToPlaylist(added),
       );
     },
   );
@@ -485,17 +491,17 @@ class _ItemActions {
   ItemAction removeMix() => ItemAction(
     entry: ContextMenuEntry.removeMix,
     icon: const ItemGlyph(Icons.delete_outline),
-    label: tr('Remove mix'),
+    label: S.current.removeMix,
     run: () async {
       ref.read(instantMixesProvider.notifier).remove(item.id);
-      _say('Removed "${item.name}"');
+      _say(S.current.removedName(item.name));
     },
   );
 
   ItemAction editCover() => ItemAction(
     entry: ContextMenuEntry.editCover,
     icon: const ItemGlyph(Icons.palette_outlined),
-    label: tr('Edit cover'),
+    label: S.current.editCover,
     run: () async {
       if (!_mounted) return;
       await dialogs.editCover!(context, item);
@@ -505,7 +511,7 @@ class _ItemActions {
   ItemAction editSmartRules() => ItemAction(
     entry: ContextMenuEntry.editSmartRules,
     icon: const ItemGlyph(Icons.tune),
-    label: tr('Edit rules'),
+    label: S.current.editRules,
     run: () async {
       if (!_mounted) return;
       await dialogs.editSmartRules!(context, ref, item);
@@ -515,7 +521,7 @@ class _ItemActions {
   ItemAction saveSmartAsPlaylist() => ItemAction(
     entry: ContextMenuEntry.saveSmartAsPlaylist,
     icon: const ItemGlyph(Icons.playlist_add),
-    label: tr('Save as playlist'),
+    label: S.current.saveAsPlaylist,
     run: () async {
       if (!_mounted) return;
       await dialogs.saveSmartAsPlaylist!(context, ref, item);
@@ -525,7 +531,7 @@ class _ItemActions {
   ItemAction deleteSmartPlaylist() => ItemAction(
     entry: ContextMenuEntry.deleteSmartPlaylist,
     icon: const ItemGlyph(Icons.delete_outline),
-    label: tr('Delete smart playlist'),
+    label: S.current.deleteSmartPlaylist,
     run: () async {
       if (!_mounted) return;
       await dialogs.deleteSmartPlaylist!(context, ref, item);
@@ -535,14 +541,14 @@ class _ItemActions {
   ItemAction playNext() => ItemAction(
     entry: ContextMenuEntry.playNext,
     icon: const ItemGlyph(Icons.playlist_play),
-    label: tr('Play next'),
+    label: S.current.playNext,
     run: () => _enqueue(playNext: true),
   );
 
   ItemAction addToQueue() => ItemAction(
     entry: ContextMenuEntry.addToQueue,
     icon: const ItemGlyph(Icons.playlist_add),
-    label: tr('Add to queue'),
+    label: S.current.addToQueue,
     run: () => _enqueue(playNext: false),
   );
 
@@ -551,11 +557,11 @@ class _ItemActions {
     try {
       songs = await _queueableSongs();
     } on Object {
-      _say('Could not queue ${item.name}');
+      _say(S.current.couldNotQueue(item.name));
       return;
     }
     if (songs.isEmpty) {
-      _say('Nothing to queue in "${item.name}"');
+      _say(S.current.nothingToQueueIn(item.name));
       return;
     }
     final notifier = ref.read(playbackProvider.notifier);
@@ -564,11 +570,11 @@ class _ItemActions {
         ? await notifier.playNextAll(songs, set: set)
         : await notifier.addAllToQueue(songs, set: set);
     if (!queued) {
-      _say('Could not queue ${item.name}');
+      _say(S.current.couldNotQueue(item.name));
     } else if (playNext) {
-      _say('Playing next');
+      _say(S.current.playingNext);
     } else {
-      _say('Added to queue');
+      _say(S.current.addedToQueue);
     }
   }
 
@@ -586,22 +592,22 @@ class _ItemActions {
     entry: ContextMenuEntry.instantMix,
     icon: const ItemSvg(SvgPictures.compassIcon),
     label: switch (item.kind) {
-      ItemKind.album => context.tr('Start album mix'),
-      ItemKind.artist => context.tr('Start artist mix'),
-      _ => context.tr('Start song mix'),
+      ItemKind.album => S.current.startAlbumMix,
+      ItemKind.artist => S.current.startArtistMix,
+      _ => S.current.startSongMix,
     },
     run: () async {
       if (_guardOffline()) return;
       try {
         final mix = await ref.read(instantMixesProvider.notifier).create(item);
         if (mix == null) {
-          _say('No mix available for "${item.name}"');
+          _say(S.current.noMixAvailableFor(item.name));
           return;
         }
         _navigate(InstantMixDestination(mix.item));
         await ref.read(setPlaybackProvider.notifier).playInstantMix(mix);
       } on Object {
-        _say('Could not start an instant mix for "${item.name}"');
+        _say(S.current.couldNotStartInstantMixFor(item.name));
       }
     },
   );
@@ -610,8 +616,8 @@ class _ItemActions {
     entry: ContextMenuEntry.genreMix,
     icon: const ItemSvg(SvgPictures.compassIcon),
     label: ref.read(serverCapabilitiesProvider).soundSearch
-        ? tr('Start genre radio')
-        : tr('Start genre mix'),
+        ? S.current.startGenreRadio
+        : S.current.startGenreMix,
     run: () async {
       if (_guardOffline()) return;
       try {
@@ -619,13 +625,13 @@ class _ItemActions {
             .read(instantMixesProvider.notifier)
             .createGenreMix(item);
         if (mix == null) {
-          _say('No songs found for "${item.name}"');
+          _say(S.current.noSongsFoundFor(item.name));
           return;
         }
         _navigate(InstantMixDestination(mix.item));
         await ref.read(setPlaybackProvider.notifier).playInstantMix(mix);
       } on Object {
-        _say('Could not start a mix for "${item.name}"');
+        _say(S.current.couldNotStartMixFor(item.name));
       }
     },
   );
@@ -640,7 +646,7 @@ class _ItemActions {
         };
     ItemActionLook look(bool downloaded) => (
       icon: ItemGlyph(downloaded ? Icons.delete_outline : JPlayer.download),
-      label: downloaded ? tr('Remove download') : tr('Download'),
+      label: downloaded ? S.current.removeDownload : S.current.download,
     );
     return ItemAction.live(
       entry: ContextMenuEntry.download,
@@ -656,7 +662,7 @@ class _ItemActions {
               blockedOffline: _guardOffline,
             );
         if (result == DownloadToggle.removed) {
-          _say('Removed "${item.name}" from downloads');
+          _say(S.current.removedFromDownloads(item.name));
         }
       },
     );
@@ -668,8 +674,8 @@ class _ItemActions {
       entry: ContextMenuEntry.like,
       icon: ItemGlyph(isFavorite ? Icons.favorite : Icons.favorite_border),
       label: isFavorite
-          ? tr('Remove from favourites')
-          : tr('Add to favourites'),
+          ? S.current.removeFromFavourites
+          : S.current.addToFavourites,
       run: () async {
         if (_guardOffline()) return;
         await onLike(item);
@@ -679,10 +685,14 @@ class _ItemActions {
 
   ItemAction pin({required bool isDesktop}) {
     final itemId = item.id;
-    final place = isDesktop ? 'sidebar' : 'home';
     ItemActionLook look(bool pinned) => (
       icon: ItemGlyph(pinned ? Icons.push_pin : Icons.push_pin_outlined),
-      label: pinned ? 'Unpin from $place' : 'Pin to $place',
+      label: switch ((pinned, isDesktop)) {
+        (true, true) => S.current.unpinFromSidebar,
+        (true, false) => S.current.unpinFromHome,
+        (false, true) => S.current.pinToSidebar,
+        (false, false) => S.current.pinToHome,
+      },
     );
     return ItemAction.live(
       entry: ContextMenuEntry.pin,
@@ -695,7 +705,7 @@ class _ItemActions {
   ItemAction goToArtist() => ItemAction(
     entry: ContextMenuEntry.goToArtist,
     icon: const ItemGlyph(CupertinoIcons.person),
-    label: tr('Go to artist'),
+    label: S.current.goToArtist,
     run: () async {
       final artistId = item.effectiveArtists.first.id;
       final target = await ref
@@ -708,7 +718,7 @@ class _ItemActions {
   ItemAction goToAlbum() => ItemAction(
     entry: ContextMenuEntry.goToAlbum,
     icon: const ItemGlyph(Icons.album_outlined),
-    label: tr('Go to album'),
+    label: S.current.goToAlbum,
     run: () async {
       final target = await ref
           .read(libraryActionsProvider)
@@ -724,7 +734,7 @@ class _ItemActions {
     return ItemAction(
       entry: ContextMenuEntry.metadataLinks,
       icon: const ItemGlyph(Icons.link),
-      label: tr('View on'),
+      label: S.current.viewOn,
       children: [
         for (final link in links)
           ItemAction(
@@ -738,7 +748,7 @@ class _ItemActions {
                 link.uri,
                 mode: LaunchMode.externalApplication,
               );
-              if (!opened) _say('Could not open ${link.label}');
+              if (!opened) _say(S.current.couldNotOpen(link.label));
             },
           ),
       ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
@@ -27,6 +28,8 @@ enum AppSetting {
   albumArtTint('album_art_tint', defaultValue: true),
   colorTheme('color_theme', defaultValue: 'oxblood'),
   appFont('app_font', defaultValue: 'gilroy'),
+  uiSkin('ui_skin', defaultValue: 'classic'),
+  skinOptions('skin_options', defaultValue: <String, Object>{}),
   panelStyle('panel_style', defaultValue: 'hard'),
   panelTranslucent('panel_translucent', defaultValue: true),
   panelRadius('panel_radius', defaultValue: 18.0),
@@ -44,6 +47,7 @@ enum AppSetting {
     syncs: true,
   ),
   animationSpeed('animation_speed', defaultValue: 'medium'),
+  progressBarFrequency('progress_bar_frequency', defaultValue: 'live'),
   seasonalEffects('seasonal_effects', defaultValue: true),
   seasonalGreetingDismissed('seasonal_greeting_dismissed', defaultValue: ''),
   seasonalConfettiShown('seasonal_confetti_shown', defaultValue: ''),
@@ -53,6 +57,7 @@ enum AppSetting {
   recentReleasesHidden('hide_recent_releases'),
   recentReleasesTinted('recent_releases_tinted', defaultValue: true),
   ratingsHidden('hide_ratings', syncs: true),
+  qualityBadgesShown('show_quality_badges', syncs: true),
   defaultBrowseTab('default_browse_tab', defaultValue: 'albums', syncs: true),
   hiddenBrowseTabs(
     'hidden_browse_tabs',
@@ -69,6 +74,8 @@ enum AppSetting {
     'home_playlist_sort_descending',
     defaultValue: true,
   ),
+  moodsWithPlaylists('moods_with_playlists', syncs: true),
+  moodCoversAuto('mood_covers_auto', defaultValue: true, syncs: true),
   letterRuler('letter_ruler', defaultValue: true, syncs: true),
   allLibrariesChoice('all_libraries_choice', defaultValue: true),
   multiLibrarySelection('multi_library_selection', defaultValue: true),
@@ -92,6 +99,8 @@ enum AppSetting {
   infinitePlayback('infinite_playback', defaultValue: true),
   volumeNormalization('volume_normalization', defaultValue: 'off'),
   playerTimeDisplay('player_time_display', defaultValue: 'remaining'),
+  miniPlayerSeekLocked('mini_player_seek_locked'),
+  artistDisplay('artist_display', defaultValue: 'artist'),
   sleepTimerLast('sleep_timer_last', defaultValue: '', syncs: true),
   forwardCacheLimit('forward_cache_limit', defaultValue: 'off'),
   forwardCacheWindow('forward_cache_window', defaultValue: 'min30'),
@@ -127,6 +136,7 @@ enum AppSetting {
     defaultValue: <String, double>{},
     syncs: true,
   ),
+  appLanguage('app_language', defaultValue: 'system'),
   lidarrUrl('lidarr_url', defaultValue: ''),
   lidarrRootFolder('lidarr_root_folder', defaultValue: ''),
   lidarrQualityProfile('lidarr_quality_profile', defaultValue: ''),
@@ -342,6 +352,21 @@ final appFontProvider = Provider<AppFont>(
       AppFont.gilroy,
 );
 
+final uiSkinIdProvider = Provider<String>(
+  (ref) => _asString(
+    ref.watch(appSettingsProvider)[AppSetting.uiSkin],
+    AppSetting.uiSkin,
+  ),
+);
+
+final ProviderFamily<String?, String> skinOptionProvider =
+    Provider.family<String?, String>((ref, option) {
+      final options = _stringKeyed(
+        ref.watch(appSettingsProvider)[AppSetting.skinOptions],
+      );
+      return options[option] is String ? options[option]! as String : null;
+    });
+
 final panelStyleProvider = Provider<PanelStyle>(
   (ref) =>
       PanelStyle.values.asNameMap()[_asString(
@@ -413,6 +438,15 @@ final animationSpeedProvider = Provider<AnimationSpeed>(
       AnimationSpeed.medium,
 );
 
+final progressBarFrequencyProvider = Provider<ProgressBarFrequency>(
+  (ref) =>
+      ProgressBarFrequency.values.asNameMap()[_asString(
+        ref.watch(appSettingsProvider)[AppSetting.progressBarFrequency],
+        AppSetting.progressBarFrequency,
+      )] ??
+      ProgressBarFrequency.live,
+);
+
 final studioLyricsPlacementProvider = Provider<StudioLyricsPlacement>(
   (ref) =>
       StudioLyricsPlacement.values.asNameMap()[_asString(
@@ -469,6 +503,15 @@ final playerTimeDisplayProvider = Provider<PlayerTimeDisplay>(
       PlayerTimeDisplay.remaining,
 );
 
+final artistDisplayProvider = Provider<ArtistDisplay>(
+  (ref) =>
+      ArtistDisplay.values.asNameMap()[_asString(
+        ref.watch(appSettingsProvider)[AppSetting.artistDisplay],
+        AppSetting.artistDisplay,
+      )] ??
+      ArtistDisplay.artist,
+);
+
 final defaultStartPageProvider = Provider<StartPage>(
   (ref) =>
       StartPage.values.asNameMap()[_asString(
@@ -477,6 +520,16 @@ final defaultStartPageProvider = Provider<StartPage>(
       )] ??
       StartPage.home,
 );
+
+final appLocaleProvider = Provider<Locale?>((ref) {
+  final value = _asString(
+    ref.watch(appSettingsProvider)[AppSetting.appLanguage],
+    AppSetting.appLanguage,
+  );
+  if (value.isEmpty || value == 'system') return null;
+  final parts = value.split('_');
+  return parts.length > 1 ? Locale(parts[0], parts[1]) : Locale(parts[0]);
+});
 
 bool _asBool(Object? value, AppSetting setting) {
   final resolved = value ?? setting.defaultValue;
@@ -687,6 +740,15 @@ class AppSettingsNotifier extends StateNotifier<Map<AppSetting, Object>> {
     if (ItemList.values.every((tab) => hidden[tab.name] == true)) return;
     _store(AppSetting.hiddenBrowseTabs, hidden);
   }
+
+  void setSkinOption(String option, String value) =>
+      _store(AppSetting.skinOptions, {
+        for (final entry in _stringKeyed(
+          state[AppSetting.skinOptions],
+        ).entries)
+          if (entry.value case final Object kept) entry.key: kept,
+        option: value,
+      });
 
   String valueOf(AppSetting setting) => _asString(state[setting], setting);
 

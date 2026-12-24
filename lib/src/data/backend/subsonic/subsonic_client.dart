@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/audio/audio_container_mime.dart';
 import 'package:jplayer/src/core/audio/audio_stream_profile.dart';
 import 'package:jplayer/src/core/audio/stream_target_profile.dart';
@@ -70,6 +71,7 @@ class SubsonicClient implements MediaServerClient {
     playlistFavourites: false,
     ratings: true,
     albumRatingSort: true,
+    albumPlayedSort: true,
     artistRatingSort: true,
     likedTimestamp: true,
     playSubmissions: true,
@@ -185,11 +187,23 @@ class SubsonicClient implements MediaServerClient {
 
     if (query.sort == ItemSort.rating) return _albumsByRating(query);
 
+    final byYear = query.sort == ItemSort.releaseDate;
+    final newestFirst = query.direction == SortDirection.descending;
     final albums = await _api.getAlbumList2(
-      type: subsonicAlbumListType(query.sort),
+      type: byYear ? subsonicByYearListType : subsonicAlbumListType(query.sort),
       size: query.limit,
       offset: query.startIndex,
       musicFolderId: query.libraryId,
+      fromYear: !byYear
+          ? null
+          : newestFirst
+          ? _now().year
+          : subsonicEarliestReleaseYear,
+      toYear: !byYear
+          ? null
+          : newestFirst
+          ? subsonicEarliestReleaseYear
+          : _now().year,
     );
     return subsonicOpenPage([
       for (final album in albums) album.toLibraryItem(),
@@ -820,7 +834,7 @@ class SubsonicClient implements MediaServerClient {
 
   static LibraryItem get _allMusicLibrary => LibraryItem(
     id: SubsonicApi.allMusicFolderId,
-    name: tr('All music'),
+    name: S.current.allMusic,
     kind: ItemKind.library,
     collectionType: 'music',
   );

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_udid/flutter_udid.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/app.dart';
 import 'package:jplayer/src/core/android_auto/android_auto_handler.dart';
 import 'package:jplayer/src/core/car/car_content.dart';
@@ -20,12 +21,14 @@ import 'package:jplayer/src/core/downloads/download_paths.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/core/errors/image_error_filter.dart';
 import 'package:jplayer/src/core/home_widget/now_playing_widget_sync.dart';
+import 'package:jplayer/src/core/l10n/app_locale.dart';
 import 'package:jplayer/src/core/home_widget/widget_commands.dart';
 import 'package:jplayer/src/core/lastfm/lastfm_scrobbler.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_scrobbler.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_service.dart';
 import 'package:jplayer/src/core/network/certificate_trust.dart';
 import 'package:jplayer/src/core/platform/tv_mode.dart';
+import 'package:jplayer/src/core/remote_output/android_output_route.dart';
 import 'package:jplayer/src/core/remote_output/remote_output_session.dart';
 import 'package:jplayer/src/core/scrobbling/play_history_scrobbler.dart';
 import 'package:jplayer/src/core/scrobbling/server_scrobbler.dart';
@@ -41,9 +44,8 @@ import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/domain/providers/pending_media_play_provider.dart';
 import 'package:jplayer/src/domain/providers/studio_mode_provider.dart';
-import 'package:jplayer/src/presentation/classic_skin.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
-import 'package:jplayer/src/presentation/tv/tv_skin.dart';
+import 'package:jplayer/src/presentation/skins.dart';
 import 'package:jplayer/src/presentation/utils/smooth_wheel_scroll.dart';
 import 'package:jplayer/src/presentation/widgets/landscape_player.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -149,6 +151,7 @@ Future<void> main() async {
   );
   await AppLanguage.apply(languagePreference);
   await AppSettingsNotifier.pinColorTheme(prefs);
+  await S.load(_initialLocale(prefs));
   await CertificateTrust.instance.load(prefs);
   HttpOverrides.global = TrustedCertificateHttpOverrides(
     CertificateTrust.instance,
@@ -156,12 +159,8 @@ Future<void> main() async {
 
   final container = ProviderContainer(
     overrides: [
-      languagePreferenceProvider.overrideWith(
-        (ref) => LanguagePreferenceNotifier(languagePreference),
-      ),
-      activeSkinProvider.overrideWith(
-        (ref) => TvMode.isTv ? const TvSkin() : const ClassicSkin(),
-      ),
+      activeSkinProvider.overrideWith(chosenSkin),
+      skinChoicesProvider.overrideWithValue(skinChoices()),
       if (Platform.isIOS || Platform.isAndroid)
         pendingMediaPlayProvider.overrideWithValue(
           JustAudioBackground.takePendingPlay,
@@ -173,7 +172,8 @@ Future<void> main() async {
   if (Platform.isIOS) CarPlayHandler.initialize(container, carContent);
   SiriHandler.initialize(container, carContent);
   if (Platform.isAndroid) AndroidAutoHandler.initialize(container, carContent);
-  RemoteOutputSession.initialize(container);
+  if (Platform.isAndroid) RemoteOutputSession.initialize(container);
+  AndroidOutputRoute.initialize(container);
   NowPlayingWidgetSync.initialize(container);
   WidgetCommands.initialize(container, carContent);
 
@@ -238,7 +238,9 @@ Future<void> main() async {
   if (Platform.isWindows) await SmtcHandler.initialize(container);
 
   container.read(cloudProvider.notifier);
-  container.read(podcastProgressRecorderProvider);
+  if (Platform.isMacOS || Platform.isLinux) {
+    RemoteOutputSession.initialize(container);
+  }
 
   DiscordPresenceHandler.initialize(container);
   ScrobbleHandler.initialize(
@@ -269,6 +271,16 @@ Future<void> main() async {
   );
 
   _silenceUnreachableImageErrors();
+}
+
+Locale _initialLocale(SharedPreferences prefs) {
+  final language = AppSettingsNotifier.valueIn(prefs, AppSetting.appLanguage);
+  Locale? override;
+  if (language.isNotEmpty && language != 'system') {
+    final parts = language.split('_');
+    override = parts.length > 1 ? Locale(parts[0], parts[1]) : Locale(parts[0]);
+  }
+  return resolveAppLocale(override);
 }
 
 void _silenceUnreachableImageErrors() {

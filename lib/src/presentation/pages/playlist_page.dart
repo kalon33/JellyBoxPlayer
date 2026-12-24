@@ -3,9 +3,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/playlist_covers_provider.dart';
 import 'package:jplayer/src/presentation/shell/playlist_data.dart';
 import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
@@ -132,7 +134,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
                       child: Tooltip(
                         message: _editCover == null
                             ? ''
-                            : context.tr('Edit cover'),
+                            : S.of(context).editCover,
                         waitDuration: const Duration(milliseconds: 600),
                         child: Image(image: albumCover, height: 254),
                       ),
@@ -205,12 +207,12 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
         if (songsLoaded && songs.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: Text(context.tr("There's no songs yet."))),
+            child: Center(child: Text(S.of(context).noSongsYet)),
           ),
         if (songs.isNotEmpty && shown.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: Text(context.tr('No songs match.'))),
+            child: Center(child: Text(S.of(context).noSongsMatch)),
           ),
         SliverFixedExtentList.builder(
           itemExtent: SongRowView.numberedHeight,
@@ -233,7 +235,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
                     ContextMenuAction(
                       entry: ContextMenuEntry.removeFromPlaylist,
                       icon: const Icon(Icons.playlist_remove),
-                      label: Text(context.tr('Remove from playlist')),
+                      label: Text(S.of(context).removeFromPlaylist),
                       run: () => onRemoveFromPlaylist(song),
                     ),
                   ...contextMenuActions(
@@ -281,13 +283,12 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
             ),
           ],
         ),
-        Text(widget.playlist.albumArtist ?? ''),
+        Text(widget.playlist.artistLine(ref.watch(artistDisplayProvider))),
         Row(
           children: [
             _albumDetails(
               duration: duration,
               soundsCount: songCount,
-              albumArtist: songs.isNotEmpty ? songs.first.albumArtist : '',
               year: widget.playlist.productionYear,
               divider: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -328,15 +329,14 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
                   ),
                 ],
               ),
-              Text(widget.playlist.albumArtist ?? ''),
+              Text(
+                widget.playlist.artistLine(ref.watch(artistDisplayProvider)),
+              ),
               Row(
                 children: [
                   _albumDetails(
                     duration: duration,
                     soundsCount: songCount,
-                    albumArtist: songs.isNotEmpty
-                        ? songs.first.albumArtist
-                        : '',
                     year: widget.playlist.productionYear,
                     divider: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -375,7 +375,6 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
     required Duration duration,
     required int soundsCount,
     int? year,
-    String? albumArtist,
     Widget divider = const SizedBox.shrink(),
   }) {
     final durationInSeconds = duration.inSeconds;
@@ -409,7 +408,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
             padding: EdgeInsets.only(right: 6),
             child: Icon(JPlayer.music, size: 14),
           ),
-          Text(trn(soundsCount, '{count} song', '{count} songs')),
+          Text(S.of(context).songsCount(soundsCount)),
           if (year != null) ...[
             divider,
             Text(

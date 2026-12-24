@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/circle_play_button.dart';
@@ -64,7 +65,9 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
 
   String get _subtitleText =>
       widget.subtitle ??
-      (widget.showArtist ? (widget.album.albumArtist ?? '') : '');
+      (widget.showArtist
+          ? widget.album.artistLine(ref.watch(artistDisplayProvider))
+          : '');
 
   Future<void> _onPlayPressed() async {
     final onPlayPressed = widget.onPlayPressed;
@@ -89,6 +92,7 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
           ? () => showLongPressContextMenuSheet(
               context,
               actions: widget.optionsBuilder!(context),
+              header: ContextMenuRating.of(ref, widget.album),
             )
           : null,
       onTap: (widget.onTap != null)
@@ -99,6 +103,7 @@ class _AlbumViewState extends ConsumerState<AlbumView> {
               context,
               position: details.globalPosition,
               actions: widget.optionsBuilder!(context),
+              header: ContextMenuRating.of(ref, widget.album, dense: true),
             )
           : null,
       behavior: HitTestBehavior.opaque,

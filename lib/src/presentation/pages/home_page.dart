@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:jplayer/src/config/routes.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
@@ -114,7 +113,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             unawaited(ref.read(todaysPlaylistsProvider.notifier).forgetToday()),
         icon: const Icon(Icons.delete_outline),
         iconSize: 20,
-        tooltip: context.tr('Forget mixes, restart to re-sync (debug)'),
+        tooltip: S.of(context).forgetMixesDebug,
         color: Theme.of(context).colorScheme.onPrimary,
       ),
       IconButton(
@@ -122,7 +121,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             unawaited(ref.read(todaysPlaylistsProvider.notifier).regenerate()),
         icon: const Icon(Icons.refresh),
         iconSize: 20,
-        tooltip: context.tr('Rebuild mixes (debug)'),
+        tooltip: S.of(context).rebuildMixesDebug,
         color: Theme.of(context).colorScheme.onPrimary,
       ),
     ],
@@ -218,10 +217,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: _horizontalPadding),
               child: OfflineNotice(
-                message: context.tr(
-                  "You're offline. Your library will be back "
-                  'once the server is reachable.',
-                ),
+                message: S.of(context).offlineLibraryNotice,
                 showDownloadsLink: true,
               ),
             ),

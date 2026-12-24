@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/companion/companion_models.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 
@@ -20,16 +21,10 @@ class CompanionException implements Exception {
       );
     }
     if (response == null) {
-      return CompanionException(
-        tr(
-          "Can't reach the companion. Check that it is running and the address is right.",
-        ),
-      );
+      return CompanionException(S.current.companionUnreachable);
     }
     return CompanionException(
-      tr('The companion answered with an error ({code}).', {
-        'code': response.statusCode,
-      }),
+      S.current.companionAnsweredWithError('${response.statusCode}'),
       status: response.statusCode,
     );
   }
@@ -323,7 +318,7 @@ class CompanionClient {
     );
     final location = response.headers.value('location');
     if (location == null || location.isEmpty) {
-      throw CompanionException('The companion did not accept the upload.');
+      throw CompanionException(S.current.companionRejectedUpload);
     }
     return Uri.parse(baseUrl).resolve(location).toString();
   });

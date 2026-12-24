@@ -3,10 +3,13 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/car/car_content.dart';
+import 'package:jplayer/src/core/l10n/app_locale.dart';
 import 'package:jplayer/src/data/services/artwork_cache.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/playback/playback_toggles.dart';
+import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
 import 'package:jplayer/src/domain/providers/search_provider.dart';
 import 'package:jplayer/src/providers/player_provider.dart';
@@ -104,22 +107,31 @@ class CarPlayHandler {
           'query': next ?? '',
         }).ignore(),
       )
-      ..listen(playbackProvider, fireImmediately: true, (previous, next) {
-        final index = next.currentMediaIndex;
-        final song = index != null ? next.songs.elementAtOrNull(index) : null;
-        _notifyPlaybackState(
-          setId: next.album?.id,
-          songId: song?.id,
-          playing: next.status.isPlaying,
-        );
-        if (next.status.isPlaying) _notifyAlbumPlayed(song?.albumId);
-        final liked = song?.userData.isFavorite ?? false;
-        if (next.shuffleEnabled != _shuffle || liked != _liked) {
-          _shuffle = next.shuffleEnabled;
-          _liked = liked;
-          _notifyModes();
-        }
-      });
+      ..listen(
+        playbackProvider,
+        fireImmediately: true,
+        (previous, next) {
+          final index = next.currentMediaIndex;
+          final song = index != null ? next.songs.elementAtOrNull(index) : null;
+          _notifyPlaybackState(
+            setId: next.album?.id,
+            songId: song?.id,
+            playing: next.status.isPlaying,
+          );
+          if (next.status.isPlaying) _notifyAlbumPlayed(song?.albumId);
+          final liked = song?.userData.isFavorite ?? false;
+          if (next.shuffleEnabled != _shuffle || liked != _liked) {
+            _shuffle = next.shuffleEnabled;
+            _liked = liked;
+            _notifyModes();
+          }
+        },
+      );
+    ref.listen(appLocaleProvider, (previous, next) async {
+      await reloadAppLocale(next);
+      _notifyLocalized();
+    });
+    _notifyLocalized();
     ref.read(playerProvider).loopModeStream.listen((mode) {
       final value = switch (mode) {
         LoopMode.off => 'off',
@@ -136,6 +148,40 @@ class CarPlayHandler {
   static void _notifyContentChanged() {
     _channel.invokeMethod('contentChanged').ignore();
   }
+
+  static void _notifyLocalized() {
+    _channel.invokeMethod('localize', _strings()).ignore();
+  }
+
+  static Map<String, String> _strings() => {
+    'home': S.current.home,
+    'downloads': S.current.downloads,
+    'search': S.current.search,
+    'albums': S.current.albums,
+    'artists': S.current.artists,
+    'playlists': S.current.playlists,
+    'songs': S.current.songs,
+    'browse': S.current.browse,
+    'sortName': S.current.name,
+    'sortAlbumArtist': S.current.albumArtist,
+    'sortDateCreated': S.current.dateAdded,
+    'sortRandom': S.current.random,
+    'cancel': S.current.cancel,
+    'sortBy': S.current.sortBy,
+    'noResults': S.current.noResults,
+    'noResultsFormat': S.current.noResultsFor('%@'),
+    'playingNext': S.current.playingNext,
+    'queueIsEmpty': S.current.queueIsEmpty,
+    'noDownloads': S.current.noDownloads,
+    'loading': S.current.loading,
+    'nothingHereYet': S.current.nothingHereYet,
+    'playAll': S.current.playAll,
+    'loadMore': S.current.loadMore,
+    'madeForYou': S.current.madeForYou,
+    'recentlyAdded': S.current.recentlyAdded,
+    'recentlyPlayed': S.current.recentlyPlayed,
+    'openToStart': S.current.openOnIphoneToStart,
+  };
 
   static void _notifyModes() {
     _channel.invokeMethod('modesChanged', {

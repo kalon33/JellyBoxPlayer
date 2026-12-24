@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
@@ -86,7 +87,7 @@ class _TvLinkDialogState extends ConsumerState<TvLinkDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.tr('Connect to Jellybox Link'),
+                S.of(context).connectToJellyboxLink,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -94,17 +95,14 @@ class _TvLinkDialogState extends ConsumerState<TvLinkDialog> {
               ),
               const SizedBox(height: 8),
               Text(
-                context.tr(
-                  'On your phone or computer, open Settings → Connection, '
-                  'click "Link a TV" and type this code.',
-                ),
+                S.of(context).tvLinkInstructions,
                 style: TvTokens.body,
               ),
               const SizedBox(height: 20),
               Center(
                 child: _failed
                     ? Text(
-                        error ?? context.tr('Could not get a code.'),
+                        error ?? S.of(context).couldNotGetACode,
                         textAlign: TextAlign.center,
                         style: TvTokens.body,
                       )
@@ -123,22 +121,20 @@ class _TvLinkDialogState extends ConsumerState<TvLinkDialog> {
               if (!_failed)
                 Center(
                   child: Text(
-                    context.tr('The code works for 10 minutes.'),
+                    S.of(context).codeWorksFor10Minutes,
                     style: TvTokens.caption,
                   ),
                 ),
               if (_otherLinks.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 Text(
-                  context.tr('Or use an account already on this TV:'),
+                  S.of(context).orUseAccountOnThisTv,
                   style: TvTokens.caption,
                 ),
                 for (final link in _otherLinks) ...[
                   const SizedBox(height: 10),
                   TvButton(
-                    label: context.tr('Continue as {email}', {
-                      'email': link.account.email,
-                    }),
+                    label: S.of(context).continueAs(link.account.email),
                     icon: Icons.person_outline,
                     onSelect: () => unawaited(_continueAs(link)),
                   ),
@@ -150,7 +146,7 @@ class _TvLinkDialogState extends ConsumerState<TvLinkDialog> {
                 children: [
                   if (_failed) ...[
                     TvButton(
-                      label: context.tr('Try again'),
+                      label: S.of(context).tryAgain,
                       icon: Icons.refresh,
                       primary: true,
                       autofocus: true,
@@ -159,7 +155,7 @@ class _TvLinkDialogState extends ConsumerState<TvLinkDialog> {
                     const SizedBox(width: 10),
                   ],
                   TvButton(
-                    label: context.tr('Cancel'),
+                    label: S.of(context).cancel,
                     autofocus: !_failed,
                     onSelect: () => Navigator.of(context).pop(false),
                   ),

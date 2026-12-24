@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/data/backend/remote_access.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
@@ -14,12 +15,7 @@ class PluginNoticeBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final foreground = theme.colorScheme.onPrimary;
-    final message =
-        notice.message ??
-        context.tr(
-          'The JellyBox Relay plugin on this server is out of date. '
-          'A server admin can update it under Dashboard → Plugins.',
-        );
+    final message = notice.message ?? S.of(context).pluginOutOfDateNotice;
 
     return Material(
       color: Colors.amber.withValues(alpha: 0.22),
@@ -42,7 +38,7 @@ class PluginNoticeBanner extends ConsumerWidget {
                 ),
               ),
               HoverIconButton(
-                tooltip: context.tr('Dismiss'),
+                tooltip: S.of(context).dismiss,
                 style: const ButtonStyle(visualDensity: VisualDensity.compact),
                 iconSize: 16,
                 color: foreground,

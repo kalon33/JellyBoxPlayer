@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
@@ -52,9 +53,7 @@ class PlayingElsewhereStrip extends ConsumerWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          context.tr('Playing on {name}', {
-                            'name': renderer.name,
-                          }),
+                          S.of(context).playingOn(renderer.name),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelMedium?.copyWith(

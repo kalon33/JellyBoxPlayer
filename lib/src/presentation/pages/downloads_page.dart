@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/presentation/shell/downloads_overview.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
@@ -67,7 +68,7 @@ class DownloadsPage extends StatelessWidget {
         child: Row(
           children: [
             Text(
-              context.tr('Downloads'),
+              S.of(context).downloads,
               style: TextStyle(
                 fontSize: device.isMobile ? 24 : 36,
                 fontWeight: FontWeight.w600,
@@ -106,7 +107,7 @@ class DownloadsPage extends StatelessWidget {
                 return SliverToBoxAdapter(
                   child: Center(
                     child: Text(
-                      context.tr('Error: {error}', {'error': downloads.error}),
+                      S.of(context).errorWithDetails('${downloads.error}'),
                     ),
                   ),
                 );
@@ -117,7 +118,7 @@ class DownloadsPage extends StatelessWidget {
                 );
               case DownloadsState.empty:
                 return SliverToBoxAdapter(
-                  child: Center(child: Text(context.tr('No downloads yet'))),
+                  child: Center(child: Text(S.of(context).noDownloadsYet)),
                 );
               case DownloadsState.ready:
             }
@@ -131,7 +132,7 @@ class DownloadsPage extends StatelessWidget {
               slivers: [
                 if (playlistItems.isNotEmpty) ...[
                   if (sections > 1)
-                    _sectionHeader(device, context.tr('Playlists')),
+                    _sectionHeader(device, S.of(context).playlists),
                   SliverGrid.builder(
                     gridDelegate: _gridDelegate(device),
                     itemBuilder: (context, index) => DownloadedPlaylistView(
@@ -147,7 +148,7 @@ class DownloadsPage extends StatelessWidget {
                 ],
                 if (albumItems.isNotEmpty) ...[
                   if (sections > 1)
-                    _sectionHeader(device, context.tr('Albums')),
+                    _sectionHeader(device, S.of(context).albums),
                   SliverGrid.builder(
                     gridDelegate: _gridDelegate(device),
                     itemBuilder: (context, index) => DownloadedAlbumView(
@@ -164,7 +165,7 @@ class DownloadsPage extends StatelessWidget {
                   if (sections > 1)
                     SliverPadding(
                       padding: const EdgeInsets.only(top: 24),
-                      sliver: _sectionHeader(device, context.tr('Songs')),
+                      sliver: _sectionHeader(device, S.of(context).songs),
                     ),
                   SongListSliver(
                     songs: songItems,

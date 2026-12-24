@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/account/server_account.dart';
 import 'package:jplayer/src/presentation/kit/window_chrome.dart';
 import 'package:jplayer/src/presentation/widgets/page_back_button.dart';
@@ -31,7 +32,7 @@ class ProfilesPage extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                context.tr("Who's listening?"),
+                S.of(context).whosListening,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -55,7 +56,7 @@ class ProfilesPage extends ConsumerWidget {
                       ),
                     ),
                   ProfileTile(
-                    label: context.tr('Add profile'),
+                    label: S.of(context).addProfile,
                     muted: muted,
                     avatar: CircleAvatar(
                       radius: 44,
@@ -101,7 +102,7 @@ class ProfilesPage extends ConsumerWidget {
 String? _detail(Profile profile, List<ServerAccount> accounts) {
   final own = accountsOf(profile, accounts);
   if (own.isNotEmpty && own.every((account) => account.needsReauth)) {
-    return tr('Sign in again');
+    return S.current.signInAgain;
   }
   return null;
 }

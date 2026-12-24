@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/presentation/shell/item_actions.dart';
@@ -33,13 +34,11 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
     try {
       result = await ref.read(setPlaybackProvider.notifier).playGenre(genre);
     } on Object catch (_) {
-      _notify(
-        context.tr('Could not start playing "{name}"', {'name': genre.name}),
-      );
+      _notify(S.current.couldNotStartPlaying(genre.name));
       return;
     }
     if (result == SetPlaybackResult.empty) {
-      _notify(context.tr('Nothing to play in "{name}"', {'name': genre.name}));
+      _notify(S.current.nothingToPlayIn(genre.name));
       return;
     }
     if (result == SetPlaybackResult.started && mounted) {
@@ -78,6 +77,7 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
 
   @override
   Widget build(BuildContext context) {
+    final display = ref.watch(artistDisplayProvider);
     final albums = ref.watch(genreAlbumsProvider(genre.id));
     final images = ref.read(imageServiceProvider);
 
@@ -105,7 +105,7 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
                 ),
                 const SizedBox(width: 16),
                 TvButton(
-                  label: context.tr('Play'),
+                  label: S.of(context).play,
                   icon: Icons.play_arrow_rounded,
                   primary: true,
                   autofocus: true,
@@ -124,7 +124,7 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
                     child: Align(
                       alignment: Alignment.topLeft,
                       child: Text(
-                        context.tr('No albums'),
+                        S.of(context).noAlbums,
                         style: TvTokens.caption,
                       ),
                     ),
@@ -134,7 +134,7 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
                   itemCount: page.items.length,
                   itemAt: (index) => page.items[index],
                   imageFor: (item) => images.itemImage(item, size: 400),
-                  subtitleFor: (item) => item.albumArtist,
+                  subtitleFor: (item) => item.artistLine(display),
                   onNearEnd: () => _loadMore(page),
                   onSelect: _openAlbum,
                   onLongSelect: _albumOptions,
@@ -145,15 +145,12 @@ class _TvGenrePageState extends ConsumerState<TvGenrePage> {
                 padding: const EdgeInsets.all(TvTokens.pagePaddingH),
                 child: ref.watch(isOfflineProvider)
                     ? OfflineNotice(
-                        message: context.tr(
-                          "You're offline. Your library will be back "
-                          'once the server is reachable.',
-                        ),
+                        message: S.of(context).offlineLibraryNotice,
                       )
                     : Align(
                         alignment: Alignment.topLeft,
                         child: Text(
-                          context.tr('Could not load albums'),
+                          S.of(context).couldNotLoadAlbums,
                           style: TvTokens.caption,
                         ),
                       ),

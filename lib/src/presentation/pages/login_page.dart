@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/core/network/server_url.dart';
 import 'package:jplayer/src/core/platform/tv_mode.dart';
@@ -42,17 +43,13 @@ class LoginPage extends ConsumerStatefulWidget {
 }
 
 class LoginPageState extends ConsumerState<LoginPage> {
-  static String get continueLabel => tr('Continue');
-  static String get changeServerLabel => tr('Change server');
-  static String get getCodeLabel => tr('Get a code');
+  static String get continueLabel => S.current.continueLabel;
+  static String get changeServerLabel => S.current.changeServer;
+  static String get getCodeLabel => S.current.getACode;
   static String get serverAddressRequiredError =>
-      tr('Enter your server address');
-  static String get serverNotFoundError =>
-      tr('No Jellyfin, Emby or Subsonic server answered at this address.');
-  static String get quickConnectHint => tr(
-    'You will get a code to approve in an app where you are already '
-    'signed in to this server.',
-  );
+      S.current.enterYourServerAddress;
+  static String get serverNotFoundError => S.current.noServerAnsweredAtAddress;
+  static String get quickConnectHint => S.current.quickConnectCodeHint;
 
   String? error;
   final _serverUrlInputController = TextEditingController();
@@ -376,7 +373,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
 
     final serverUrl = _effectiveServerUrl;
     if (serverUrl.isEmpty) {
-      setState(() => error = tr('Server URL is required'));
+      setState(() => error = S.current.serverUrlRequired);
       return;
     }
 
@@ -422,7 +419,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
     );
     if (credentials.serverUrl.isEmpty || credentials.username.isEmpty) {
       setState(() {
-        error = tr('Server URL and login are required');
+        error = S.current.serverUrlAndLoginRequired;
         _submitting = false;
       });
       return;
@@ -431,10 +428,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
     final serverUri = Uri.tryParse(credentials.serverUrl);
     if (serverUri == null || !serverUri.isAbsolute || serverUri.host.isEmpty) {
       setState(() {
-        error = tr(
-          'Server URL is invalid. Try something like 192.168.1.10:8096 or '
-          'jellyfin.example.com',
-        );
+        error = S.current.serverUrlInvalid;
         _submitting = false;
       });
       return;
@@ -461,7 +455,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
         serverUri == null ||
         serverUri.host.isEmpty ||
         apiKey.isEmpty) {
-      setState(() => error = tr('Server URL and API key are required'));
+      setState(() => error = S.current.serverUrlAndApiKeyRequired);
       return;
     }
     setState(() {
@@ -585,14 +579,14 @@ class LoginPageState extends ConsumerState<LoginPage> {
                       if (widget.addingServer) ...[
                         const SizedBox(height: 12),
                         UnderlineTextButton(
-                          label: tr('Cancel'),
+                          label: S.of(context).cancel,
                           onPressed: context.pop,
                         ),
                       ] else if (_step == LoginStep.server) ...[
                         ?_savedServers(),
                         const SizedBox(height: 40),
                         ColorThemePicker(
-                          label: tr('Pick your colors'),
+                          label: S.of(context).pickYourColors,
                           centered: true,
                           scrollable: DeviceType.fromScreenSize(
                             MediaQuery.sizeOf(context),
@@ -766,14 +760,14 @@ class LoginPageState extends ConsumerState<LoginPage> {
       : null;
 
   Widget _loginField() => LabeledTextField(
-    label: tr('Login'),
+    label: S.of(context).login,
     keyboardType: TextInputType.text,
     controller: _emailInputController,
     textInputAction: TextInputAction.next,
   );
 
   Widget _passwordField() => LabeledTextField(
-    label: tr('Password'),
+    label: S.of(context).password,
     controller: _passwordInputController,
     obscureText: true,
     keyboardType: TextInputType.visiblePassword,
@@ -781,7 +775,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
   );
 
   Widget _apiKeyField() => LabeledTextField(
-    label: tr('API key'),
+    label: S.of(context).apiKey,
     controller: _apiKeyInputController,
     obscureText: true,
     keyboardType: TextInputType.visiblePassword,
@@ -805,7 +799,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
     onPressed: _continuing ? null : () => unawaited(continueToSignIn()),
     child: Text(
       continueLabel,
-      style: TextStyle(
+      style: const TextStyle(
         fontFamily: FontFamily.inter,
         fontSize: 16,
         fontWeight: FontWeight.w500,
@@ -816,7 +810,9 @@ class LoginPageState extends ConsumerState<LoginPage> {
   Widget _signInButton() => ShadowedButton(
     onPressed: _submitting ? null : submit,
     child: Text(
-      signInMethod == SignInMethod.quickConnect ? getCodeLabel : tr('Sign in'),
+      signInMethod == SignInMethod.quickConnect
+          ? getCodeLabel
+          : S.of(context).signIn,
       style: const TextStyle(
         fontFamily: FontFamily.inter,
         fontSize: 16,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/domain/models/models.dart';
@@ -54,10 +55,10 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
           children: [
             Row(
               children: [
-                Text(context.tr('Choose a library'), style: TvTokens.title),
+                Text(S.of(context).chooseALibrary, style: TvTokens.title),
                 const Spacer(),
                 TvButton(
-                  label: context.tr('Sign out'),
+                  label: S.of(context).signOut,
                   icon: JPlayer.log_out,
                   onSelect: () =>
                       unawaited(ref.read(authProvider.notifier).logout()),
@@ -75,7 +76,7 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
                   if (list.isEmpty) {
                     return Center(
                       child: Text(
-                        context.tr('No music libraries found on this server'),
+                        S.of(context).noMusicLibrariesFound,
                         style: TvTokens.body,
                       ),
                     );
@@ -93,10 +94,8 @@ class _TvLibraryPageState extends ConsumerState<TvLibraryPage> {
                 error: (_, _) => Center(
                   child: OfflineNotice(
                     message: ref.watch(isOfflineProvider)
-                        ? context.tr(
-                            "You're offline, so your libraries can't be loaded.",
-                          )
-                        : context.tr('Could not load your libraries.'),
+                        ? S.of(context).librariesOfflineMessage
+                        : S.of(context).librariesLoadFailed,
                   ),
                 ),
               ),

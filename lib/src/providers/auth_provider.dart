@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/main.dart';
 import 'package:jplayer/src/core/network/certificate_trust.dart';
 import 'package:jplayer/src/core/platform/tv_home_channel.dart';
@@ -82,22 +83,17 @@ class AuthNotifier extends AsyncNotifier<bool?> {
   bool _recheckingSession = false;
   _QuickConnectSession? _quickConnect;
 
-  static String get serverUnreachableError =>
-      tr('Server is not accessible. Check the server URL and your connection.');
-  static String get invalidCredentialsError =>
-      tr('Incorrect login or password');
-  static String get invalidApiKeyError =>
-      tr('The server did not accept this API key.');
-  static String get apiKeyUnsupportedError =>
-      tr('This server does not support API keys. Sign in with your password.');
+  static String get serverUnreachableError => S.current.serverNotAccessible;
+  static String get invalidCredentialsError => S.current.invalidCredentials;
+  static String get invalidApiKeyError => S.current.invalidApiKey;
+  static String get apiKeyUnsupportedError => S.current.apiKeyUnsupported;
   static String get untrustedCertificateError =>
-      tr("The server's security certificate is not trusted.");
+      S.current.certificateNotTrusted;
   static String get quickConnectUnavailableError =>
-      tr('Quick Connect is not available on this server.');
-  static String get quickConnectExpiredError =>
-      tr('The Quick Connect code expired. Try again.');
+      S.current.quickConnectUnavailable;
+  static String get quickConnectExpiredError => S.current.quickConnectExpired;
   static const quickConnectCancelled = 'quick-connect-cancelled';
-  static String get alreadyAddedError => tr('This server is already added.');
+  static String get alreadyAddedError => S.current.serverAlreadyAdded;
 
   static const _sessionValidationTimeout = Duration(seconds: 6);
   static const _quickConnectPollInterval = Duration(seconds: 3);

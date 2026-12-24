@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/shaders/shaders.dart';
 import 'package:jplayer/src/domain/providers/shader_config_provider.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
@@ -44,7 +45,7 @@ class StudioTuningPanel extends ConsumerWidget {
                       onPressed: notifier.reset,
                       color: Colors.white,
                       iconSize: 18,
-                      tooltip: context.tr('Reset'),
+                      tooltip: S.of(context).reset,
                       icon: const Icon(Icons.restart_alt),
                     ),
                     HoverIconButton(
@@ -53,7 +54,7 @@ class StudioTuningPanel extends ConsumerWidget {
                               false,
                       color: Colors.white,
                       iconSize: 18,
-                      tooltip: context.tr('Close'),
+                      tooltip: S.of(context).close,
                       icon: const Icon(Icons.close),
                     ),
                   ],

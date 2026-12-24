@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/presentation/utils/bold_name_span.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 
 @visibleForTesting
@@ -68,7 +70,7 @@ class DownloadedPlaylistView extends StatelessWidget {
   Widget build(BuildContext context) => DownloadedItemView(
     item: playlist.item,
     sizeInBytes: playlist.sizeInBytes,
-    subtitlePrefix: context.tr('Playlist'),
+    subtitlePrefix: S.of(context).playlist,
     onTap: (onTap != null) ? () => onTap!.call(playlist) : null,
     onDelete: (onDelete != null) ? () => onDelete!.call(playlist) : null,
     onPlayPressed: (onPlayPressed != null)
@@ -111,27 +113,21 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
       builder: (context) => AlertDialog.adaptive(
         key: widget.testKeys?.confirmationDialog,
         title: Text.rich(
-          TextSpan(
-            text: context.tr('Delete '),
-            children: [
-              TextSpan(
-                text: '"${widget.item.name}"',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              TextSpan(text: context.tr('?')),
-            ],
+          boldNameSpan(
+            S.of(context).deleteNameQuestion(widget.item.name),
+            widget.item.name,
           ),
           textAlign: TextAlign.center,
         ),
         actions: [
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.tr('No')),
+            child: Text(S.of(context).no),
           ),
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(true),
             isDestructiveAction: true,
-            child: Text(context.tr('Yes')),
+            child: Text(S.of(context).yes),
           ),
         ],
       ),
@@ -142,11 +138,7 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
       await widget.onDelete?.call();
       messenger?.showSnackBar(
         SnackBar(
-          content: Text(
-            context.tr('Removed "{name}" from downloads', {
-              'name': widget.item.name,
-            }),
-          ),
+          content: Text(S.current.removedFromDownloads(widget.item.name)),
         ),
       );
       _isBusy = false;
@@ -169,8 +161,10 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
 
   String get _subtitle {
     final size = _formatSize(widget.sizeInBytes);
-    final prefix = widget.subtitlePrefix ?? widget.item.albumArtist;
-    return (prefix == null || prefix.isEmpty) ? size : '$prefix • $size';
+    final prefix =
+        widget.subtitlePrefix ??
+        widget.item.artistLine(ref.watch(artistDisplayProvider));
+    return prefix.isEmpty ? size : '$prefix • $size';
   }
 
   @override
@@ -194,7 +188,7 @@ class _DownloadedItemViewState extends ConsumerState<DownloadedItemView> {
             minimumSize: WidgetStatePropertyAll(Size.zero),
             visualDensity: VisualDensity.compact,
           ),
-          tooltip: context.tr('Remove download'),
+          tooltip: S.of(context).removeDownload,
           iconSize: 20,
           icon: const Icon(JPlayer.trash_2),
         ),

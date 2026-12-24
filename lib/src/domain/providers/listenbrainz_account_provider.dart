@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_client.dart';
 import 'package:jplayer/src/core/listenbrainz/listenbrainz_service.dart';
 import 'package:jplayer/src/core/scrobbling/scrobbler.dart';
@@ -93,22 +94,15 @@ class ListenBrainzAccountNotifier extends StateNotifier<ListenBrainzAccount> {
   Future<bool> connect(String token, {String? apiUrl}) async {
     final trimmed = token.trim();
     if (trimmed.isEmpty) {
-      _fail(
-        tr('Enter your {service} {token}', {
-          'service': service.name,
-          'token': tr(service.tokenNoun),
-        }),
-      );
+      _fail(S.current.enterServiceToken(service.tokenKind, service.name));
       return false;
     }
     final candidates = service.candidateApiUrls(apiUrl ?? '');
     if (candidates.isEmpty) {
       _fail(
         service.defaultApiUrl == null
-            ? tr('Enter the address of your {service} server', {
-                'service': service.name,
-              })
-            : tr('Enter a valid {service} API URL', {'service': service.name}),
+            ? S.current.enterServiceServerAddress(service.name)
+            : S.current.enterValidServiceApiUrl(service.name),
       );
       return false;
     }
@@ -135,19 +129,20 @@ class ListenBrainzAccountNotifier extends StateNotifier<ListenBrainzAccount> {
     }
     final address = (apiUrl ?? '').trim();
     _fail(switch (failure) {
-      NotListenBrainzServerException(apiUrl: final url) => tr(
-        '{address} is not a {service} server',
-        {'address': address.isEmpty ? url : address, 'service': service.name},
+      NotListenBrainzServerException(apiUrl: final url) =>
+        S.current.addressIsNotServiceServer(
+          address.isEmpty ? url : address,
+          service.name,
+        ),
+      ScrobbleException(isUnauthorized: true) => S.current.serviceRejectedToken(
+        service.tokenKind,
+        service.name,
       ),
-      ScrobbleException(isUnauthorized: true) => tr(
-        '{service} did not accept this {token}',
-        {'service': service.name, 'token': tr(service.tokenNoun)},
+      ScrobbleException(:final message) => S.current.couldNotReachService(
+        service.name,
+        message,
       ),
-      ScrobbleException(:final message) => tr(
-        'Could not reach {service}: {message}',
-        {'service': service.name, 'message': message},
-      ),
-      _ => tr('Connecting failed: {error}', {'error': failure}),
+      _ => S.current.connectingFailed('$failure'),
     });
     return false;
   }
@@ -211,9 +206,9 @@ class ListenBrainzAccountNotifier extends StateNotifier<ListenBrainzAccount> {
       userName: state.userName,
       token: state.token,
       apiUrl: state.apiUrl,
-      error: tr(
-        '{service} rejected the saved {token}. Connect again with a new one.',
-        {'service': service.name, 'token': tr(service.tokenNoun)},
+      error: S.current.serviceRejectedSavedToken(
+        service.tokenKind,
+        service.name,
       ),
     );
   }

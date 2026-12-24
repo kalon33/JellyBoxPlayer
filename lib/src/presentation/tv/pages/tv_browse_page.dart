@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/models/models.dart';
@@ -112,6 +113,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
     final capabilities = ref.read(serverCapabilitiesProvider);
     return view.sortOptions(
       albumRatingSort: capabilities.albumRatingSort,
+      albumPlayedSort: capabilities.albumPlayedSort,
       artistRatingSort: capabilities.artistRatingSort,
     );
   }
@@ -227,7 +229,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
   String _label(ItemList view) =>
       view == ItemList.artists &&
           ref.watch(effectiveArtistScopeProvider) == ArtistScope.albumArtists
-      ? tr('Album Artists')
+      ? S.of(context).albumArtists
       : searchCategoryLabel(view);
 
   @override
@@ -318,10 +320,11 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
   }
 
   Widget _grid(ItemList view) {
+    final display = ref.watch(artistDisplayProvider);
     final list = ref.watch(itemListProvider(view));
     return list.when(
       data: (items) {
-        if (items.isEmpty) return _Message(context.tr('Nothing here yet'));
+        if (items.isEmpty) return _Message(S.of(context).nothingHereYetShort);
         return TvCardGrid(
           key: ValueKey(view),
           itemCount: items.length,
@@ -333,7 +336,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
           },
           imageFor: _image,
           subtitleFor: view == ItemList.albums
-              ? (item) => item.albumArtist
+              ? (item) => item.artistLine(display)
               : null,
           circular: view == ItemList.artists,
           onSelect: (item) => _open(item, view),
@@ -351,7 +354,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
     final images = ref.read(imageServiceProvider);
     return list.when(
       data: (items) {
-        if (items.isEmpty) return _Message(context.tr('Nothing here yet'));
+        if (items.isEmpty) return _Message(S.of(context).nothingHereYetShort);
         return FocusTraversalGroup(
           child: ListView.builder(
             key: const ValueKey(ItemList.songs),
@@ -383,6 +386,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
   }
 
   Widget _results(String query) {
+    final display = ref.watch(artistDisplayProvider);
     final images = ref.read(imageServiceProvider);
     final playingId = ref.watch(barSongProvider.select((song) => song?.id));
     final results = {
@@ -395,8 +399,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
         results.values.every(
           (value) => value.valueOrNull?.items.isEmpty ?? true,
         );
-    if (empty)
-      return _Message(context.tr('No results for "{query}"', {'query': query}));
+    if (empty) return _Message(S.of(context).noResultsFor(query));
     final songs = results[ItemList.songs]!;
 
     return SingleChildScrollView(
@@ -411,7 +414,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
                 items: results[category]!.whenData((page) => page.items),
                 imageFor: _image,
                 subtitleFor: category == ItemList.albums
-                    ? (item) => item.albumArtist
+                    ? (item) => item.artistLine(display)
                     : null,
                 circular: category == ItemList.artists,
                 onSelect: (item) => _open(item, category),
@@ -425,7 +428,7 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
                 TvTokens.pagePaddingH,
                 8,
               ),
-              child: Text(context.tr('Songs'), style: TvTokens.sectionTitle),
+              child: Text(S.of(context).songs, style: TvTokens.sectionTitle),
             ),
             FocusTraversalGroup(
               child: Padding(
@@ -460,13 +463,10 @@ class _TvBrowsePageState extends ConsumerState<TvBrowsePage> {
       ? Padding(
           padding: const EdgeInsets.all(TvTokens.pagePaddingH),
           child: OfflineNotice(
-            message: context.tr(
-              "You're offline. Your library will be back "
-              'once the server is reachable.',
-            ),
+            message: S.of(context).offlineLibraryNotice,
           ),
         )
-      : _Message(context.tr('Could not load this list'));
+      : _Message(S.of(context).couldNotLoadThisList);
 }
 
 class _SortDialog extends StatelessWidget {
@@ -486,7 +486,7 @@ class _SortDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              context.tr('Sort by'),
+              S.of(context).sortBy,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 14),

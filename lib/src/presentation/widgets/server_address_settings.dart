@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/network/server_url.dart';
 import 'package:jplayer/src/domain/providers/server_probe_provider.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
@@ -44,14 +45,14 @@ class ServerAddressSettings extends ConsumerWidget {
       spacing: 4,
       children: [
         _AddressRow(
-          label: context.tr('Home'),
+          label: S.of(context).home,
           address: addresses.home,
           active: connection == ServerConnection.direct,
           muted: muted,
           actions: [
             _ActionIcon(
               icon: Icons.edit_outlined,
-              tooltip: context.tr('Change home address'),
+              tooltip: S.of(context).changeHomeAddress,
               onPressed: () => _editHome(context),
             ),
           ],
@@ -61,23 +62,23 @@ class ServerAddressSettings extends ConsumerWidget {
             onPressed: () => _edit(context),
             style: _buttonStyle,
             icon: const Icon(Icons.add_link),
-            label: Text(context.tr('Add remote address')),
+            label: Text(S.of(context).addRemoteAddress),
           )
         else
           _AddressRow(
-            label: context.tr('Remote'),
+            label: S.of(context).remote,
             address: remote,
             active: connection == ServerConnection.remote,
             muted: muted,
             actions: [
               _ActionIcon(
                 icon: Icons.edit_outlined,
-                tooltip: context.tr('Change remote address'),
+                tooltip: S.of(context).changeRemoteAddress,
                 onPressed: () => _edit(context),
               ),
               _ActionIcon(
                 icon: Icons.delete_outline,
-                tooltip: context.tr('Remove remote address'),
+                tooltip: S.of(context).removeRemoteAddress,
                 onPressed: () => unawaited(
                   ref.read(connectivityProvider.notifier).setRemote(null),
                 ),
@@ -170,8 +171,8 @@ class HomeAddressForm extends ConsumerStatefulWidget {
     super.key,
   });
 
-  static const unreachableError = 'That address did not answer.';
-  static const emptyError = 'Enter the server address.';
+  static String get unreachableError => S.current.addressDidNotAnswer;
+  static String get emptyError => S.current.enterTheServerAddress;
 
   final EdgeInsets padding;
 
@@ -236,13 +237,10 @@ class _HomeAddressFormState extends ConsumerState<HomeAddressForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader(context.tr('Home address')),
+          ModalFormHeader(S.of(context).homeAddress),
           const SizedBox(height: 8),
           Text(
-            context.tr(
-              'The main address of this server. Change it when the server '
-              'moved to a new IP or domain; you stay signed in.',
-            ),
+            S.of(context).homeAddressDescription,
             style: TextStyle(
               fontSize: 14,
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
@@ -266,7 +264,7 @@ class _HomeAddressFormState extends ConsumerState<HomeAddressForm> {
             ),
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: context.tr('Save'),
+            submitLabel: S.of(context).save,
             onSubmit: () => unawaited(_submit()),
             busy: _submitting,
           ),
@@ -282,8 +280,7 @@ class RemoteAddressForm extends ConsumerStatefulWidget {
     super.key,
   });
 
-  static const differentServerError =
-      'That address answers as a different server.';
+  static String get differentServerError => S.current.addressDifferentServer;
 
   final EdgeInsets padding;
 
@@ -339,14 +336,10 @@ class _RemoteAddressFormState extends ConsumerState<RemoteAddressForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader(context.tr('Remote address')),
+          ModalFormHeader(S.of(context).remoteAddress),
           const SizedBox(height: 8),
           Text(
-            context.tr(
-              'A second address for the same server, such as a Tailscale, '
-              'WireGuard or reverse proxy URL. Jellybox uses the home address '
-              'when it answers and switches to this one when it does not.',
-            ),
+            S.of(context).remoteAddressDescription,
             style: TextStyle(
               fontSize: 14,
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
@@ -370,7 +363,7 @@ class _RemoteAddressFormState extends ConsumerState<RemoteAddressForm> {
             ),
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: context.tr('Save'),
+            submitLabel: S.of(context).save,
             onSubmit: () => unawaited(_submit()),
             busy: _submitting,
           ),

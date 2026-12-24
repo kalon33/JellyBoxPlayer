@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/upnp/upnp_renderer.dart';
 import 'package:jplayer/src/domain/providers/saved_renderers_provider.dart';
 import 'package:jplayer/src/domain/providers/upnp_renderers_provider.dart';
@@ -16,13 +17,7 @@ Future<void> addRendererByAddress(BuildContext context) async {
   if (added == null || added.isEmpty) return;
   final names = added.map((renderer) => renderer.name).join(', ');
   messenger?.showSnackBar(
-    SnackBar(
-      content: Text(
-        context.tr('Added {names}. Pick it from the cast menu.', {
-          'names': names,
-        }),
-      ),
-    ),
+    SnackBar(content: Text(S.current.addedRenderersSnack(names))),
   );
 }
 
@@ -52,7 +47,7 @@ class _AddRendererFormState extends ConsumerState<AddRendererForm> {
   Future<void> _submit() async {
     final address = parseRendererAddress(_address.text);
     if (address == null) {
-      setState(() => _error = context.tr('Enter an IP address or a URL.'));
+      setState(() => _error = S.of(context).enterIpOrUrl);
       return;
     }
     setState(() {
@@ -65,11 +60,7 @@ class _AddRendererFormState extends ConsumerState<AddRendererForm> {
     if (found.isEmpty) {
       setState(() {
         _busy = false;
-        _error = context.tr(
-          'No DLNA device answered at {host}. Check the address, '
-          'or enter the full URL of its description file.',
-          {'host': address.host},
-        );
+        _error = S.of(context).noDlnaDeviceAnswered(address.host);
       });
       return;
     }
@@ -93,19 +84,16 @@ class _AddRendererFormState extends ConsumerState<AddRendererForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader(context.tr('Add DLNA device')),
+          ModalFormHeader(S.of(context).addDlnaDevice),
           const SizedBox(height: 8),
           Text(
-            context.tr(
-              'Enter the IP address of the device. If it is not found, enter '
-              'the full URL of its description file instead.',
-            ),
+            S.of(context).addDlnaDeviceNote,
             style: TextStyle(fontSize: 14, color: muted),
           ),
           const SizedBox(height: 16),
           LabeledTextField(
             controller: _address,
-            label: context.tr('Address'),
+            label: S.of(context).address,
             placeholder: '192.168.1.20',
             keyboardType: TextInputType.url,
             autofocus: true,
@@ -120,7 +108,7 @@ class _AddRendererFormState extends ConsumerState<AddRendererForm> {
           ],
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: context.tr('Add'),
+            submitLabel: S.of(context).add,
             busy: _busy,
             onSubmit: _submit,
           ),

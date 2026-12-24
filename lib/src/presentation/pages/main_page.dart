@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/config/constants.dart';
 import 'package:jplayer/src/config/routes.dart';
@@ -39,7 +40,7 @@ class MainPage extends ConsumerWidget {
         projectId: updatifyProjectId,
         audiences: updatifyAudiences,
         backgroundColor: backgroundColor,
-        title: changelogTitle,
+        title: S.of(context).whatsNew,
         borderRadius: borderRadius,
         width: MediaQuery.sizeOf(context).width / 2,
       );
@@ -49,7 +50,7 @@ class MainPage extends ConsumerWidget {
       projectId: updatifyProjectId,
       audiences: updatifyAudiences,
       backgroundColor: backgroundColor,
-      title: changelogTitle,
+      title: S.of(context).whatsNew,
       borderRadius: borderRadius,
     );
   }
@@ -82,30 +83,18 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
   late ThemeData _theme;
   late DeviceType _device;
 
-  static const _homeBranch = 0;
-  static const _browseBranch = 1;
-  static const _podcastsBranch = 5;
-
-  /// Menu entries as (icon, label, shell branch). The order is the display
-  /// order; branches are fixed by the router.
-  List<(IconData, String, int)> get _menu => [
-    (Icons.home_outlined, 'Home', _homeBranch),
-    (JPlayer.play_circle_outlined, 'Browse', _browseBranch),
-    // Only offered when the server implements podcasts.
-    if (ref.watch(podcastsAvailableProvider))
-      (Icons.podcasts, 'Podcasts', _podcastsBranch),
-    (JPlayer.settings, 'Settings', 2),
-    (JPlayer.download, 'Downloads', 3),
-  ];
-
-  int? _menuPosition(int branch) {
-    final position = _menu.indexWhere((item) => item.$3 == branch);
-    return position < 0 ? null : position;
-  }
+  Set<(IconData, String)> get _menuItems => {
+    (Icons.home_outlined, S.of(context).home),
+    (JPlayer.play_circle_outlined, S.of(context).browse),
+    (JPlayer.settings, S.of(context).settings),
+    (JPlayer.download, S.of(context).downloads),
+  };
 
   Widget _collapseButton(bool collapsed) {
     return RailTooltip(
-      message: context.tr(collapsed ? 'Expand sidebar' : 'Collapse sidebar'),
+      message: collapsed
+          ? S.of(context).expandSidebar
+          : S.of(context).collapseSidebar,
       child: IconButton(
         onPressed: () => ref
             .read(appSettingsProvider.notifier)
@@ -123,7 +112,7 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
     final button = RailItemButton(
       onPressed: () => _navigateToItem(_supportBranch),
       icon: const Icon(Icons.help_outline),
-      label: Text(context.tr('Support')),
+      label: Text(S.of(context).support),
       foregroundColor: selected
           ? _theme.colorScheme.primary
           : _theme.colorScheme.onPrimary,
@@ -133,7 +122,7 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
     );
 
     return RailTooltip(
-      message: context.tr('Support'),
+      message: S.of(context).support,
       enabled: collapsed,
       child: button,
     );
@@ -143,14 +132,14 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
     final button = RailItemButton(
       onPressed: () => context.go(Routes.profiles.path),
       icon: const ActiveProfileAvatar(size: 24),
-      label: Text(context.tr('Switch user')),
+      label: Text(S.of(context).switchUser),
       foregroundColor: _theme.colorScheme.onPrimary,
       fontSize: 16,
       horizontalPadding: 30,
     );
 
     return RailTooltip(
-      message: context.tr('Switch user'),
+      message: S.of(context).switchUser,
       enabled: collapsed,
       child: button,
     );
@@ -178,14 +167,14 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
     final button = RailItemButton(
       onPressed: ref.read(authProvider.notifier).logout,
       icon: const Icon(JPlayer.log_out),
-      label: Text(context.tr('Log out')),
+      label: Text(S.of(context).logOut),
       foregroundColor: _theme.colorScheme.onPrimary,
       fontSize: 16,
       horizontalPadding: 30,
     );
 
     return RailTooltip(
-      message: context.tr('Log out'),
+      message: S.of(context).logOut,
       enabled: collapsed,
       child: button,
     );

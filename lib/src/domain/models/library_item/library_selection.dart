@@ -1,3 +1,4 @@
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/data/backend/library_query.dart';
 import 'package:jplayer/src/domain/models/library_item/item_kind.dart';
 import 'package:jplayer/src/domain/models/library_item/library_item.dart';
@@ -8,7 +9,7 @@ abstract final class LibrarySelection {
 
   static LibraryItem get allLibraries => LibraryItem(
     id: allLibrariesId,
-    name: tr('All libraries'),
+    name: S.current.allLibraries,
     kind: ItemKind.library,
     collectionType: 'music',
   );

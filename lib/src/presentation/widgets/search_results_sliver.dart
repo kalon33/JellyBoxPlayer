@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
@@ -35,7 +36,7 @@ class SearchResultsSliver extends ConsumerWidget {
       case SearchOverviewState.offline:
         return SliverToBoxAdapter(
           child: OfflineNotice(
-            message: searchOfflineMessage,
+            message: S.of(context).offlineSearchNotice,
             showDownloadsLink: true,
           ),
         );
@@ -48,8 +49,8 @@ class SearchResultsSliver extends ConsumerWidget {
             child: Center(
               child: Text(
                 overview.state == SearchOverviewState.failed
-                    ? 'Search failed. Try again.'
-                    : 'Nothing found',
+                    ? S.of(context).searchFailedTryAgain
+                    : S.of(context).nothingFound,
                 style: TextStyle(
                   fontSize: device.isMobile ? 14 : 16,
                   color: Theme.of(
@@ -90,7 +91,7 @@ class SearchResultsSliver extends ConsumerWidget {
       child: SimilarArtistsRow(
         artists: artists,
         device: device,
-        title: tr("Artists you don't track"),
+        title: S.current.artistsYouDontTrack,
         titleFontSize: 18,
         showPlaceholder: true,
       ),
@@ -126,7 +127,7 @@ class SearchResultsSliver extends ConsumerWidget {
               album: soundMix.item,
               showArtist: false,
               showDownloadBadge: false,
-              subtitle: context.tr('{count} songs', {'count': songs.length}),
+              subtitle: S.of(context).songsCount(songs.length),
               coverOverride: CoverMosaic.sized(
                 images: [
                   for (final song in songs.take(4))

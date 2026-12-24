@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/account/server_account.dart';
 import 'package:jplayer/src/presentation/tv/tv_tokens.dart';
 import 'package:jplayer/src/presentation/tv/widgets/widgets.dart';
@@ -35,13 +36,13 @@ class TvProfilesPage extends ConsumerWidget {
               child: pending
                   ? const SizedBox(height: 40)
                   : TvButton(
-                      label: context.tr('Back'),
+                      label: S.of(context).back,
                       icon: Icons.arrow_back,
                       onSelect: () => context.go('/'),
                     ),
             ),
             const Spacer(),
-            Text(context.tr("Who's listening?"), style: TvTokens.title),
+            Text(S.of(context).whosListening, style: TvTokens.title),
             const SizedBox(height: 40),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -63,7 +64,7 @@ class TvProfilesPage extends ConsumerWidget {
                       ),
                     ),
                   _ProfileTile(
-                    label: context.tr('Add profile'),
+                    label: S.of(context).addProfile,
                     avatar: const _AddAvatar(),
                     autofocus: profiles.isEmpty,
                     onSelect: () => unawaited(addProfile(context)),
@@ -73,7 +74,7 @@ class TvProfilesPage extends ConsumerWidget {
             ),
             const SizedBox(height: 32),
             Text(
-              context.tr('Hold OK on a profile to remove it from this TV.'),
+              S.of(context).tvHoldToRemoveProfile,
               style: TvTokens.caption,
             ),
             const Spacer(),
@@ -168,7 +169,7 @@ class _AddAvatar extends StatelessWidget {
 String? _detail(Profile profile, List<ServerAccount> accounts) {
   final own = accountsOf(profile, accounts);
   if (own.isNotEmpty && own.every((account) => account.needsReauth)) {
-    return tr('Sign in again');
+    return S.current.signInAgain;
   }
   return null;
 }

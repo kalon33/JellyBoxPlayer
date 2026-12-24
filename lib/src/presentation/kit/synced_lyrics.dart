@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
@@ -18,9 +19,11 @@ class SyncedLyrics extends ConsumerWidget {
     this.style = const TextStyle(fontWeight: FontWeight.w500),
     this.activeWeight = FontWeight.w700,
     this.loading = const SizedBox.shrink(),
+    this.blur,
     super.key,
   });
 
+  final LyricsBlur? blur;
   final EdgeInsets padding;
   final Color color;
   final TextStyle style;
@@ -33,7 +36,11 @@ class SyncedLyrics extends ConsumerWidget {
     final song = ref.watch(barSongProvider);
 
     if (song == null) {
-      return _Message('No lyrics for this track', color: color, style: style);
+      return _Message(
+        S.of(context).noLyricsForThisTrack,
+        color: color,
+        style: style,
+      );
     }
 
     return _LyricsBody(
@@ -45,6 +52,7 @@ class SyncedLyrics extends ConsumerWidget {
       style: style,
       activeWeight: activeWeight,
       loading: loading,
+      blur: blur,
     );
   }
 }
@@ -58,9 +66,11 @@ class _LyricsBody extends ConsumerStatefulWidget {
     required this.style,
     required this.activeWeight,
     required this.loading,
+    required this.blur,
     super.key,
   });
 
+  final LyricsBlur? blur;
   final String songId;
   final DeviceType device;
   final EdgeInsets padding;
@@ -200,7 +210,7 @@ class _LyricsBodyState extends ConsumerState<_LyricsBody>
     return lyrics.when(
       loading: () => widget.loading,
       error: (_, _) => _Message(
-        "Couldn't load lyrics",
+        S.of(context).couldNotLoadLyrics,
         color: widget.color,
         style: widget.style,
       ),
@@ -208,7 +218,7 @@ class _LyricsBodyState extends ConsumerState<_LyricsBody>
         final lines = lyrics?.lines ?? const <LyricLine>[];
         if (lines.isEmpty) {
           return _Message(
-            'No lyrics for this track',
+            S.of(context).noLyricsForThisTrack,
             color: widget.color,
             style: widget.style,
           );
@@ -229,7 +239,7 @@ class _LyricsBodyState extends ConsumerState<_LyricsBody>
 
         final isSynced = lyrics!.isSynced;
         final textAlign = _textAlign;
-        final blur = ref.watch(lyricsBlurProvider);
+        final blur = widget.blur ?? ref.watch<LyricsBlur>(lyricsBlurProvider);
         final scale = ref.watch(lyricsTextSizeProvider) / 100;
 
         return ScrollConfiguration(

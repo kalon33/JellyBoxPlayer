@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
 import 'package:jplayer/src/domain/providers/playlist_song_order_provider.dart';
 import 'package:jplayer/src/domain/providers/server_capabilities_provider.dart';
@@ -18,10 +19,10 @@ Map<PlaylistSongSort, String> playlistSortOptions(
   bool ratings = false,
 }) => {
   PlaylistSongSort.playlistOrder: defaultLabel,
-  PlaylistSongSort.title: tr('Title'),
-  PlaylistSongSort.artist: tr('Artist'),
-  PlaylistSongSort.album: tr('Album'),
-  if (ratings) PlaylistSongSort.rating: tr('Rating'),
+  PlaylistSongSort.title: S.current.title,
+  PlaylistSongSort.artist: S.current.artist,
+  PlaylistSongSort.album: S.current.album,
+  if (ratings) PlaylistSongSort.rating: S.current.rating,
 };
 
 class PlaylistControls extends StatefulWidget {
@@ -149,7 +150,7 @@ class _PlaylistControlsState extends State<PlaylistControls>
             iconSize: 20,
             icon: const Icon(JPlayer.mix),
             color: Theme.of(context).colorScheme.onPrimary,
-            tooltip: context.tr('Shuffle play'),
+            tooltip: S.of(context).shufflePlay,
             onPressed: widget.isPlayLoading ? null : widget.onShuffle,
           ),
           ?widget.resume,
@@ -219,7 +220,7 @@ class _PlaylistControlsState extends State<PlaylistControls>
     key: _searchButtonKey,
     icon: const Icon(JPlayer.search),
     color: Theme.of(context).colorScheme.onPrimary,
-    tooltip: context.tr('Search'),
+    tooltip: S.of(context).search,
     onPressed: _openSearch,
   );
 
@@ -280,7 +281,7 @@ class _PlaylistControlsState extends State<PlaylistControls>
         width: 34,
         height: 34,
       ),
-      hintText: context.tr('Search'),
+      hintText: S.of(context).search,
       hintStyle: const TextStyle(fontSize: 14, height: 1.2),
     ),
   );
@@ -290,19 +291,19 @@ class PlaylistSortButton extends ConsumerWidget {
   const PlaylistSortButton({
     required this.order,
     required this.onChanged,
-    this.defaultLabel = 'Playlist order',
+    this.defaultLabel,
     super.key,
   });
 
   final PlaylistSongOrder order;
   final ValueChanged<PlaylistSongOrder> onChanged;
-  final String defaultLabel;
+  final String? defaultLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       SortMenuButton<PlaylistSongSort>(
         options: playlistSortOptions(
-          context.tr(defaultLabel),
+          defaultLabel ?? S.of(context).playlistOrder,
           ratings: ref.watch(ratingsEnabledProvider),
         ),
         selected: order.sort,

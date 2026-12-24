@@ -1,11 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/catalog_provider.dart';
 import 'package:jplayer/src/presentation/pages/artist_page.dart';
+import 'package:jplayer/src/presentation/shell/catalog_pages.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
@@ -21,13 +23,6 @@ class CatalogArtistPage extends ConsumerStatefulWidget {
 }
 
 class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
-  static const Map<CatalogReleaseType, String> _sectionLabels = {
-    CatalogReleaseType.album: 'Albums',
-    CatalogReleaseType.ep: 'EPs',
-    CatalogReleaseType.single: 'Singles',
-    CatalogReleaseType.compilation: 'Compilations',
-  };
-
   final _scrollController = ScrollController();
   final GlobalKey _titleKey = GlobalKey(debugLabel: 'catalog-artist-title');
   late final _titleFade = ScrollTitleFade(
@@ -106,14 +101,8 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
         ),
         ...albums.when(
           data: (list) => [
-            for (final type in CatalogReleaseType.values)
-              ..._section(
-                type,
-                [
-                  for (final album in list)
-                    if (album.releaseType == type) album,
-                ]..sort(newestCatalogAlbumFirst),
-              ),
+            for (final section in catalogReleaseSections(list))
+              ..._section(section.type, section.albums),
           ],
           error: (error, stackTrace) => [
             SliverToBoxAdapter(
@@ -125,7 +114,7 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
                   0,
                 ),
                 child: Text(
-                  context.tr('Could not load albums.'),
+                  S.of(context).couldNotLoadAlbums,
                   style: TextStyle(
                     color: _theme.colorScheme.onPrimary.withValues(alpha: 0.7),
                   ),
@@ -188,8 +177,8 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
         Text(
           [
             if (_artist.fans > 0)
-              context.tr('{count} fans', {'count': _formatFans(_artist.fans)}),
-            context.tr('Not in your library'),
+              S.current.fansCount(formatCatalogFans(_artist.fans)),
+            S.current.notInYourLibrary,
           ].join(' · '),
           style: TextStyle(fontSize: _device.isMobile ? 14 : 16, color: faded),
         ),
@@ -222,7 +211,7 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
     return [
       SliverToBoxAdapter(
         child: SectionHeading(
-          label: context.tr(_sectionLabels[type]!),
+          label: catalogReleaseLabels[type]!,
           fontSize: _device.isMobile ? 20 : 24,
           padding: _headingPadding,
         ),
@@ -258,10 +247,4 @@ class _CatalogArtistPageState extends ConsumerState<CatalogArtistPage> {
 
   void _openAlbum(CatalogAlbum album) =>
       context.open(CatalogAlbumDestination(album));
-}
-
-String _formatFans(int value) {
-  if (value >= 1000000) return '${(value / 1000000).toStringAsFixed(1)}M';
-  if (value >= 1000) return '${(value / 1000).toStringAsFixed(0)}K';
-  return '$value';
 }

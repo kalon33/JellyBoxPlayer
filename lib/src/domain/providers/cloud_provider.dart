@@ -4,7 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:optional_features/jellybox_cloud.dart';
 import 'package:jplayer/src/config/constants.dart';
 import 'package:jplayer/src/core/telemetry/telemetry.dart';
@@ -394,7 +394,7 @@ final remoteQueueProvider = FutureProvider<List<LibraryItem>>((ref) async {
       byId[id] ??
           LibraryItem(
             id: id,
-            name: tr('Unavailable track'),
+            name: S.current.unavailableTrack,
             kind: ItemKind.song,
           ),
   ];

@@ -2,6 +2,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:jplayer/generated/l10n.dart';
+import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/core/platform/tv_mode.dart';
 import 'package:jplayer/src/data/services/artwork_cache.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
@@ -20,21 +22,25 @@ abstract final class TvHomeChannel {
   static Future<void> publishRecentlyAdded(
     List<LibraryItem> albums,
     ImageService images,
+    ArtistDisplay display,
   ) async {
     if (!_enabled) return;
     final latest = albums.take(albumLimit).toList();
-    final signature = latest.map((album) => album.id).join(',');
+    final signature = [
+      display.name,
+      ...latest.map((album) => album.id),
+    ].join(',');
     if (signature == _published) return;
     _published = signature;
     try {
       await _channel.invokeMethod<void>('publishHomeChannel', {
-        'title': tr('Recently added'),
+        'title': S.current.recentlyAdded,
         'albums': [
           for (final album in latest)
             {
               'id': album.id,
               'title': album.name,
-              'artist': album.albumArtist,
+              'artist': album.artistLine(display),
               'cover': await _coverPath(album, images),
             },
         ],

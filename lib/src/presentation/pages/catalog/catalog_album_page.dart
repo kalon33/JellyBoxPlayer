@@ -4,10 +4,11 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/domain/providers/catalog_preview_provider.dart';
 import 'package:jplayer/src/domain/providers/catalog_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/presentation/shell/catalog_pages.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
 import 'package:jplayer/src/presentation/widgets/widgets.dart';
 
@@ -103,7 +104,7 @@ class _CatalogAlbumPageState extends ConsumerState<CatalogAlbumPage> {
           child: Padding(
             padding: EdgeInsets.fromLTRB(edgePadding, 24, edgePadding, 0),
             child: Text(
-              context.tr('Could not load this album.'),
+              S.of(context).couldNotLoadThisAlbum,
               style: TextStyle(
                 color: _theme.colorScheme.onPrimary.withValues(alpha: 0.7),
               ),
@@ -128,15 +129,15 @@ class _CatalogAlbumPageState extends ConsumerState<CatalogAlbumPage> {
     }
 
     final preview = ref.watch(catalogPreviewProvider);
-    final sections = _discSections(tracks);
+    final sections = catalogDiscSections(tracks);
     return [
       for (final section in sections) ...[
         if (sections.length > 1)
           SliverToBoxAdapter(
             child: DiscHeader(
               title: section.disc != null
-                  ? context.tr('Disc {number}', {'number': section.disc})
-                  : context.tr('Other'),
+                  ? S.of(context).discNumber(section.disc!)
+                  : S.of(context).other,
               fontSize: _device.isMobile ? 16 : 18,
               edgePadding: edgePadding,
             ),
@@ -167,19 +168,6 @@ class _CatalogAlbumPageState extends ConsumerState<CatalogAlbumPage> {
           },
         ),
       ],
-    ];
-  }
-
-  static List<({int? disc, List<CatalogTrack> tracks})> _discSections(
-    List<CatalogTrack> tracks,
-  ) {
-    final byDisc = <int?, List<CatalogTrack>>{};
-    for (final track in tracks) {
-      byDisc.putIfAbsent(track.discNumber, () => []).add(track);
-    }
-    return [
-      for (final entry in byDisc.entries)
-        (disc: entry.key, tracks: entry.value),
     ];
   }
 }
@@ -329,10 +317,7 @@ class _AlbumDetails extends StatelessWidget {
           : Text('$year', style: const TextStyle(fontSize: 14, height: 1.2));
     }
     return AlbumDetailsRow(
-      duration: tracks.fold(
-        Duration.zero,
-        (sum, track) => sum + track.duration,
-      ),
+      duration: catalogTracksLength(tracks),
       songCount: tracks.length,
       year: year,
     );
@@ -448,7 +433,7 @@ class _TrackRowState extends State<_TrackRow> {
                     if (playable) ...[
                       if (artist != null) const SizedBox(width: 6),
                       AudioQualityBadge(
-                        label: context.tr('Preview'),
+                        label: S.of(context).preview,
                         fontSize: isTablet ? 11 : 9,
                         textColor: onPrimary.withValues(alpha: 0.7),
                       ),
@@ -482,7 +467,9 @@ class _TrackRowState extends State<_TrackRow> {
         ContextMenuAction(
           entry: ContextMenuEntry.preview,
           icon: Icon(active ? Icons.stop_rounded : Icons.play_arrow_rounded),
-          label: Text(context.tr(active ? 'Stop preview' : 'Preview')),
+          label: Text(
+            active ? S.of(context).stopPreview : S.of(context).preview,
+          ),
           run: () async => onTap(),
         ),
     ];

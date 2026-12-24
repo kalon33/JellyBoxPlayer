@@ -3,6 +3,7 @@ import 'dart:io' show File, Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/enums/close_action.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:path/path.dart' as p;
@@ -118,9 +119,9 @@ class CloseBehavior with WindowListener, TrayListener {
     await trayManager.setContextMenu(
       Menu(
         items: [
-          MenuItem(key: _showKey, label: tr('Show JellyBox')),
+          MenuItem(key: _showKey, label: S.current.showJellybox),
           MenuItem.separator(),
-          MenuItem(key: _quitKey, label: tr('Quit JellyBox')),
+          MenuItem(key: _quitKey, label: S.current.quitJellybox),
         ],
       ),
     );

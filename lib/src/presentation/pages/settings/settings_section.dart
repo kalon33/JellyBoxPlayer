@@ -1,39 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:jplayer/src/core/window/close_behavior.dart';
+import 'package:jplayer/src/presentation/shell/settings/settings_section.dart';
 
-enum SettingsSection {
-  general('General', Icons.settings_outlined),
-  servers('Servers', Icons.dns_outlined),
-  connection('Connection', Icons.wifi),
-  home('Home', Icons.home_outlined),
-  interface('Interface', Icons.tune),
-  player('Player', Icons.play_circle_outline),
-  integrations('Integrations', Icons.extension_outlined),
-  support('Support', Icons.help_outline),
-  about('About', Icons.info_outline);
+export 'package:jplayer/src/presentation/shell/settings/settings_section.dart';
 
-  const SettingsSection(this.title, this.icon);
-
-  final String title;
-  final IconData icon;
-
-  static List<SettingsSection> get visible => values;
-
-  String summary({required bool mobile}) => switch (this) {
-    general =>
-      CloseBehavior.supported
-          ? 'Closing the window, DLNA devices'
-          : 'DLNA devices',
-    servers => 'Accounts and addresses',
-    connection => 'Jellybox Link, streaming quality, cache, downloads',
-    home => 'Rows and pins on the home page',
-    interface => 'Start page, browse lists, colours',
-    player => mobile ? 'Landscape player and lyrics' : 'Studio Mode and lyrics',
-    integrations => 'Scrobbling, artwork, Lidarr, Companion',
-    support => 'Email, app log, Discord, GitHub',
-    about => 'Privacy, changelog, version',
+extension SettingsSectionIcon on SettingsSection {
+  IconData get icon => switch (this) {
+    SettingsSection.general => Icons.settings_outlined,
+    SettingsSection.servers => Icons.dns_outlined,
+    SettingsSection.connection => Icons.wifi,
+    SettingsSection.home => Icons.home_outlined,
+    SettingsSection.interface => Icons.tune,
+    SettingsSection.player => Icons.play_circle_outline,
+    SettingsSection.integrations => Icons.extension_outlined,
+    SettingsSection.support => Icons.help_outline,
+    SettingsSection.about => Icons.info_outline,
   };
-
-  static SettingsSection? byName(String? name) =>
-      name == null ? null : visible.asNameMap()[name];
 }

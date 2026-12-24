@@ -128,6 +128,8 @@ class CarContent {
     if (!_changes.isClosed) _changes.add(null);
   }
 
+  void localeChanged() => _notifyChanged();
+
   Future<List<CarEntry>> recentAlbums({
     int limit = recentAlbumsLimit,
     bool shuffle = true,
@@ -544,7 +546,7 @@ class CarContent {
       title: item.name,
       subtitle: item.kind == ItemKind.song
           ? item.artistLabel
-          : item.albumArtist ?? '',
+          : item.artistLine(_ref.read(artistDisplayProvider)),
       artUri: artUri(item),
     );
   }

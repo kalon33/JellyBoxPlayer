@@ -6,6 +6,7 @@ import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/data/providers/providers.dart';
 import 'package:jplayer/src/domain/providers/favourites_provider.dart';
+import 'package:jplayer/src/domain/providers/library_actions_provider.dart';
 import 'package:jplayer/src/domain/providers/now_playing_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
@@ -23,6 +24,14 @@ class BarProgress {
     this.buffered = Duration.zero,
     this.stopped = false,
   });
+
+  BarProgress.of(PlaybackState state)
+    : this(
+        position: state.position.isNegative ? Duration.zero : state.position,
+        duration: state.totalDuration ?? Duration.zero,
+        buffered: state.cacheProgress,
+        stopped: state.status == PlaybackStatus.stopped,
+      );
 
   final Duration position;
   final Duration duration;
@@ -131,25 +140,17 @@ final barPlayingProvider = Provider<bool>(
         ),
 );
 
-final AutoDisposeProvider<BarProgress>
-barProgressProvider = Provider.autoDispose<BarProgress>((ref) {
-  if (ref.watch(playingElsewhereProvider)) {
-    return BarProgress(
-      position: ref.watch(remotePositionProvider),
-      duration: ref.watch(remoteNowPlayingProvider)?.duration ?? Duration.zero,
-    );
-  }
-  return ref.watch(
-    playbackProvider.select(
-      (state) => BarProgress(
-        position: state.position.isNegative ? Duration.zero : state.position,
-        duration: state.totalDuration ?? Duration.zero,
-        buffered: state.cacheProgress,
-        stopped: state.status == PlaybackStatus.stopped,
-      ),
-    ),
-  );
-});
+final AutoDisposeProvider<BarProgress> barProgressProvider =
+    Provider.autoDispose<BarProgress>((ref) {
+      if (ref.watch(playingElsewhereProvider)) {
+        return BarProgress(
+          position: ref.watch(remotePositionProvider),
+          duration:
+              ref.watch(remoteNowPlayingProvider)?.duration ?? Duration.zero,
+        );
+      }
+      return ref.watch(playbackProvider.select(BarProgress.of));
+    });
 
 final barShuffleProvider = Provider<bool>(
   (ref) => ref.watch(playingElsewhereProvider)
@@ -245,6 +246,9 @@ class BarControls {
     } on Object {
       return false;
     }
+    _ref
+        .read(sessionRatingsProvider.notifier)
+        .update((ratings) => {...ratings, song.id: rating});
     if (_remote) _ref.invalidate(remoteQueueProvider);
     _local.updateSong(
       song.copyWith(userData: song.userData.copyWith(rating: rating)),

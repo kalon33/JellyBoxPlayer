@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/generated/l10n.dart';
+import 'package:jplayer/src/presentation/shell/settings/link_info.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 
 class LinkPrivacySheet extends StatelessWidget {
@@ -10,31 +11,6 @@ class LinkPrivacySheet extends StatelessWidget {
     width: 640,
     builder: (context) => const LinkPrivacySheet(),
   );
-
-  static const List<(String, List<String>)> _sections = [
-    (
-      'Continuity and remote control',
-      [
-        'The playing session is shared between your devices: item ids from your server, the queue position, the play position, playing or paused, shuffle, repeat and volume.',
-        'Item ids mean nothing outside your server. Song titles, artists, covers and audio never go through Link. Each device looks the ids up on your own server.',
-        'Link keeps the latest session so a device that reconnects can pick it up.',
-      ],
-    ),
-    (
-      'Remote access through the relay',
-      [
-        'The connection is encrypted end to end between this app and the JellyBox Relay plugin on your server. The relay forwards encrypted bytes and cannot read requests, logins, song names or audio.',
-        'This is why you need to be on the same network as your server for the first connection: the app and your server exchange encryption keys there, and the relay never learns anything about them. Sorry for the inconvenience, but I care a lot about security and privacy.',
-        'The server owner can switch on diagnostics in the plugin to get help with a problem. That shares request counts, status codes, timings and bytes per stream. It never shares content, item ids, user names, tokens or listener IP addresses, and it is off by default.',
-      ],
-    ),
-    (
-      'Artwork lookups',
-      [
-        "fanart.tv artist backgrounds are fetched through Link with the artist's MusicBrainz id only.",
-      ],
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -48,9 +24,9 @@ class LinkPrivacySheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader(context.tr('What Link sees')),
+          ModalFormHeader(S.of(context).whatLinkSees),
           const SizedBox(height: 8),
-          for (final (title, lines) in _sections) ...[
+          for (final (title, lines) in linkPrivacySections) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(
@@ -96,7 +72,7 @@ class LinkPrivacySheet extends StatelessWidget {
             child: TextButton(
               onPressed: () => Navigator.of(context).pop(),
               style: ModalFormActions.buttonStyle(context, primary: true),
-              child: Text(context.tr('Got it')),
+              child: Text(S.of(context).gotIt),
             ),
           ),
         ],

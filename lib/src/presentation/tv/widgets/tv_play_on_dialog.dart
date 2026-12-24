@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/playback/output_controller.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/presentation/shell/play_on.dart';
@@ -54,17 +55,21 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
 
   String _subtitle(ConductorDevice device, CloudState cloud) {
     if (cloud.handingOffTo == device.id) {
-      return context.tr(device.isOnline ? 'Connecting…' : 'Waking up…');
+      return device.isOnline
+          ? S.of(context).connecting
+          : S.of(context).wakingUp;
     }
-    if (_failed == device.id)
-      return cloud.error ?? context.tr('Could not take over');
+    if (_failed == device.id) {
+      return cloud.error ?? S.of(context).couldNotTakeOver;
+    }
     if (device.isRenderer && !ref.watch(remoteSessionOursProvider)) {
-      return context.tr('Playing on a different server');
+      return S.of(context).playingOnADifferentServer;
     }
-    if (_onAnotherServer(device))
-      return context.tr('Connected to a different server');
-    if (device.isRenderer) return context.tr('Playing');
-    return context.tr(device.isOnline ? 'Your device' : 'Asleep');
+    if (_onAnotherServer(device)) {
+      return S.of(context).connectedToADifferentServer;
+    }
+    if (device.isRenderer) return S.of(context).playing;
+    return device.isOnline ? S.of(context).yourDevice : S.of(context).asleep;
   }
 
   @override
@@ -83,7 +88,7 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.tr('Play on'),
+                S.of(context).playOn,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -92,8 +97,8 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
               const SizedBox(height: 14),
               _DeviceRow(
                 icon: Icons.tv_rounded,
-                title: context.tr('This TV'),
-                subtitle: onThisTv ? context.tr('Playing') : null,
+                title: S.of(context).thisTv,
+                subtitle: onThisTv ? S.of(context).playing : null,
                 selected: onThisTv,
                 autofocus: onThisTv,
                 onSelect: onThisTv ? null : _playHere,
@@ -101,8 +106,8 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
               if (ref.watch(cloudAvailableProvider) && cloud.account == null)
                 _DeviceRow(
                   icon: Icons.cloud_off_outlined,
-                  title: context.tr('Jellybox Link not connected'),
-                  subtitle: context.tr('Connect to play on your other devices'),
+                  title: S.of(context).jellyboxLinkNotConnected,
+                  subtitle: S.of(context).connectToPlayOnOtherDevices,
                   onSelect: () => unawaited(_connect()),
                 ),
               for (final device in cloud.targets)
@@ -124,9 +129,7 @@ class _TvPlayOnDialogState extends ConsumerState<TvPlayOnDialog> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
                   child: Text(
-                    context.tr(
-                      'No other devices are signed in to Jellybox Link.',
-                    ),
+                    S.of(context).noOtherDevicesOnJellyboxLink,
                     style: TvTokens.caption,
                   ),
                 ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/playback/playback_target.dart';
 import 'package:jplayer/src/domain/playback/playback_target_provider.dart';
 import 'package:jplayer/src/domain/providers/active_output_provider.dart';
@@ -121,7 +122,7 @@ class _PlaybackTargetButtonState extends ConsumerState<PlaybackTargetButton> {
     VoidCallback open,
   ) => Semantics(
     button: true,
-    label: context.tr('Playing on {name}. Choose a device', {'name': name}),
+    label: S.of(context).playingOnChooseDevice(name),
     child: InkWell(
       mouseCursor: WidgetStateMouseCursor.clickable,
       onTap: open,
@@ -163,8 +164,8 @@ class _PlaybackTargetButtonState extends ConsumerState<PlaybackTargetButton> {
     children: [
       HoverIconButton(
         tooltip: casting
-            ? context.tr('Playing on {name}', {'name': target.name})
-            : context.tr('Play on a device'),
+            ? S.of(context).playingOn(target.name)
+            : S.of(context).playOnADevice,
         style: box == null
             ? null
             : ButtonStyle(
@@ -225,7 +226,7 @@ class _BetaBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(4 * scale),
       ),
       child: Text(
-        'BETA',
+        S.of(context).betaBadge,
         textAlign: TextAlign.center,
         strutStyle: StrutStyle(
           fontSize: fontSize,
@@ -297,7 +298,7 @@ class PlaybackTargetMenu extends ConsumerWidget {
             padding: const EdgeInsets.only(left: 16, top: 8, right: 8),
             child: Row(
               children: [
-                Text(context.tr('Play on'), style: theme.textTheme.titleSmall),
+                Text(S.of(context).playOn, style: theme.textTheme.titleSmall),
                 const Spacer(),
                 if (model.scanning)
                   const Padding(
@@ -309,15 +310,13 @@ class PlaybackTargetMenu extends ConsumerWidget {
                   )
                 else
                   IconButton(
-                    tooltip: context.tr('Scan again'),
+                    tooltip: S.of(context).scanAgain,
                     iconSize: 18,
                     icon: const Icon(Icons.refresh),
                     onPressed: model.onRescan,
                   ),
                 IconButton(
-                  tooltip: context.tr(
-                    'Share this device list with the developer',
-                  ),
+                  tooltip: S.of(context).shareDeviceListWithDeveloper,
                   iconSize: 18,
                   icon: const Icon(Icons.upload),
                   onPressed: model.onShare,
@@ -467,17 +466,17 @@ class _TargetTile extends StatelessWidget {
 }
 
 class _TileAction extends StatelessWidget {
-  const _TileAction.join({required this.onPressed})
+  _TileAction.join({required this.onPressed})
     : icon = Icons.add_circle_outline_rounded,
-      tooltip = 'Join group'; // translated when shown
+      tooltip = S.current.joinGroup;
 
-  const _TileAction.leave({required this.onPressed})
+  _TileAction.leave({required this.onPressed})
     : icon = Icons.remove_circle_outline_rounded,
-      tooltip = 'Leave group';
+      tooltip = S.current.leaveGroup;
 
-  const _TileAction.forget({required this.onPressed})
+  _TileAction.forget({required this.onPressed})
     : icon = Icons.delete_outline_rounded,
-      tooltip = 'Remove device';
+      tooltip = S.current.removeDevice;
 
   final IconData icon;
   final String tooltip;
@@ -538,7 +537,7 @@ class _SpeakerVolumeSlider extends StatelessWidget {
         padding: const EdgeInsets.only(left: 20, right: 16, bottom: 2),
         child: Row(
           children: [
-            Icon(volume.icon, size: 16, color: tint),
+            Icon(Icons.volume_down_rounded, size: 16, color: tint),
             Expanded(
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
@@ -641,17 +640,17 @@ class _ShareDevicesDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog.adaptive(
-    title: const Text(shareDevicesTitle),
-    content: Text(shareDevicesMessage(count)),
+    title: Text(S.of(context).shareWhatJellyboxFound),
+    content: Text(S.of(context).shareDevicesDialogBody(count)),
     actions: [
       AdaptiveDialogAction(
         onPressed: () => Navigator.pop(context, false),
-        child: Text(context.tr('Not now')),
+        child: Text(S.of(context).notNow),
       ),
       AdaptiveDialogAction(
         onPressed: () => Navigator.pop(context, true),
         isDefaultAction: true,
-        child: Text(context.tr('Share')),
+        child: Text(S.of(context).share),
       ),
     ],
   );

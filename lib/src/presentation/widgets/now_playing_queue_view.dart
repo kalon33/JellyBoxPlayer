@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/presentation/shell/queue_data.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
@@ -193,7 +194,7 @@ class _InfinitePlayDivider extends StatelessWidget {
                   Icon(Icons.all_inclusive, size: 14, color: color),
                   const SizedBox(width: 6),
                   Text(
-                    context.tr('Infinite playback'),
+                    S.of(context).infinitePlayback,
                     style: TextStyle(
                       fontSize: 12,
                       color: color,
@@ -270,7 +271,7 @@ class _QueueRowState extends ConsumerState<_QueueRow> {
     ContextMenuAction(
       entry: ContextMenuEntry.removeFromQueue,
       icon: const Icon(Icons.remove_circle_outline),
-      label: Text(context.tr('Remove from queue')),
+      label: Text(S.of(context).removeFromQueue),
       run: widget.onRemove,
     ),
     ...contextMenuActions(

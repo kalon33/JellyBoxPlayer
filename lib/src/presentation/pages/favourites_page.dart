@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/presentation/shell/favourites_overview.dart';
@@ -57,7 +58,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
             const PageBackButton(),
             const SizedBox(width: 12),
             Text(
-              context.tr('Favourites'),
+              S.of(context).favourites,
               style: TextStyle(
                 fontSize: _device.isMobile ? 22 : 26,
                 fontWeight: FontWeight.w600,
@@ -76,10 +77,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
         if (favourites.state == FavouritesState.offline)
           SliverToBoxAdapter(
             child: OfflineNotice(
-              message: context.tr(
-                "You're offline. Your favourites will be back "
-                'once the server is reachable.',
-              ),
+              message: S.of(context).offlineFavouritesNotice,
               showDownloadsLink: true,
             ),
           )
@@ -93,7 +91,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
-                  context.tr("You haven't favourited anything yet."),
+                  S.of(context).noFavouritesYet,
                   style: TextStyle(
                     fontSize: _device.isMobile ? 14 : 16,
                     color: _theme.colorScheme.onPrimary.withValues(alpha: 0.6),
@@ -107,7 +105,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
           ..._cardsSection(ItemList.artists, artists),
           ..._cardsSection(ItemList.playlists, playlists),
           if (songs.isNotEmpty) ...[
-            _sectionHeader(context.tr('Songs')),
+            _sectionHeader(S.of(context).songs),
             SongListSliver(
               songs: songs,
               onItemUpdated: (_) => favourites.onSongUpdated(),
@@ -120,9 +118,7 @@ class _FavouritesPageState extends ConsumerState<FavouritesPage> {
                     onPressed: () =>
                         context.open(const FavouriteSongsDestination()),
                     child: Text(
-                      context.tr('Show all {count} songs', {
-                        'count': favourites.totalSongs,
-                      }),
+                      S.of(context).showAllSongs(favourites.totalSongs),
                     ),
                   ),
                 ),

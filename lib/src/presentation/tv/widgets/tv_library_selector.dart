@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
@@ -68,7 +69,7 @@ class TvLibrarySelector extends ConsumerWidget {
               TvLibraryAvatar(library: library, size: 28),
               const SizedBox(width: 10),
               Text(
-                library?.name ?? context.tr('Library'),
+                library?.name ?? S.of(context).library,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -104,7 +105,7 @@ class _LibraryDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                context.tr('Library'),
+                S.of(context).library,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,

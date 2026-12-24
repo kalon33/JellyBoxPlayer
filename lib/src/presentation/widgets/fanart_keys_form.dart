@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/fanart/fanart_client.dart';
 import 'package:jplayer/src/domain/providers/fanart_provider.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
@@ -71,15 +72,10 @@ class _FanartKeysFormState extends ConsumerState<FanartKeysForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader(context.tr('Your fanart.tv keys')),
+          ModalFormHeader(S.of(context).yourFanartKeys),
           const SizedBox(height: 8),
           Text(
-            context.tr(
-              'Both are optional. With a project key JellyBox talks to '
-              'fanart.tv directly instead of going through Jellybox Link. A '
-              'personal key from your fanart.tv profile shows new images '
-              'sooner. Leave both empty to go back to Jellybox Link.',
-            ),
+            S.of(context).fanartKeysNote,
             style: TextStyle(
               fontSize: 14,
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
@@ -88,8 +84,8 @@ class _FanartKeysFormState extends ConsumerState<FanartKeysForm> {
           const SizedBox(height: 16),
           LabeledTextField(
             controller: _apiKeyController,
-            label: context.tr('Project API key'),
-            placeholder: context.tr('Project API key'),
+            label: S.of(context).projectApiKey,
+            placeholder: S.of(context).projectApiKey,
             autofocus: true,
             obscureText: true,
             textInputAction: TextInputAction.next,
@@ -97,8 +93,8 @@ class _FanartKeysFormState extends ConsumerState<FanartKeysForm> {
           const SizedBox(height: 12),
           LabeledTextField(
             controller: _clientKeyController,
-            label: context.tr('Personal key'),
-            placeholder: context.tr('Personal key'),
+            label: S.of(context).personalKey,
+            placeholder: S.of(context).personalKey,
             obscureText: true,
             textInputAction: TextInputAction.done,
           ),
@@ -122,13 +118,13 @@ class _FanartKeysFormState extends ConsumerState<FanartKeysForm> {
                   ),
                 ),
                 style: ModalFormActions.buttonStyle(context),
-                child: Text(context.tr('Get keys on fanart.tv')),
+                child: Text(S.of(context).getKeysOnFanart),
               ),
             ),
           ),
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: context.tr('Save'),
+            submitLabel: S.of(context).save,
             onSubmit: () => unawaited(_submit()),
             busy: _submitting,
           ),

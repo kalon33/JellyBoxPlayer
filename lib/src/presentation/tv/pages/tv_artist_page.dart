@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
@@ -62,15 +63,11 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
     try {
       result = await ref.read(setPlaybackProvider.notifier).playArtist(_artist);
     } on Object catch (_) {
-      _notify(
-        context.tr('Could not start playing "{name}"', {'name': _artist.name}),
-      );
+      _notify(S.current.couldNotStartPlaying(_artist.name));
       return;
     }
     if (result == SetPlaybackResult.empty) {
-      _notify(
-        context.tr('Nothing to play for "{name}"', {'name': _artist.name}),
-      );
+      _notify(S.current.nothingToPlayFor(_artist.name));
       return;
     }
     if (result == SetPlaybackResult.started && mounted) {
@@ -122,12 +119,10 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
       ),
       title: _artist.name,
       circularCover: true,
-      subtitle: _loading
-          ? null
-          : trn(_albums.length, '{count} album', '{count} albums'),
+      subtitle: _loading ? null : S.of(context).albumsCount(_albums.length),
       actions: [
         TvButton(
-          label: context.tr('Play'),
+          label: S.of(context).play,
           icon: Icons.play_arrow_rounded,
           primary: true,
           autofocus: true,
@@ -135,7 +130,7 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
           onSelect: () => unawaited(_play()),
         ),
         TvButton(
-          label: context.tr(isFavorite ? 'Liked' : 'Like'),
+          label: isFavorite ? S.of(context).liked : S.of(context).like,
           icon: isFavorite ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
           onSelect: () => unawaited(_toggleLike()),
         ),
@@ -145,6 +140,7 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
   }
 
   Widget _body(ImageService images) {
+    final display = ref.watch(artistDisplayProvider);
     if (_loading) {
       return const TvCardGrid.loading(
         itemCount: 8,
@@ -157,10 +153,10 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Text(context.tr('Could not load albums'), style: TvTokens.caption),
+            Text(S.of(context).couldNotLoadAlbums, style: TvTokens.caption),
             const SizedBox(width: 16),
             TvButton(
-              label: context.tr('Retry'),
+              label: S.of(context).retry,
               icon: Icons.refresh,
               onSelect: () {
                 setState(() {
@@ -183,12 +179,12 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
         if (_albums.isEmpty)
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(context.tr('No albums'), style: TvTokens.caption),
+            child: Text(S.of(context).noAlbums, style: TvTokens.caption),
           )
         else ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: Text(context.tr('Albums'), style: TvTokens.sectionTitle),
+            child: Text(S.of(context).albums, style: TvTokens.sectionTitle),
           ),
           TvCardGrid(
             itemCount: _albums.length,
@@ -208,11 +204,11 @@ class _TvArtistPageState extends ConsumerState<TvArtistPage> {
         ],
         if (_appearsOn.isNotEmpty)
           TvShelf(
-            title: context.tr('Appears on'),
+            title: S.of(context).appearsOn,
             items: AsyncData(_appearsOn),
             horizontalPadding: 16,
             imageFor: cover,
-            subtitleFor: (item) => item.albumArtist,
+            subtitleFor: (item) => item.artistLine(display),
             onSelect: _openAlbum,
             onLongSelect: _albumOptions,
           ),

@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/lidarr_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/presentation/shell/lidarr_adding.dart';
 import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';
 import 'package:jplayer/src/presentation/widgets/context_menu.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/lidarr_add_sheet.dart';
-import 'package:optional_features/lidarr.dart';
 import 'package:responsive_builder/responsive_builder.dart';
 
 export 'package:jplayer/src/domain/providers/lidarr_provider.dart'
@@ -21,7 +21,7 @@ List<ContextMenuAction> catalogItemActions(
   ContextMenuAction(
     entry: ContextMenuEntry.addToLidarr,
     icon: const Icon(Icons.library_add_outlined),
-    label: Text(context.tr('Add to Lidarr')),
+    label: Text(S.of(context).addToLidarr),
     run: () => showLidarrAddSheet(context, target),
   ),
 ];
@@ -79,44 +79,18 @@ class AddToLidarrButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(lidarrAddVisibleProvider)) return const SizedBox.shrink();
-    final status = switch (target) {
-      LidarrAlbumTarget(:final album) =>
-        ref
-            .watch(
-              lidarrAlbumStatusProvider((
-                upc: album.upc,
-                artistName: album.artistName,
-              )),
-            )
-            .valueOrNull,
-      LidarrArtistTarget(:final artist) =>
-        ref.watch(lidarrArtistStatusProvider(artist.name)).valueOrNull,
-    };
-    final (label, icon) = switch (status?.state) {
-      null || LidarrEntityState.notAdded => (
-        context.tr('Add to Lidarr'),
-        Icons.library_add_outlined,
-      ),
-      LidarrEntityState.added => (
-        switch (target) {
-          LidarrArtistTarget() => context.tr('Already in Lidarr'),
-          LidarrAlbumTarget() => context.tr('In Lidarr, not monitored'),
-        },
-        Icons.library_add_check,
-      ),
-      LidarrEntityState.monitored => (context.tr('Monitored'), Icons.schedule),
-      LidarrEntityState.downloading => (
-        context.tr('Adding {percent}%', {
-          'percent': ((status?.progress ?? 0) * 100).round(),
-        }),
-        Icons.hourglass_top,
-      ),
-      LidarrEntityState.downloaded => (context.tr('Added'), Icons.check),
+    final status = watchLidarrStatus(ref, target);
+    final label = lidarrButtonLabel(target, status);
+    final icon = switch (status?.state) {
+      null || LidarrEntityState.notAdded => Icons.library_add_outlined,
+      LidarrEntityState.added => Icons.library_add_check,
+      LidarrEntityState.monitored => Icons.schedule,
+      LidarrEntityState.downloading => Icons.hourglass_top,
+      LidarrEntityState.downloaded => Icons.check,
     };
     final color = Theme.of(context).colorScheme.onPrimary;
-    final albumId = status?.albumId;
-    final canSearch =
-        status?.state == LidarrEntityState.monitored && albumId != null;
+    final albumId = lidarrSearchableAlbumId(status);
+    final canSearch = albumId != null;
     ButtonStyle style({BorderRadius? radius}) => OutlinedButton.styleFrom(
       visualDensity: VisualDensity.compact,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -157,7 +131,7 @@ class AddToLidarrButton extends ConsumerWidget {
                   ),
                 ),
             child: Tooltip(
-              message: context.tr('Search again'),
+              message: S.of(context).searchAgain,
               child: const Icon(Icons.refresh, size: 16),
             ),
           ),
@@ -175,18 +149,22 @@ class AddToLidarrButton extends ConsumerWidget {
       LidarrAlbumTarget(:final album) => album.title,
       LidarrArtistTarget(:final artist) => artist.name,
     };
+    final question = S
+        .of(context)
+        .askLidarrSearchAgain('\u0000')
+        .split('\u0000');
     final confirmed = await showAppDialog<bool>(
       context,
       builder: (context) => AlertDialog.adaptive(
         title: Text.rich(
           TextSpan(
-            text: context.tr('Ask Lidarr to search for '),
+            text: question.first,
             children: [
               TextSpan(
                 text: '"$title"',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              TextSpan(text: context.tr(' again?')),
+              TextSpan(text: question.last),
             ],
           ),
           textAlign: TextAlign.center,
@@ -194,38 +172,18 @@ class AddToLidarrButton extends ConsumerWidget {
         actions: [
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.tr('Cancel')),
+            child: Text(S.of(context).cancel),
           ),
           AdaptiveDialogAction(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.tr('Search')),
+            child: Text(S.of(context).search),
           ),
         ],
       ),
     );
     if (confirmed != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ref.read(lidarrAdderProvider).searchAlbum(albumId);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            context.tr('Lidarr is searching for "{title}"', {'title': title}),
-          ),
-        ),
-      );
-    } on Object catch (error) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            error is LidarrException
-                ? error.message
-                : context.tr('Lidarr request failed: {error}', {
-                    'error': error,
-                  }),
-          ),
-        ),
-      );
-    }
+    final message = await searchLidarrAgain(ref, albumId, title);
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }

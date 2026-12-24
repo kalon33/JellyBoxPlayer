@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
 import 'package:jplayer/src/domain/models/models.dart';
@@ -146,14 +147,14 @@ class ReleaseCardStrip extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            tr('Could not load this section.'),
+            S.current.couldNotLoadSection,
             style: TextStyle(
               color: theme.colorScheme.onPrimary.withValues(alpha: 0.7),
             ),
           ),
         ),
         if (showRetry && onRetry != null)
-          TextButton(onPressed: onRetry, child: Text(tr('Retry'))),
+          TextButton(onPressed: onRetry, child: Text(S.current.retry)),
       ],
     ),
   );
@@ -337,8 +338,10 @@ class ReleaseCardFace extends ConsumerWidget {
   final double subtitleSize;
   final Widget? coverOverlay;
 
-  String _subtitle(BuildContext context) =>
-      [?item.albumArtist, ?_releaseLabel(context)].join(' · ');
+  String _subtitle(BuildContext context, WidgetRef ref) => [
+    item.artistLine(ref.watch(artistDisplayProvider)),
+    ?_releaseLabel(context),
+  ].where((part) => part.isNotEmpty).join(' · ');
 
   String? _releaseLabel(BuildContext context) {
     final date = item.originalReleaseDate;
@@ -363,7 +366,7 @@ class ReleaseCardFace extends ConsumerWidget {
     final scheme = tinted
         ? ref.watch(itemCoverSchemeProvider(item)).valueOrNull
         : null;
-    final subtitle = _subtitle(context);
+    final subtitle = _subtitle(context, ref);
 
     return DecoratedBox(
       decoration: BoxDecoration(

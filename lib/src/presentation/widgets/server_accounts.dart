@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/data/backend/server_type.dart';
 import 'package:jplayer/src/domain/models/account/server_account.dart';
@@ -70,7 +71,7 @@ class ServerAccountList extends ConsumerWidget {
               ),
             ),
             icon: const Icon(Icons.add),
-            label: Text(context.tr('Add server')),
+            label: Text(S.of(context).addServer),
           ),
       ],
     );
@@ -102,36 +103,31 @@ Future<void> confirmRemoveAccount(
       .removalPreview(account);
   if (!context.mounted) return;
   final name = shared && account.userName != null
-      ? context.tr('{user} on {server}', {
-          'user': account.userName,
-          'server': account.displayName,
-        })
+      ? S.of(context).userOnServer(account.userName!, account.displayName)
       : account.displayName;
   final downloads = summary.songs == 0
       ? ''
-      : ' ${trn(summary.songs, 'Its {count} downloaded song ({size}) will be deleted from this '
-            'device.', 'Its {count} downloaded songs ({size}) will be deleted from this '
-            'device.').replaceAll('{size}', QueueCachePage.formatBytes(summary.bytes))}';
+      : ' ${S.of(context).downloadsDeletedNote(summary.songs, QueueCachePage.formatBytes(summary.bytes))}';
   final confirmed = await showAdaptiveDialog<bool>(
     context: context,
     builder: (context) => AlertDialog.adaptive(
       title: Text(
-        context.tr('Log out of {name}?', {'name': name}),
+        S.of(context).logOutOfName(name),
         textAlign: TextAlign.center,
       ),
       content: Text(
-        '${context.tr('You will be signed out of this server.')}$downloads',
+        '${S.of(context).signedOutOfThisServer}$downloads',
         textAlign: TextAlign.center,
       ),
       actions: [
         AdaptiveDialogAction(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(context.tr('Cancel')),
+          child: Text(S.of(context).cancel),
         ),
         AdaptiveDialogAction(
           onPressed: () => Navigator.of(context).pop(true),
           isDestructiveAction: true,
-          child: Text(context.tr('Log out')),
+          child: Text(S.of(context).logOut),
         ),
       ],
     ),
@@ -181,7 +177,7 @@ class _AccountRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    account.needsReauth ? context.tr('Sign in again') : details,
+                    account.needsReauth ? S.of(context).signInAgain : details,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -198,7 +194,7 @@ class _AccountRow extends StatelessWidget {
             if (onRemove case final remove?)
               IconButton(
                 onPressed: remove,
-                tooltip: context.tr('Log out of this server'),
+                tooltip: S.of(context).logOutOfThisServer,
                 visualDensity: VisualDensity.compact,
                 iconSize: 18,
                 icon: Icon(Icons.logout, color: muted),

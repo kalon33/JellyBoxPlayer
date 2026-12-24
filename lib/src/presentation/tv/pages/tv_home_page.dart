@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/platform/tv_home_channel.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/playlist_covers_provider.dart';
@@ -29,19 +30,24 @@ class _TvHomePageState extends ConsumerState<TvHomePage> {
   @override
   void initState() {
     super.initState();
-    ref.listenManual<AsyncValue<List<LibraryItem>>>(
-      recentlyAddedAlbumsProvider,
-      (_, albums) {
-        final list = albums.valueOrNull;
-        if (list == null) return;
-        unawaited(
-          TvHomeChannel.publishRecentlyAdded(
-            list,
-            ref.read(imageServiceProvider),
-          ),
-        );
-      },
-      fireImmediately: true,
+    ref
+      ..listenManual(
+        recentlyAddedAlbumsProvider,
+        (_, _) => _publishHomeChannel(),
+        fireImmediately: true,
+      )
+      ..listenManual(artistDisplayProvider, (_, _) => _publishHomeChannel());
+  }
+
+  void _publishHomeChannel() {
+    final albums = ref.read(recentlyAddedAlbumsProvider).valueOrNull;
+    if (albums == null) return;
+    unawaited(
+      TvHomeChannel.publishRecentlyAdded(
+        albums,
+        ref.read(imageServiceProvider),
+        ref.read(artistDisplayProvider),
+      ),
     );
   }
 
@@ -77,6 +83,7 @@ class _TvHomePageState extends ConsumerState<TvHomePage> {
       HomeSectionId.recentReleases ||
       HomeSectionId.madeForYou ||
       HomeSectionId.favourites ||
+      HomeSectionId.moods ||
       HomeSectionId.frequentlyPlayed => false,
     };
     Future<void> likeResumed(LibraryItem item) async {
@@ -115,6 +122,7 @@ class _TvHomePageState extends ConsumerState<TvHomePage> {
         );
 
   Widget _shelf(HomeSection section) {
+    final display = ref.watch(artistDisplayProvider);
     if (section.id == HomeSectionId.recentReleases) {
       return TvReleaseShelf(
         title: section.title,
@@ -126,12 +134,13 @@ class _TvHomePageState extends ConsumerState<TvHomePage> {
     }
     final hasArtist =
         section.id != HomeSectionId.madeForYou &&
-        section.id != HomeSectionId.playlists;
+        section.id != HomeSectionId.playlists &&
+        section.id != HomeSectionId.moods;
     return TvShelf(
       title: section.title,
       items: _items(section),
       imageFor: _image,
-      subtitleFor: hasArtist ? (item) => item.albumArtist : null,
+      subtitleFor: hasArtist ? (item) => item.artistLine(display) : null,
       coverFor: !section.usesMixCover
           ? null
           : section.id == HomeSectionId.madeForYou
@@ -147,8 +156,8 @@ class _TvHomePageState extends ConsumerState<TvHomePage> {
       onLongSelect: _onLongSelect(section),
       onRetry: section.onRetry,
       emptyLabel: section.id == HomeSectionId.favourites
-          ? 'Like albums and playlists to see them here'
-          : 'Nothing here yet',
+          ? S.of(context).tvFavouritesEmpty
+          : S.of(context).nothingHereYetShort,
     );
   }
 
@@ -208,10 +217,7 @@ class _TvHomePageState extends ConsumerState<TvHomePage> {
                 horizontal: TvTokens.pagePaddingH,
               ),
               child: OfflineNotice(
-                message: context.tr(
-                  "You're offline. Your library will be back "
-                  'once the server is reachable.',
-                ),
+                message: S.of(context).offlineLibraryNotice,
               ),
             )
           else

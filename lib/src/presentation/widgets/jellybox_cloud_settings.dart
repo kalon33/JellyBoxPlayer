@@ -2,20 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:jplayer/src/config/constants.dart';
-import 'package:jplayer/src/data/backend/server_type.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/settings/settings_controls.dart';
+import 'package:jplayer/src/presentation/shell/settings/link_info.dart';
+import 'package:jplayer/src/presentation/shell/settings/setting_entry.dart';
 import 'package:jplayer/src/presentation/widgets/continuity_intro.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/jellybox_cloud_connect_form.dart';
 import 'package:jplayer/src/presentation/widgets/link_device_form.dart';
 import 'package:jplayer/src/presentation/widgets/link_privacy_sheet.dart';
 import 'package:jplayer/src/providers/connectivity_provider.dart';
-import 'package:jplayer/src/providers/current_server_type_provider.dart';
-import 'package:jplayer/src/providers/server_addresses_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Future<void> connectJellyboxCloud(BuildContext context) async {
@@ -37,13 +36,13 @@ class JellyboxCloudSettings extends ConsumerWidget {
   );
 
   void _resync(BuildContext context, WidgetRef ref) {
-    unawaited(ref.read(cloudProvider.notifier).track(const {'k': 'resync'}));
+    unawaited(
+      ref.read(cloudProvider.notifier).track({
+        'k': S.current.resync.toLowerCase(),
+      }),
+    );
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          context.tr('Syncing everything again. This can take a minute.'),
-        ),
-      ),
+      SnackBar(content: Text(S.of(context).syncingEverythingAgain)),
     );
   }
 
@@ -60,8 +59,8 @@ class JellyboxCloudSettings extends ConsumerWidget {
           icon: Icon(account == null ? Icons.cloud_outlined : Icons.cloud_done),
           label: Text(
             account == null
-                ? context.tr('Connect')
-                : context.tr('Connected as {email}', {'email': account.email}),
+                ? S.of(context).connect
+                : S.of(context).connectedAs(account.email),
           ),
         ),
         if (account != null)
@@ -74,28 +73,26 @@ class JellyboxCloudSettings extends ConsumerWidget {
             ),
             style: _buttonStyle,
             icon: const Icon(Icons.tv_outlined),
-            label: Text(context.tr('Link a TV')),
+            label: Text(S.of(context).linkATv),
           ),
         if (account != null)
-          const SettingCheckbox(
+          SettingCheckbox(
             setting: AppSetting.linkSync,
-            label:
-                'Sync listening history, resume points, pins and '
-                'browsing settings with my other devices',
+            label: S.of(context).linkSyncSetting,
           ),
         if (account != null && ref.watch(settingProvider(AppSetting.linkSync)))
           TextButton.icon(
             onPressed: () => _resync(context, ref),
             style: _buttonStyle,
             icon: const Icon(Icons.sync),
-            label: Text(context.tr('Sync everything again')),
+            label: Text(S.of(context).syncEverythingAgain),
           ),
         const _ServerConnectionRow(),
         TextButton.icon(
           onPressed: () => unawaited(LinkPrivacySheet.show(context)),
           style: _buttonStyle,
           icon: const Icon(Icons.privacy_tip_outlined),
-          label: Text(context.tr('What Link sees')),
+          label: Text(S.of(context).whatLinkSees),
         ),
       ],
     );
@@ -107,34 +104,16 @@ class _ServerConnectionRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final connection = ref.watch(serverConnectionProvider);
-    final addresses = ref.watch(serverAddressesProvider);
-    final hasTunnel = addresses?.relay != null;
-    final tunnelUp = ref.watch(relayReachableProvider);
-    final notSetUp =
-        !hasTunnel &&
-        addresses?.relayDenied == null &&
-        ref.watch(currentServerTypeProvider) == ServerType.jellyfin;
+    final info = serverConnectionInfo(watchOf(ref));
     final muted = Theme.of(
       context,
     ).colorScheme.onPrimary.withValues(alpha: 0.5);
-
-    final (icon, label) = switch (connection) {
-      ServerConnection.direct => (Icons.lan_outlined, context.tr('Direct')),
-      ServerConnection.remote => (
-        Icons.public_outlined,
-        context.tr('Remote address'),
-      ),
-      ServerConnection.tunnel => (
-        Icons.vpn_lock_outlined,
-        context.tr('Tunnel'),
-      ),
-      ServerConnection.offline => (
-        Icons.cloud_off_outlined,
-        context.tr('Offline'),
-      ),
+    final icon = switch (info.connection) {
+      ServerConnection.direct => Icons.lan_outlined,
+      ServerConnection.remote => Icons.public_outlined,
+      ServerConnection.tunnel => Icons.vpn_lock_outlined,
+      ServerConnection.offline => Icons.cloud_off_outlined,
     };
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Column(
@@ -144,52 +123,29 @@ class _ServerConnectionRow extends ConsumerWidget {
             spacing: 8,
             children: [
               Icon(icon, size: 18),
-              Text(context.tr('Connection: {label}', {'label': label})),
+              Text(S.current.connectionStatus(info.label)),
             ],
           ),
           Padding(
             padding: const EdgeInsets.only(left: 26, top: 2),
-            child: Text(switch ((hasTunnel, tunnelUp)) {
-              (false, _) => switch (addresses?.relayDenied) {
-                'plan_full' => context.tr(
-                  "This server's Jellybox Cloud plan has no free seat for "
-                  'your user. Ask the owner to make room.',
-                ),
-                'no_password' => context.tr(
-                  'Remote access needs a password on your Jellyfin user.',
-                ),
-                'not_assigned' => context.tr(
-                  'Your Jellyfin user has no remote access seat. Ask the '
-                  "server's owner to give you one.",
-                ),
-                _ => context.tr(
-                  'No remote access address for this server yet.',
-                ),
-              },
-              (true, false) => context.tr(
-                "Remote access isn't working right now. The server "
-                'may be off, or remote access was turned off for '
-                "you. The server's owner can see why in Jellyfin "
-                'under Dashboard → Plugins → JellyBox Remote Access.',
-              ),
-              _ => context.tr(
-                'Remote access is set up and the tunnel is ready.',
-              ),
-            }, style: TextStyle(fontSize: 12, height: 1.3, color: muted)),
+            child: Text(
+              info.detail,
+              style: TextStyle(fontSize: 12, height: 1.3, color: muted),
+            ),
           ),
-          if (notSetUp)
+          if (info.setupPlugin case final setupPlugin?)
             Padding(
               padding: const EdgeInsets.only(left: 26, top: 4),
               child: InkWell(
                 mouseCursor: WidgetStateMouseCursor.clickable,
                 onTap: () => unawaited(
                   launchUrl(
-                    Uri.parse(jellyfinRelayPluginUrl),
+                    setupPlugin,
                     mode: LaunchMode.externalApplication,
                   ),
                 ),
                 child: Text(
-                  context.tr('Set up the JellyBox Relay plugin'),
+                  S.of(context).setUpRelayPlugin,
                   style: TextStyle(
                     fontSize: 12,
                     height: 1.3,

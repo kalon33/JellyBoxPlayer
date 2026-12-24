@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/http/user_agent.dart';
 import 'package:jplayer/src/core/telemetry/telemetry.dart';
 import 'package:jplayer/src/data/providers/providers.dart';
@@ -97,10 +98,8 @@ class LidarrAccountNotifier extends StateNotifier<LidarrAccount> {
   Future<bool> connect(String url, String apiKey) async {
     final base = LidarrClient.normalizeBaseUrl(url);
     final key = apiKey.trim();
-    if (base.isEmpty) {
-      return _fail(tr('Enter the address of your Lidarr server'));
-    }
-    if (key.isEmpty) return _fail(tr('Enter the Lidarr API key'));
+    if (base.isEmpty) return _fail(S.current.enterLidarrAddress);
+    if (key.isEmpty) return _fail(S.current.enterLidarrApiKey);
 
     final attempt = ++_attempt;
     state = LidarrAccount(status: LidarrStatus.connecting, url: base);
@@ -111,7 +110,7 @@ class LidarrAccountNotifier extends StateNotifier<LidarrAccount> {
       return _fail(error.message, url: base);
     } on Object catch (error) {
       return _fail(
-        tr('Could not reach Lidarr: {message}', {'message': error}),
+        S.current.couldNotReachService('Lidarr', '$error'),
         url: base,
       );
     }
@@ -390,7 +389,7 @@ class LidarrAdder {
 
   LidarrClient get _client {
     final client = _ref.read(lidarrClientProvider);
-    if (client == null) throw const LidarrException('Lidarr is not connected');
+    if (client == null) throw LidarrException(S.current.lidarrNotConnected);
     return client;
   }
 

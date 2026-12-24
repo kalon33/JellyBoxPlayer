@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/companion_import_provider.dart';
 import 'package:jplayer/src/domain/providers/companion_provider.dart';
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/src/presentation/shell/companion_import.dart';
+import 'package:jplayer/src/presentation/shell/settings/companion_address.dart';
 import 'package:jplayer/src/presentation/widgets/companion_import_panel.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
 import 'package:jplayer/src/presentation/widgets/hover_icon_button.dart';
@@ -36,11 +38,8 @@ class CompanionSettings extends ConsumerWidget {
             padding: const EdgeInsets.only(left: 12, bottom: 4),
             child: Text(
               state.name.isEmpty
-                  ? context.tr('Paired with {url}', {'url': state.url})
-                  : context.tr('Paired with {name} ({url})', {
-                      'name': state.name,
-                      'url': state.url,
-                    }),
+                  ? S.of(context).pairedWith(state.url)
+                  : S.of(context).pairedWithNamed(state.name, state.url),
               style: TextStyle(color: muted),
             ),
           ),
@@ -57,7 +56,9 @@ class CompanionSettings extends ConsumerWidget {
                 style: buttonStyle,
                 icon: const Icon(Icons.upload_file),
                 label: Text(
-                  context.tr(companionUsesDrop ? 'Import' : 'Send music…'),
+                  companionUsesDrop
+                      ? S.of(context).import
+                      : S.of(context).sendMusic,
                 ),
               ),
               if (!companionUsesDrop)
@@ -65,18 +66,18 @@ class CompanionSettings extends ConsumerWidget {
                   onPressed: () => unawaited(showCompanionImport(context)),
                   style: buttonStyle,
                   icon: const Icon(Icons.list_alt),
-                  label: Text(context.tr('Imports')),
+                  label: Text(S.of(context).imports),
                 ),
               TextButton.icon(
                 onPressed: () => unawaited(openCompanionPage(state.url)),
                 style: buttonStyle,
                 icon: const Icon(Icons.open_in_new),
-                label: Text(context.tr('Open companion page')),
+                label: Text(S.of(context).openCompanionPage),
               ),
               TextButton(
                 onPressed: () => unawaited(notifier.unpair()),
                 style: buttonStyle,
-                child: Text(context.tr('Unpair')),
+                child: Text(S.of(context).unpair),
               ),
             ],
           ),
@@ -102,11 +103,9 @@ class CompanionSettings extends ConsumerWidget {
             style: buttonStyle,
             icon: const Icon(Icons.link),
             label: Text(
-              context.tr(
-                state.status == CompanionStatus.checking
-                    ? 'Connecting…'
-                    : 'Pair with the companion',
-              ),
+              state.status == CompanionStatus.checking
+                  ? S.of(context).connecting
+                  : S.of(context).pairWithCompanion,
             ),
           ),
         ],
@@ -136,13 +135,7 @@ class CompanionIntro extends StatelessWidget {
         TextSpan(
           style: style,
           children: [
-            TextSpan(
-              text: context.tr(
-                'JellyBox companion is a plugin that allows you to upload '
-                'music to your server directly through the app by drag & '
-                'dropping it. Also splits cue images into separate files. ',
-              ),
-            ),
+            TextSpan(text: '${S.of(context).companionIntro} '),
             WidgetSpan(
               alignment: PlaceholderAlignment.baseline,
               baseline: TextBaseline.alphabetic,
@@ -153,7 +146,7 @@ class CompanionIntro extends StatelessWidget {
                     launchUrl(repository, mode: LaunchMode.externalApplication),
                   ),
                   child: Text(
-                    context.tr('Read more on GitHub'),
+                    S.of(context).readMoreOnGitHub,
                     style: style.copyWith(
                       color: theme.colorScheme.primary,
                       decoration: TextDecoration.underline,
@@ -170,20 +163,15 @@ class CompanionIntro extends StatelessWidget {
   }
 }
 
-Future<void> showCompanionPairForm(BuildContext context) async {
-  final container = ProviderScope.containerOf(context, listen: false);
-  final open = container.read(companionPairDialogOpenProvider.notifier)
-    ..state = true;
-  try {
-    await showFormModal<void>(
+Future<void> showCompanionPairForm(BuildContext context) =>
+    openCompanionPairing(
       context,
-      width: 420,
-      builder: (context) => const CompanionPairForm(),
+      () => showFormModal<void>(
+        context,
+        width: 420,
+        builder: (context) => const CompanionPairForm(),
+      ),
     );
-  } finally {
-    open.state = false;
-  }
-}
 
 Future<bool> showCompanionNotSetUp(BuildContext context) async {
   final setUp = await showFormModal<bool>(
@@ -209,7 +197,7 @@ class _CompanionNotSetUp extends StatelessWidget {
         const ModalFormHeader('JellyBox Companion'),
         const SizedBox(height: 12),
         Text(
-          context.tr('JellyBox Companion integration is not set up.'),
+          S.of(context).companionNotSetUp,
           style: TextStyle(
             color: Theme.of(
               context,
@@ -218,7 +206,7 @@ class _CompanionNotSetUp extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         ModalFormActions(
-          submitLabel: context.tr('Set up'),
+          submitLabel: S.of(context).setUp,
           onSubmit: () => Navigator.of(context).pop(true),
         ),
       ],
@@ -247,9 +235,7 @@ class _PairingCode extends ConsumerWidget {
         spacing: 8,
         children: [
           Text(
-            context.tr(
-              'On the companion page, open Settings > Devices and enter this code:',
-            ),
+            S.of(context).companionPairingCodeNote,
             textAlign: TextAlign.center,
             style: TextStyle(color: muted),
           ),
@@ -283,12 +269,12 @@ class _PairingCode extends ConsumerWidget {
                 ),
                 style: CompanionSettings.buttonStyle,
                 icon: const Icon(Icons.open_in_new),
-                label: Text(context.tr('Approve on companion')),
+                label: Text(S.of(context).approveOnCompanion),
               ),
               TextButton(
                 onPressed: ref.read(companionProvider.notifier).cancelPairing,
                 style: CompanionSettings.buttonStyle,
-                child: Text(context.tr('Cancel')),
+                child: Text(S.of(context).cancel),
               ),
             ],
           ),
@@ -332,7 +318,7 @@ class _CopyCodeButtonState extends State<_CopyCodeButton> {
     final theme = Theme.of(context);
     return HoverIconButton(
       onPressed: () => unawaited(_copy()),
-      tooltip: context.tr(_copied ? 'Copied' : 'Copy code'),
+      tooltip: _copied ? S.of(context).copied : S.of(context).copyCode,
       color: _copied
           ? theme.colorScheme.primary
           : theme.colorScheme.onPrimary.withValues(alpha: 0.6),
@@ -356,45 +342,24 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
   late final _address = TextEditingController(
     text: ref.read(companionProvider).url,
   );
-  Timer? _debounce;
-  var _checkRun = 0;
-  var _checking = false;
-  CompanionCheck? _check;
+  final _checker = CompanionAddressChecker();
   var _tried = false;
 
   @override
   void initState() {
     super.initState();
-    if (_address.text.trim().isNotEmpty) _scheduleCheck(_address.text);
+    _checker.addListener(_checked);
+    if (_address.text.trim().isNotEmpty) _checker.schedule(_address.text);
   }
 
   @override
   void dispose() {
-    _debounce?.cancel();
+    _checker.dispose();
     _address.dispose();
     super.dispose();
   }
 
-  void _scheduleCheck(String text) {
-    _debounce?.cancel();
-    final run = ++_checkRun;
-    if (text.trim().isEmpty) {
-      setState(() {
-        _checking = false;
-        _check = null;
-      });
-      return;
-    }
-    setState(() => _checking = true);
-    _debounce = Timer(const Duration(milliseconds: 400), () async {
-      final result = await checkCompanion(text);
-      if (!mounted || run != _checkRun) return;
-      setState(() {
-        _checking = false;
-        _check = result;
-      });
-    });
-  }
+  void _checked() => setState(() {});
 
   void _pair(String address, {String name = ''}) {
     setState(() => _tried = true);
@@ -411,16 +376,14 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader(context.tr('Pair with the companion')),
+          ModalFormHeader(S.of(context).pairWithCompanion),
           const SizedBox(height: 12),
           if (ref.watch(pendingCompanionDropProvider) != null &&
               state.status != CompanionStatus.paired)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                context.tr(
-                  'Import will start after you link to companion plugin',
-                ),
+                S.of(context).importStartsAfterPairing,
                 style: TextStyle(
                   fontSize: 13,
                   color: Theme.of(context).colorScheme.primary,
@@ -447,11 +410,7 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
           spacing: 10,
           children: [
             Icon(Icons.check_circle, color: theme.colorScheme.primary),
-            Expanded(
-              child: Text(
-                context.tr('Paired with {label}', {'label': state.label}),
-              ),
-            ),
+            Expanded(child: Text(S.of(context).pairedWith(state.label))),
           ],
         ),
         Align(
@@ -459,7 +418,7 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
           child: TextButton(
             onPressed: () => Navigator.of(context).pop(),
             style: ModalFormActions.buttonStyle(context, primary: true),
-            child: Text(context.tr('Done')),
+            child: Text(S.of(context).done),
           ),
         ),
       ],
@@ -474,8 +433,8 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
     final list = search?.found ?? const [];
     final searching = search == null || !search.done;
     final connecting = state.status == CompanionStatus.checking;
-    final check = _check;
-    final reachable = !_checking && check is CompanionReachable;
+    final check = _checker.result;
+    final reachableUrl = _checker.reachableUrl;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -494,7 +453,7 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
                   ? null
                   : () => _pair(c.address, name: c.name),
               style: ModalFormActions.buttonStyle(context, primary: true),
-              child: Text(context.tr('Pair')),
+              child: Text(S.of(context).pair),
             ),
           ),
         if (searching)
@@ -508,7 +467,7 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
                 Text(
-                  context.tr('Looking on your network…'),
+                  S.of(context).lookingOnYourNetwork,
                   style: TextStyle(color: muted),
                 ),
               ],
@@ -518,7 +477,7 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              context.tr('No companion found on your network.'),
+              S.of(context).noCompanionFound,
               style: TextStyle(color: muted),
             ),
           ),
@@ -529,21 +488,21 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
               onPressed: () => ref.invalidate(foundCompanionsProvider),
               style: CompanionSettings.buttonStyle,
               icon: const Icon(Icons.refresh),
-              label: Text(context.tr('Search again')),
+              label: Text(S.of(context).searchAgain),
             ),
           ),
         const SizedBox(height: 12),
         LabeledTextField(
           controller: _address,
-          label: context.tr('Address'),
+          label: S.of(context).address,
           placeholder: 'http://192.168.1.10:4550',
           keyboardType: TextInputType.url,
           textInputAction: TextInputAction.done,
-          onChanged: _scheduleCheck,
+          onChanged: _checker.schedule,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: switch ((_checking, check)) {
+          child: switch ((_checker.checking, check)) {
             (true, _) => Row(
               spacing: 8,
               children: [
@@ -552,7 +511,7 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
                 Text(
-                  context.tr('Checking…'),
+                  S.of(context).checking,
                   style: TextStyle(fontSize: 13, color: muted),
                 ),
               ],
@@ -566,7 +525,7 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
                   color: theme.colorScheme.primary,
                 ),
                 Text(
-                  context.tr('Available to connect'),
+                  S.of(context).availableToConnect,
                   style: const TextStyle(fontSize: 13),
                 ),
               ],
@@ -593,9 +552,9 @@ class _CompanionPairFormState extends ConsumerState<CompanionPairForm> {
             ),
         const SizedBox(height: 16),
         ModalFormActions(
-          submitLabel: context.tr('Pair'),
+          submitLabel: S.of(context).pair,
           busy: connecting,
-          onSubmit: reachable ? () => _pair(check.url) : null,
+          onSubmit: reachableUrl == null ? null : () => _pair(reachableUrl),
         ),
       ],
     );

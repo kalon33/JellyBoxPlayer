@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
@@ -43,13 +44,16 @@ class PlaylistPickerSheet extends ConsumerWidget {
           Row(
             children: [
               Text(
-                context.tr('Add to playlist'),
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                S.of(context).addToPlaylist,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const Spacer(),
               HoverIconButton(
                 icon: const Icon(Icons.close),
-                tooltip: context.tr('Close'),
+                tooltip: S.of(context).close,
                 iconSize: 24,
                 onPressed: () => Navigator.pop(context),
               ),
@@ -61,13 +65,18 @@ class PlaylistPickerSheet extends ConsumerWidget {
             child: DropdownButtonFormField<LibraryItem>(
               onSaved: (value) => Navigator.of(context).pop(value),
               hint: Text(
-                context.tr('Select a playlist'),
+                S.of(context).selectAPlaylist,
                 style: const TextStyle(fontSize: 14),
               ),
               onChanged: (_) {},
               items: data.value?.items
-                  .where((p) => !p.readOnly)
-                  .map((p) => DropdownMenuItem(value: p, child: Text(p.name)))
+                  .where((p) => !p.readOnly && !p.isMood)
+                  .map(
+                    (p) => DropdownMenuItem(
+                      value: p,
+                      child: Text(p.name),
+                    ),
+                  )
                   .toList(),
             ),
           ),
@@ -90,7 +99,7 @@ class PlaylistPickerSheet extends ConsumerWidget {
                       formKey.currentState!.save();
                     }
                   },
-                  child: Text(context.tr('Add to playlist')),
+                  child: Text(S.of(context).addToPlaylist),
                 ),
               ],
             ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/catalog_provider.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -22,7 +23,7 @@ class CatalogSourceBadge extends ConsumerWidget {
     final brand = ref.watch(catalogBrandProvider(source));
     if (brand == null) return const SizedBox.shrink();
     return Tooltip(
-      message: context.tr('From {name}', {'name': brand.name}),
+      message: S.of(context).fromSource(brand.name),
       child: Container(
         width: size,
         height: size,
@@ -62,8 +63,8 @@ class CatalogAttribution extends ConsumerWidget {
         const SizedBox(width: 6),
         Text(
           url == null
-              ? context.tr('From {name}', {'name': brand.name})
-              : context.tr('View on {name}', {'name': brand.name}),
+              ? S.of(context).fromSource(brand.name)
+              : S.of(context).viewOnSource(brand.name),
           style: TextStyle(fontSize: 12, color: color),
         ),
         if (url != null) ...[

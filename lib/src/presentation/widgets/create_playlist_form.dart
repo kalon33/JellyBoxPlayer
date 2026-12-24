@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/library_actions_provider.dart';
 import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/form_modal.dart';
@@ -23,7 +24,9 @@ class CreatePlaylistForm extends ConsumerStatefulWidget {
 }
 
 class _CreatePlaylistFormState extends ConsumerState<CreatePlaylistForm> {
-  final _nameController = TextEditingController(text: tr('My new playlist'));
+  late final _nameController = TextEditingController(
+    text: S.current.myNewPlaylist,
+  );
   var _isPublic = true;
   var _submitting = false;
   String? _error;
@@ -51,7 +54,7 @@ class _CreatePlaylistFormState extends ConsumerState<CreatePlaylistForm> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = context.tr('Could not create the playlist');
+        _error = S.current.couldNotCreatePlaylist;
       });
     }
   }
@@ -66,11 +69,11 @@ class _CreatePlaylistFormState extends ConsumerState<CreatePlaylistForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ModalFormHeader(context.tr('New playlist')),
+          ModalFormHeader(S.of(context).newPlaylist),
           const SizedBox(height: 16),
           LabeledTextField(
             controller: _nameController,
-            placeholder: context.tr('Playlist name'),
+            placeholder: S.of(context).playlistName,
             keyboardType: TextInputType.text,
             textInputAction: TextInputAction.done,
             autofocus: true,
@@ -88,13 +91,13 @@ class _CreatePlaylistFormState extends ConsumerState<CreatePlaylistForm> {
             alignment: AlignmentDirectional.centerStart,
             child: AppCheckbox(
               value: _isPublic,
-              label: Text(context.tr('Is public')),
+              label: Text(S.of(context).isPublic),
               onChanged: (value) => setState(() => _isPublic = value),
             ),
           ),
           const SizedBox(height: 16),
           ModalFormActions(
-            submitLabel: context.tr('Create playlist'),
+            submitLabel: S.of(context).createPlaylist,
             onSubmit: () => unawaited(_submit()),
             busy: _submitting,
           ),

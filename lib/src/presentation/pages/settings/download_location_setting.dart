@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/l10n/app_language.dart';
 import 'package:jplayer/src/presentation/pages/queue_cache_page.dart';
@@ -21,23 +22,32 @@ class DownloadLocationSetting extends ConsumerWidget {
     );
     if (volumes.isEmpty && location.isEmpty) return const SizedBox.shrink();
 
+    final note = S.of(context).downloadLocationNote;
     final options = <String, String>{
-      '': context.tr('Internal storage'),
+      '': S.of(context).internalStorage,
       for (final volume in volumes)
-        volume.path: volume.label ?? context.tr('SD card'),
+        volume.path: volume.label ?? S.of(context).sdCard,
       if (location.isNotEmpty && !volumes.any((v) => v.path == location))
         location: loaded == null
-            ? context.tr('SD card')
-            : context.tr('SD card (missing)'),
+            ? S.of(context).sdCard
+            : S.of(context).sdCardMissing,
     };
     final current = volumes.where((v) => v.path == location).firstOrNull;
+    final space = current == null
+        ? null
+        : S
+              .of(context)
+              .storageFreeOfTotal(
+                QueueCachePage.formatBytes(current.freeBytes),
+                QueueCachePage.formatBytes(current.totalBytes),
+              );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
         SettingDropdown<String>(
-          label: context.tr('Download to'),
+          label: S.of(context).downloadTo,
           value: location,
           options: options,
           width: 180,
@@ -46,15 +56,7 @@ class DownloadLocationSetting extends ConsumerWidget {
             unawaited(_change(context, ref, next, options[next]!));
           },
         ),
-        SettingNote(
-          current == null
-              ? note
-              : context.tr('{free} free of {total}. {note}', {
-                  'free': QueueCachePage.formatBytes(current.freeBytes),
-                  'total': QueueCachePage.formatBytes(current.totalBytes),
-                  'note': note,
-                }),
-        ),
+        SettingNote(space == null ? note : '$space $note'),
       ],
     );
   }
@@ -73,42 +75,28 @@ class DownloadLocationSetting extends ConsumerWidget {
     switch (result) {
       case LocationChange.switched:
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              context.tr('New downloads are saved to {name}', {'name': name}),
-            ),
-          ),
+          SnackBar(content: Text(S.of(context).newDownloadsSavedTo(name))),
         );
       case LocationChange.downloading:
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              context.tr('Wait for the current downloads to finish first'),
-            ),
-          ),
+          SnackBar(content: Text(S.of(context).waitForDownloadsToFinish)),
         );
       case LocationChange.hasDownloads:
         await showAppDialog<void>(
           context,
           builder: (context) => AlertDialog.adaptive(
             title: Text(
-              context.tr('Remove your downloads first'),
+              S.of(context).removeDownloadsFirst,
               textAlign: TextAlign.center,
             ),
             content: Text(
-              context.tr(
-                'Downloads can be saved to {name} only when there are no '
-                'downloads on this device, including downloads from your '
-                'other servers and accounts. Remove them, then change this '
-                'setting.',
-                {'name': name},
-              ),
+              S.of(context).removeDownloadsFirstBody(name),
               textAlign: TextAlign.center,
             ),
             actions: [
               AdaptiveDialogAction(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('OK'),
+                child: Text(S.of(context).ok),
               ),
             ],
           ),

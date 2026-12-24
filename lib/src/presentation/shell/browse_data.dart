@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
@@ -78,6 +79,7 @@ mixin BrowseData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     final capabilities = ref.read(serverCapabilitiesProvider);
     final offered = view.sortOptions(
       albumRatingSort: capabilities.albumRatingSort,
+      albumPlayedSort: capabilities.albumPlayedSort,
       artistRatingSort: capabilities.artistRatingSort,
     );
     if (offered.contains(saved.orderBy)) return saved;
@@ -166,10 +168,10 @@ mixin BrowseData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         ItemList.songs => Future.value(SetPlaybackResult.busy),
       };
       if (result == SetPlaybackResult.empty) {
-        notify(tr('Nothing to play in "{name}"', {'name': item.name}));
+        notify(S.current.nothingToPlayIn(item.name));
       }
     } on Object catch (_) {
-      notify(tr('Could not start playing "{name}"', {'name': item.name}));
+      notify(S.current.couldNotStartPlaying(item.name));
     }
   }
 
@@ -182,8 +184,8 @@ mixin BrowseData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     }
     final message = switch (result) {
       SetPlaybackResult.started || SetPlaybackResult.busy => null,
-      SetPlaybackResult.empty => tr('No songs to shuffle'),
-      null => tr('Could not shuffle your songs'),
+      SetPlaybackResult.empty => S.current.noSongsToShuffle,
+      null => S.current.couldNotShuffleYourSongs,
     };
     if (message != null) notify(message);
   }

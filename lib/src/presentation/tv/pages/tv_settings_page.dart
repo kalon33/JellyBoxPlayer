@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/config/routes.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/core/platform/tv_mode.dart';
@@ -25,6 +26,9 @@ class TvSettingsPage extends ConsumerWidget {
       settingProvider(AppSetting.recentlyPlayedHidden),
     );
     final miniPlayer = ref.watch(settingProvider(AppSetting.tvMiniPlayer));
+    final infinitePlayback = ref.watch(
+      settingProvider(AppSetting.infinitePlayback),
+    );
     final rememberLyrics = ref.watch(
       settingProvider(AppSetting.tvRememberLyrics),
     );
@@ -46,12 +50,12 @@ class TvSettingsPage extends ConsumerWidget {
         vertical: TvTokens.pagePaddingV,
       ),
       children: [
-        Text(context.tr('Settings'), style: TvTokens.title),
+        Text(S.of(context).settings, style: TvTokens.title),
         const SizedBox(height: 24),
-        Text(context.tr('Player'), style: TvTokens.sectionTitle),
+        Text(S.of(context).player, style: TvTokens.sectionTitle),
         const SizedBox(height: 8),
         _TvSwitchRow(
-          label: context.tr('Show mini player'),
+          label: S.of(context).showMiniPlayer,
           value: miniPlayer,
           autofocus: true,
           onChanged: (show) =>
@@ -59,7 +63,14 @@ class TvSettingsPage extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         _TvSwitchRow(
-          label: context.tr('Save lyrics state'),
+          label: S.of(context).infinitePlayback,
+          value: infinitePlayback,
+          onChanged: (enabled) =>
+              settings.setEnabled(AppSetting.infinitePlayback, value: enabled),
+        ),
+        const SizedBox(height: 8),
+        _TvSwitchRow(
+          label: S.of(context).saveLyricsState,
           value: rememberLyrics,
           onChanged: (remember) {
             settings
@@ -72,7 +83,7 @@ class TvSettingsPage extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         _TvChoiceRow<double>(
-          label: context.tr('Lyrics text size'),
+          label: S.of(context).lyricsTextSize,
           value: (lyricsTextSize / 10).round() * 10.0,
           options: [
             for (
@@ -87,10 +98,10 @@ class TvSettingsPage extends ConsumerWidget {
               settings.setNumber(AppSetting.lyricsTextSize, size),
         ),
         const SizedBox(height: 24),
-        Text(context.tr('Home'), style: TvTokens.sectionTitle),
+        Text(S.of(context).home, style: TvTokens.sectionTitle),
         const SizedBox(height: 8),
         _TvSwitchRow(
-          label: context.tr('Show recently played row'),
+          label: S.of(context).showRecentlyPlayedRow,
           value: !recentlyPlayedHidden,
           onChanged: (show) => settings.setEnabled(
             AppSetting.recentlyPlayedHidden,
@@ -98,10 +109,10 @@ class TvSettingsPage extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 24),
-        Text(context.tr('Browse'), style: TvTokens.sectionTitle),
+        Text(S.of(context).browse, style: TvTokens.sectionTitle),
         const SizedBox(height: 8),
         _TvChoiceRow<ItemList>(
-          label: context.tr('Default browse tab'),
+          label: S.of(context).defaultBrowseTab,
           value: browseTab,
           options: ref.watch(visibleBrowseTabsProvider),
           labelFor: searchCategoryLabel,
@@ -109,19 +120,10 @@ class TvSettingsPage extends ConsumerWidget {
               settings.setValue(AppSetting.defaultBrowseTab, tab.name),
         ),
         const SizedBox(height: 24),
-        Text(context.tr('Podcasts'), style: TvTokens.sectionTitle),
+        Text(S.of(context).profiles, style: TvTokens.sectionTitle),
         const SizedBox(height: 8),
         _TvSwitchRow(
-          label: context.tr('Always show Podcasts'),
-          value: ref.watch(settingProvider(AppSetting.forcePodcasts)),
-          onChanged: (value) =>
-              settings.setEnabled(AppSetting.forcePodcasts, value: value),
-        ),
-        const SizedBox(height: 24),
-        Text(context.tr('Profiles'), style: TvTokens.sectionTitle),
-        const SizedBox(height: 8),
-        _TvSwitchRow(
-          label: context.tr('Enable multi-user usage'),
+          label: S.of(context).multiUserSetting,
           value: multiUser,
           onChanged: (value) =>
               settings.setEnabled(AppSetting.multiUser, value: value),
@@ -129,13 +131,15 @@ class TvSettingsPage extends ConsumerWidget {
         if (multiUser) ...[
           const SizedBox(height: 8),
           _TvActionRow(
-            label: context.tr(profiles > 1 ? 'Switch profile' : 'Add profile'),
+            label: profiles > 1
+                ? S.of(context).switchProfile
+                : S.of(context).addProfile,
             icon: Icons.people_outline,
             onSelect: () => context.go(Routes.profiles.path),
           ),
           const SizedBox(height: 8),
           _TvSwitchRow(
-            label: context.tr('Login to last profile'),
+            label: S.of(context).loginToLastProfile,
             value: loginToLast,
             onChanged: (value) => settings.setEnabled(
               AppSetting.loginToLastProfile,
@@ -157,23 +161,21 @@ class TvSettingsPage extends ConsumerWidget {
         ),
         if (TvMode.isChoosable) ...[
           const SizedBox(height: 24),
-          const Text('TV', style: TvTokens.sectionTitle),
+          Text(S.of(context).tv, style: TvTokens.sectionTitle),
           const SizedBox(height: 8),
           _TvChoiceRow<TvModePreference>(
-            label: context.tr('TV mode'),
+            label: S.of(context).tvMode,
             value: tvMode,
             options: TvModePreference.values,
             labelFor: (mode) => switch (mode) {
-              TvModePreference.auto => context.tr('Auto'),
-              TvModePreference.enabled => context.tr('Enabled'),
-              TvModePreference.disabled => context.tr('Disabled'),
+              TvModePreference.auto => S.of(context).auto,
+              TvModePreference.enabled => S.of(context).enabled,
+              TvModePreference.disabled => S.of(context).disabled,
             },
             onChanged: (mode) {
               settings.setValue(AppSetting.tvMode, mode.name);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(context.tr('Restart JellyBox to apply')),
-                ),
+                SnackBar(content: Text(S.of(context).restartJellyboxToApply)),
               );
             },
           ),
@@ -184,21 +186,19 @@ class TvSettingsPage extends ConsumerWidget {
           const SizedBox(height: 8),
           if (account == null)
             _TvActionRow(
-              label: context.tr('Connect'),
-              detail: context.tr('Type a code on your phone'),
+              label: S.of(context).connect,
+              detail: S.of(context).typeCodeOnYourPhone,
               icon: Icons.cloud_outlined,
               onSelect: () => _connect(context),
             )
           else ...[
             _TvActionRow(
-              label: context.tr('Connected as {email}', {
-                'email': account.email,
-              }),
+              label: S.of(context).connectedAs(account.email),
               icon: Icons.cloud_done,
             ),
             const SizedBox(height: 8),
             _TvActionRow(
-              label: context.tr('Disconnect'),
+              label: S.of(context).disconnect,
               icon: Icons.logout_rounded,
               onSelect: () =>
                   unawaited(ref.read(cloudProvider.notifier).signOut()),
@@ -206,7 +206,7 @@ class TvSettingsPage extends ConsumerWidget {
           ],
           const SizedBox(height: 8),
           _TvActionRow(
-            label: context.tr('Device name'),
+            label: S.of(context).deviceName,
             detail: deviceName,
             icon: Icons.tv_outlined,
             onSelect: () => unawaited(TvDeviceNameDialog.show(context)),
@@ -220,7 +220,7 @@ class TvSettingsPage extends ConsumerWidget {
     final linked = await TvLinkDialog.show(context);
     if (linked && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('Connected to Jellybox Link'))),
+        SnackBar(content: Text(S.of(context).connectedToJellyboxLink)),
       );
     }
   }

@@ -321,6 +321,31 @@ void main() {
       expect(uri.queryParameters['musicFolderId'], '1');
     });
 
+    test('- recently played browses the recent album list', () async {
+      server.ok('getAlbumList2', {
+        'albumList2': {
+          'album': [albumJson('a2', name: 'Two'), albumJson('a1', name: 'One')],
+        },
+      });
+
+      expect(client.capabilities.albumPlayedSort, isTrue);
+      final page = await client.getAlbums(
+        LibraryQuery(
+          libraryId: '1',
+          sort: ItemSort.datePlayed,
+          direction: SortDirection.descending,
+          startIndex: 40,
+          limit: 2,
+        ),
+      );
+
+      expect(page.items.map((a) => a.id), ['a2', 'a1']);
+      final uri = server.calls('getAlbumList2').single;
+      expect(uri.queryParameters['type'], 'recent');
+      expect(uri.queryParameters['size'], '2');
+      expect(uri.queryParameters['offset'], '40');
+    });
+
     test('- a combined library id asks for every folder in it', () async {
       server.ok('getAlbumList2', {
         'albumList2': {
@@ -356,6 +381,39 @@ void main() {
       expect(uri.queryParameters['size'], '6');
       expect(uri.queryParameters['musicFolderId'], '1');
     });
+
+    test(
+      '- albums by release date page through byYear in the asked order',
+      () async {
+        server.ok('getAlbumList2', {
+          'albumList2': {
+            'album': [albumJson('a1', name: 'One')],
+          },
+        });
+
+        await client.getAlbums(
+          const LibraryQuery(
+            sort: ItemSort.releaseDate,
+            direction: SortDirection.descending,
+            startIndex: 40,
+          ),
+        );
+        await client.getAlbums(
+          const LibraryQuery(
+            sort: ItemSort.releaseDate,
+            direction: SortDirection.ascending,
+          ),
+        );
+
+        final calls = server.calls('getAlbumList2');
+        expect(calls.first.queryParameters['type'], 'byYear');
+        expect(calls.first.queryParameters['fromYear'], '2026');
+        expect(calls.first.queryParameters['toYear'], '1900');
+        expect(calls.first.queryParameters['offset'], '40');
+        expect(calls.last.queryParameters['fromYear'], '1900');
+        expect(calls.last.queryParameters['toYear'], '2026');
+      },
+    );
 
     test('- favourites come from getStarred2 with a real total', () async {
       server.ok('getStarred2', {

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/presentation/utils/utils.dart';
@@ -26,10 +27,10 @@ mixin GenreData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
           .read(setPlaybackProvider.notifier)
           .playGenre(genre);
       if (result == SetPlaybackResult.empty) {
-        notify(tr('Nothing to play in "{name}"', {'name': name}));
+        notify(S.current.nothingToPlayIn(name));
       }
     } on Object catch (_) {
-      notify(tr('Could not start playing "{name}"', {'name': name}));
+      notify(S.current.couldNotStartPlaying(name));
     }
   }
 }

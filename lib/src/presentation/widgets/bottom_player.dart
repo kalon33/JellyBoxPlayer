@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/resources/entypo_icons.dart';
 import 'package:jplayer/resources/j_player_icons.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/data/services/image_service.dart';
@@ -227,7 +228,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
       onPressed: () => _queueShown.value = !isShown,
       color: _theme.colorScheme.onPrimary,
       iconSize: _isMobile ? 26 : 24,
-      tooltip: context.tr(isShown ? 'Hide queue' : 'Queue'),
+      tooltip: isShown ? S.of(context).hideQueue : S.of(context).queue,
       icon: const Icon(Icons.queue_music),
       selectedIcon: const Icon(Icons.queue_music),
       isSelected: isShown,
@@ -419,6 +420,9 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
         final hasStrip = floating && ref.watch(remoteRendererProvider) != null;
         final radius = FloatingPanels.radiusOf(context);
         final sliderInset = radius.topLeft.x - 25;
+        final seekLocked =
+            _isMobile &&
+            ref.watch(settingProvider(AppSetting.miniPlayerSeekLocked));
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -619,7 +623,15 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
                     left: floating ? sliderInset : -25,
                     top: -22,
                     right: floating ? sliderInset : -25,
-                    child: const PositionSlider.bar(),
+                    child: seekLocked
+                        ? GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _onExpand,
+                            child: const IgnorePointer(
+                              child: PositionSlider.bar(),
+                            ),
+                          )
+                        : const PositionSlider.bar(),
                   ),
                 ),
               ),
@@ -732,7 +744,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     if (saved) return;
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('This action needs a connection'))),
+        SnackBar(content: Text(S.of(context).thisActionNeedsAConnection)),
       );
     }
     throw StateError('Rating not saved');
@@ -742,7 +754,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     final saved = await ref.read(barControlsProvider).toggleFavourite(song);
     if (!saved && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('This action needs a connection'))),
+        SnackBar(content: Text(S.of(context).thisActionNeedsAConnection)),
       );
     }
   }
@@ -757,7 +769,15 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
       scope: ContextMenuScope.nowPlaying,
       onLike: _onLikeCurrent,
     );
-    await showContextMenuSheet(context, actions: actions);
+    await showContextMenuSheet(
+      context,
+      actions: actions,
+      header: ContextMenuRating.of(
+        ref,
+        song,
+        onChanged: (rating) => _onRateCurrent(song, rating),
+      ),
+    );
   }
 
   void _showArtworkMenu(Offset position) {
@@ -766,6 +786,12 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     showContextMenu(
       context,
       position: position,
+      header: ContextMenuRating.of(
+        ref,
+        song,
+        dense: true,
+        onChanged: (rating) => _onRateCurrent(song, rating),
+      ),
       actions: contextMenuActions(
         context,
         ref,
@@ -849,7 +875,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
             padding: WidgetStatePropertyAll(EdgeInsets.zero),
           ),
           iconSize: _barIconSize,
-          tooltip: context.tr(isShown ? 'Hide queue' : 'Queue'),
+          tooltip: isShown ? S.of(context).hideQueue : S.of(context).queue,
           icon: const Icon(Icons.queue_music),
           selectedIcon: const Icon(Icons.queue_music),
           isSelected: isShown,
@@ -869,7 +895,7 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
     },
     color: _theme.colorScheme.onPrimary,
     iconSize: _barIconSize,
-    tooltip: context.tr('Studio mode'),
+    tooltip: S.of(context).studioModeTooltip,
     icon: const Icon(Icons.fullscreen),
   );
 
@@ -936,10 +962,10 @@ class _BottomPlayerState extends ConsumerState<BottomPlayer>
         disabledColor: _theme.colorScheme.onPrimary.withOpacity(0.3),
         iconSize: size,
         tooltip: switch ((hasLyrics, isShown)) {
-          (_, true) => context.tr('Hide lyrics'),
-          (true, false) => context.tr('Lyrics'),
-          (false, false) when isLookingUp => context.tr('Looking for lyrics'),
-          (false, false) => context.tr('No lyrics for this track'),
+          (_, true) => S.of(context).hideLyrics,
+          (true, false) => S.of(context).lyrics,
+          (false, false) when isLookingUp => S.of(context).lookingForLyrics,
+          (false, false) => S.of(context).noLyricsForThisTrack,
         },
         icon: isLookingUp
             ? const LyricsLookupIndicator(icon: Icon(Icons.lyrics_outlined))

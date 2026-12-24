@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/entypo_icons.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
@@ -15,6 +16,7 @@ import 'package:jplayer/src/core/shaders/shaders.dart';
 import 'package:jplayer/src/core/window/window_fit.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
 import 'package:jplayer/src/domain/providers/shader_config_provider.dart';
+import 'package:jplayer/src/presentation/kit/mosaic_background.dart';
 import 'package:jplayer/src/presentation/kit/window_chrome.dart';
 import 'package:jplayer/src/presentation/themes/color_scheme_provider.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
@@ -307,6 +309,9 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
                         animate: ref.watch(animationSpeedProvider).isAnimated,
                         pointer: _pointer,
                       ),
+                      StudioBackground.mosaic => MosaicBackground(
+                        animate: ref.watch(animationSpeedProvider).isAnimated,
+                      ),
                       StudioBackground.aurora => AnimatedSwitcher(
                         duration: const Duration(milliseconds: 800),
                         child: KeyedSubtree(
@@ -435,7 +440,7 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
                                 onPressed: _toggleTuning,
                                 color: Colors.white,
                                 iconSize: 24,
-                                tooltip: context.tr('Flow tuning'),
+                                tooltip: S.of(context).flowTuning,
                                 isSelected: ref.watch(
                                   studioTuningPanelProvider,
                                 ),
@@ -449,7 +454,7 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
                               onPressed: _close,
                               color: Colors.white,
                               iconSize: 24,
-                              tooltip: context.tr('Exit studio mode'),
+                              tooltip: S.of(context).exitStudioMode,
                               icon: const Icon(Icons.fullscreen_exit),
                             ),
                           ],
@@ -625,10 +630,10 @@ class _StudioModeViewState extends ConsumerState<_StudioModeView> {
         disabledColor: Colors.white.withValues(alpha: 0.3),
         iconSize: 24,
         tooltip: switch ((hasLyrics, showLyrics)) {
-          (_, true) => context.tr('Hide lyrics'),
-          (true, false) => context.tr('Lyrics'),
-          (false, false) when isLookingUp => context.tr('Looking for lyrics'),
-          (false, false) => context.tr('No lyrics for this track'),
+          (_, true) => S.of(context).hideLyrics,
+          (true, false) => S.of(context).lyrics,
+          (false, false) when isLookingUp => S.of(context).lookingForLyrics,
+          (false, false) => S.of(context).noLyricsForThisTrack,
         },
         icon: isLookingUp
             ? const LyricsLookupIndicator(icon: Icon(Icons.lyrics_outlined))

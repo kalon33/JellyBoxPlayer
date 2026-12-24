@@ -2,11 +2,9 @@ import 'package:flutter/cupertino.dart'
     show CupertinoAlertDialog, CupertinoDialogAction;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/domain/providers/download_actions_provider.dart';
-import 'package:jplayer/src/domain/providers/download_manager_provider.dart';
-import 'package:jplayer/src/domain/providers/playlist_covers_provider.dart';
-import 'package:jplayer/src/domain/providers/smart_playlists_provider.dart';
+import 'package:jplayer/src/presentation/shell/smart_playlist_actions.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/utils/device_type.dart';
 import 'package:jplayer/src/presentation/widgets/adaptive_dialog_action.dart';
@@ -20,9 +18,7 @@ Future<SmartPlaylist?> editSmartPlaylist(
   WidgetRef ref,
   String playlistId,
 ) async {
-  final notifier = ref.read(smartPlaylistsProvider.notifier);
-  await notifier.restored;
-  final existing = notifier.byId(playlistId);
+  final existing = await storedSmartPlaylist(ref, playlistId);
   if (existing == null || !context.mounted) return null;
   return showSmartPlaylistEditor(context, existing: existing);
 }
@@ -32,45 +28,32 @@ Future<bool> deleteSmartPlaylist(
   WidgetRef ref,
   LibraryItem playlist,
 ) async {
-  final downloaded = await ref
-      .read(downloadActionsProvider)
-      .isPlaylistDownloaded(playlist.id);
-  if (!context.mounted) return false;
-  final confirmed = await showAppDialog<bool>(
-    context,
-    builder: (context) => AlertDialog.adaptive(
-      title: Text(context.tr('Delete "{name}"?', {'name': playlist.name})),
-      content: Text(
-        context.tr(
-          downloaded
-              ? 'Its rules and its downloads on this device are deleted. '
-                    'The songs stay in your library.'
-              : 'Its rules are deleted. The songs stay in your library.',
+  return deleteSmartPlaylistAfter(
+    ref,
+    playlist,
+    confirm: ({required downloaded}) async {
+      if (!context.mounted) return false;
+      final confirmed = await showAppDialog<bool>(
+        context,
+        builder: (context) => AlertDialog.adaptive(
+          title: Text(S.current.deleteNameQuestion(playlist.name)),
+          content: Text(deleteSmartPlaylistMessage(downloaded: downloaded)),
+          actions: [
+            AdaptiveDialogAction(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(S.current.cancel),
+            ),
+            AdaptiveDialogAction(
+              onPressed: () => Navigator.of(context).pop(true),
+              isDestructiveAction: true,
+              child: Text(S.current.delete),
+            ),
+          ],
         ),
-      ),
-      actions: [
-        AdaptiveDialogAction(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(context.tr('Cancel')),
-        ),
-        AdaptiveDialogAction(
-          onPressed: () => Navigator.of(context).pop(true),
-          isDestructiveAction: true,
-          child: Text(context.tr('Delete')),
-        ),
-      ],
-    ),
+      );
+      return confirmed ?? false;
+    },
   );
-  if (!(confirmed ?? false)) return false;
-  if (downloaded) {
-    await ref.read(downloadManagerProvider).deletePlaylist(playlist.id);
-  }
-  await ref.read(smartPlaylistsProvider.notifier).delete(playlist.id);
-  await ref
-      .read(playlistCoversProvider.notifier)
-      .remove(playlist.id)
-      .catchError((Object _) {});
-  return true;
 }
 
 Future<bool> confirmEveryTimeRefresh(
@@ -78,66 +61,53 @@ Future<bool> confirmEveryTimeRefresh(
   WidgetRef ref,
   SmartPlaylist playlist,
 ) async {
-  final downloaded = await ref
-      .read(downloadActionsProvider)
-      .isPlaylistDownloaded(playlist.id);
-  if (!downloaded) return true;
-  if (!context.mounted) return false;
-  final title = context.tr('Keep the download?');
-  final message = context.tr(
-    '"On opening" playlists change on every open, so their downloads '
-    "can't be updated. You can keep the songs of \"{name}\" "
-    'that are on this device now, or remove them.',
-    {'name': playlist.name},
+  final title = keepDownloadTitle;
+  final message = keepDownloadMessage(playlist.name);
+  return allowLiveRefresh(
+    ref,
+    playlist,
+    ask: () async {
+      if (!context.mounted) return null;
+      final desktop = DeviceType.fromScreenSize(
+        MediaQuery.sizeOf(context),
+      ).isDesktop;
+      return !desktop
+          ? await showFormModal<KeepDownload>(
+              context,
+              builder: (_) =>
+                  _KeepOrRemoveSheet(title: title, message: message),
+            )
+          : await showAppDialog<KeepDownload>(
+              context,
+              builder: (context) =>
+                  Theme.of(context).platform == TargetPlatform.macOS
+                  ? CupertinoAlertDialog(
+                      title: Text(title),
+                      content: Text(message),
+                      actions: [
+                        CupertinoDialogAction(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text(S.current.cancel),
+                        ),
+                        CupertinoDialogAction(
+                          onPressed: () =>
+                              Navigator.of(context).pop(KeepDownload.keep),
+                          isDefaultAction: true,
+                          child: Text(S.current.keepDownload),
+                        ),
+                        CupertinoDialogAction(
+                          onPressed: () =>
+                              Navigator.of(context).pop(KeepDownload.remove),
+                          isDestructiveAction: true,
+                          child: Text(S.current.removeDownload),
+                        ),
+                      ],
+                    )
+                  : _KeepOrRemoveDialog(title: title, message: message),
+            );
+    },
   );
-  final desktop = DeviceType.fromScreenSize(
-    MediaQuery.sizeOf(context),
-  ).isDesktop;
-  final choice = !desktop
-      ? await showFormModal<_KeepOrRemove>(
-          context,
-          builder: (_) => _KeepOrRemoveSheet(title: title, message: message),
-        )
-      : await showAppDialog<_KeepOrRemove>(
-          context,
-          builder: (context) =>
-              Theme.of(context).platform == TargetPlatform.macOS
-              ? CupertinoAlertDialog(
-                  title: Text(title),
-                  content: Text(message),
-                  actions: [
-                    CupertinoDialogAction(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(context.tr('Cancel')),
-                    ),
-                    CupertinoDialogAction(
-                      onPressed: () =>
-                          Navigator.of(context).pop(_KeepOrRemove.keep),
-                      isDefaultAction: true,
-                      child: Text(context.tr('Keep download')),
-                    ),
-                    CupertinoDialogAction(
-                      onPressed: () =>
-                          Navigator.of(context).pop(_KeepOrRemove.remove),
-                      isDestructiveAction: true,
-                      child: Text(context.tr('Remove download')),
-                    ),
-                  ],
-                )
-              : _KeepOrRemoveDialog(title: title, message: message),
-        );
-  switch (choice) {
-    case null:
-      return false;
-    case _KeepOrRemove.keep:
-      return true;
-    case _KeepOrRemove.remove:
-      await ref.read(downloadManagerProvider).deletePlaylist(playlist.id);
-      return true;
-  }
 }
-
-enum _KeepOrRemove { keep, remove }
 
 class _KeepOrRemoveDialog extends StatelessWidget {
   const _KeepOrRemoveDialog({required this.title, required this.message});
@@ -149,7 +119,7 @@ class _KeepOrRemoveDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final error = Theme.of(context).colorScheme.error;
-    void pop([_KeepOrRemove? choice]) => Navigator.of(context).pop(choice);
+    void pop([KeepDownload? choice]) => Navigator.of(context).pop(choice);
     return AlertDialog(
       title: Text(title),
       content: SizedBox(width: width * 0.6 - 48, child: Text(message)),
@@ -160,19 +130,19 @@ class _KeepOrRemoveDialog extends StatelessWidget {
             TextButton(
               onPressed: pop,
               style: ModalFormActions.buttonStyle(context),
-              child: Text(context.tr('Cancel')),
+              child: Text(S.of(context).cancel),
             ),
             TextButton(
-              onPressed: () => pop(_KeepOrRemove.remove),
+              onPressed: () => pop(KeepDownload.remove),
               style: ModalFormActions.buttonStyle(
                 context,
               ).copyWith(foregroundColor: WidgetStatePropertyAll(error)),
-              child: Text(context.tr('Remove download')),
+              child: Text(S.of(context).removeDownload),
             ),
             TextButton(
-              onPressed: () => pop(_KeepOrRemove.keep),
+              onPressed: () => pop(KeepDownload.keep),
               style: ModalFormActions.buttonStyle(context, primary: true),
-              child: Text(context.tr('Keep download')),
+              child: Text(S.of(context).keepDownload),
             ),
           ],
         ),
@@ -190,7 +160,7 @@ class _KeepOrRemoveSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
-    void pop([_KeepOrRemove? choice]) => Navigator.of(context).pop(choice);
+    void pop([KeepDownload? choice]) => Navigator.of(context).pop(choice);
     ButtonStyle style({bool primary = false}) =>
         ModalFormActions.buttonStyle(context, primary: primary).copyWith(
           padding: const WidgetStatePropertyAll(
@@ -215,23 +185,23 @@ class _KeepOrRemoveSheet extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           TextButton(
-            onPressed: () => pop(_KeepOrRemove.keep),
+            onPressed: () => pop(KeepDownload.keep),
             style: style(primary: true),
-            child: Text(context.tr('Keep download')),
+            child: Text(S.of(context).keepDownload),
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: () => pop(_KeepOrRemove.remove),
+            onPressed: () => pop(KeepDownload.remove),
             style: style().copyWith(
               foregroundColor: WidgetStatePropertyAll(error),
             ),
-            child: Text(context.tr('Remove download')),
+            child: Text(S.of(context).removeDownload),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: pop,
             style: style(),
-            child: Text(context.tr('Cancel')),
+            child: Text(S.of(context).cancel),
           ),
         ],
       ),
@@ -244,9 +214,7 @@ Future<void> saveSmartAsPlaylist(
   WidgetRef ref,
   String playlistId,
 ) async {
-  final notifier = ref.read(smartPlaylistsProvider.notifier);
-  await notifier.restored;
-  final playlist = notifier.byId(playlistId);
+  final playlist = await storedSmartPlaylist(ref, playlistId);
   if (playlist == null || !context.mounted) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
   final saved = await showFormModal<bool>(
@@ -255,11 +223,7 @@ Future<void> saveSmartAsPlaylist(
   );
   if (saved ?? false) {
     messenger?.showSnackBar(
-      SnackBar(
-        content: Text(
-          context.tr('Saved "{name}" to your server', {'name': playlist.name}),
-        ),
-      ),
+      SnackBar(content: Text(S.current.savedNameToServer(playlist.name))),
     );
   }
 }

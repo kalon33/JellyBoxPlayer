@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/src/domain/models/models.dart';
-import 'package:jplayer/src/domain/providers/library_actions_provider.dart';
+import 'package:jplayer/src/presentation/shell/smart_playlist_actions.dart';
 import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/app_checkbox.dart';
 import 'package:jplayer/src/presentation/widgets/app_text_input.dart';
@@ -39,21 +40,15 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
       _busy = true;
       _error = null;
     });
-    final result = await ref
-        .read(libraryActionsProvider)
-        .saveAsPlaylist(
-          (id: widget.playlist.id, name: widget.playlist.name),
-          name,
-          isPublic: _isPublic,
-        );
-    switch (result) {
-      case SaveAsPlaylistResult.saved:
-        if (mounted) Navigator.of(context).pop(true);
-      case SaveAsPlaylistResult.empty:
-        _fail(context.tr('This playlist has no songs yet.'));
-      case SaveAsPlaylistResult.failed:
-        _fail(context.tr("Couldn't save the playlist to your server."));
-    }
+    final result = await saveSmartAsServerPlaylist(
+      ref,
+      widget.playlist,
+      name,
+      isPublic: _isPublic,
+    );
+    final failure = saveAsPlaylistFailure(result);
+    if (failure != null) return _fail(failure);
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   void _fail(String message) {
@@ -78,21 +73,15 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ModalFormHeader(context.tr('Save as playlist')),
+            ModalFormHeader(S.of(context).saveAsPlaylist),
             const SizedBox(height: 8),
-            Text(
-              context.tr(
-                'Saves the current songs as a normal playlist on your server. '
-                'It does not change when this smart playlist updates.',
-              ),
-              style: secondary,
-            ),
+            Text(saveSmartAsPlaylistNote, style: secondary),
             const SizedBox(height: 12),
             AppTextInput(
               controller: _name,
               fontSize: 16,
               autofocus: true,
-              hint: context.tr('Playlist name'),
+              hint: S.of(context).playlistName,
               onChanged: (_) => setState(() {}),
             ),
             if (_error case final error?)
@@ -111,13 +100,13 @@ class _SaveAsPlaylistFormState extends ConsumerState<SaveAsPlaylistForm> {
               alignment: AlignmentDirectional.centerStart,
               child: AppCheckbox(
                 value: _isPublic,
-                label: Text(context.tr('Is public')),
+                label: Text(S.of(context).isPublic),
                 onChanged: (value) => setState(() => _isPublic = value),
               ),
             ),
             const SizedBox(height: 16),
             ModalFormActions(
-              submitLabel: context.tr('Save'),
+              submitLabel: S.of(context).save,
               onSubmit: _name.text.trim().isEmpty
                   ? null
                   : () => unawaited(_submit()),

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jplayer/generated/l10n.dart';
 import 'package:jplayer/resources/entypo_icons.dart';
 import 'package:jplayer/resources/resources.dart';
 import 'package:jplayer/src/core/platform/tv_mode.dart';
@@ -429,7 +430,7 @@ class _LandscapePlayerViewState extends ConsumerState<_LandscapePlayerView> {
         ref.read(landscapePlayerCollapsedProvider.notifier).state = true,
     color: _foreground,
     iconSize: 28,
-    tooltip: context.tr('Close player'),
+    tooltip: S.of(context).closePlayer,
     icon: const Icon(Icons.keyboard_arrow_down),
   );
 
@@ -445,9 +446,9 @@ class _LandscapePlayerViewState extends ConsumerState<_LandscapePlayerView> {
         disabledColor: _foreground.withValues(alpha: 0.3),
         iconSize: 24,
         tooltip: switch ((hasLyrics, isLookingUp)) {
-          (true, _) => context.tr('Lyrics'),
-          (false, true) => context.tr('Looking for lyrics'),
-          (false, false) => context.tr('No lyrics for this track'),
+          (true, _) => S.of(context).lyrics,
+          (false, true) => S.of(context).lookingForLyrics,
+          (false, false) => S.of(context).noLyricsForThisTrack,
         },
         icon: isLookingUp
             ? const LyricsLookupIndicator(icon: Icon(Icons.lyrics_outlined))
@@ -464,7 +465,9 @@ class _LandscapePlayerViewState extends ConsumerState<_LandscapePlayerView> {
     onPressed: () => _showPanel(_Panel.queue),
     color: _foreground,
     iconSize: 24,
-    tooltip: context.tr(_panel == _Panel.queue ? 'Hide queue' : 'Queue'),
+    tooltip: _panel == _Panel.queue
+        ? S.of(context).hideQueue
+        : S.of(context).queue,
     icon: const Icon(Icons.queue_music),
     selectedIcon: const Icon(Icons.queue_music),
     isSelected: _panel == _Panel.queue,

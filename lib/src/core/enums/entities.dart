@@ -1,19 +1,31 @@
-import 'package:jplayer/src/l10n/app_language.dart';
+import 'package:jplayer/generated/l10n.dart';
 
 enum EntityFilter {
-  sortName('Name', defaultDescending: false),
-  albumArtist('Album Artist', defaultDescending: false),
-  dateCreated('Date Added', defaultDescending: true),
-  dateLastContentAdded('Recently Updated', defaultDescending: true),
-  dateLiked('Date Liked', defaultDescending: true),
-  random('Random', defaultDescending: false),
-  rating('Rating', defaultDescending: true);
+  sortName(defaultDescending: false),
+  albumArtist(defaultDescending: false),
+  dateCreated(defaultDescending: true),
+  releaseDate(defaultDescending: true),
+  dateLastContentAdded(defaultDescending: true),
+  datePlayed(defaultDescending: true),
+  dateLiked(defaultDescending: true),
+  random(defaultDescending: false),
+  rating(defaultDescending: true);
 
-  const EntityFilter(this._label, {required this.defaultDescending});
+  const EntityFilter({required this.defaultDescending});
 
-  final String _label;
-  String get label => tr(_label);
   final bool defaultDescending;
+
+  String get label => switch (this) {
+    sortName => S.current.name,
+    albumArtist => S.current.albumArtist,
+    dateCreated => S.current.dateAdded,
+    releaseDate => S.current.releaseDate,
+    dateLastContentAdded => S.current.recentlyUpdated,
+    datePlayed => S.current.recentlyPlayed,
+    dateLiked => S.current.dateLiked,
+    random => S.current.random,
+    rating => S.current.rating,
+  };
 }
 
 enum ArtistFilter { sortName, dateCreated }
