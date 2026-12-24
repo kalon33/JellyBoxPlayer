@@ -41,9 +41,17 @@ class TvSettingsPage extends ConsumerWidget {
       settingProvider(AppSetting.loginToLastProfile),
     );
     final tvMode = ref.watch(tvModePreferenceProvider);
+    final appLanguageOptions = [
+      'system',
+      for (final locale in S.delegate.supportedLocales) locale.toString(),
+    ];
+    final savedAppLanguage =
+        ref.watch(appSettingsProvider)[AppSetting.appLanguage];
     final appLanguage =
-        ref.watch(appSettingsProvider)[AppSetting.appLanguage] as String? ??
-        'system';
+        savedAppLanguage is String &&
+            appLanguageOptions.contains(savedAppLanguage)
+        ? savedAppLanguage
+        : 'system';
 
     return ListView(
       padding: const EdgeInsets.symmetric(
@@ -154,11 +162,7 @@ class TvSettingsPage extends ConsumerWidget {
         _TvChoiceRow<String>(
           label: S.of(context).language,
           value: appLanguage,
-          options: [
-            'system',
-            for (final locale in S.delegate.supportedLocales)
-              locale.toString(),
-          ],
+          options: appLanguageOptions,
           labelFor: (language) => switch (language) {
             'system' => S.of(context).system,
             'en' => 'English',
