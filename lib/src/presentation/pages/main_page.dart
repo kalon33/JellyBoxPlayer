@@ -80,15 +80,23 @@ class _ClassicShell extends ConsumerStatefulWidget {
 }
 
 class _MainPageState extends ConsumerState<_ClassicShell> {
+  static const _podcastsBranch = 5;
+
   late ThemeData _theme;
   late DeviceType _device;
 
-  Set<(IconData, String)> get _menuItems => {
-    (Icons.home_outlined, S.of(context).home),
-    (JPlayer.play_circle_outlined, S.of(context).browse),
-    (JPlayer.settings, S.of(context).settings),
-    (JPlayer.download, S.of(context).downloads),
-  };
+  List<(IconData, String, int)> get _menuItems => [
+    (Icons.home_outlined, S.of(context).home, 0),
+    (
+      JPlayer.play_circle_outlined,
+      S.of(context).browse,
+      MainPage._browseBranch,
+    ),
+    if (ref.watch(podcastsAvailableProvider))
+      (Icons.podcasts, context.tr('Podcasts'), _podcastsBranch),
+    (JPlayer.settings, S.of(context).settings, 2),
+    (JPlayer.download, S.of(context).downloads, 3),
+  ];
 
   Widget _collapseButton(bool collapsed) {
     return RailTooltip(
@@ -340,6 +348,8 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
   @override
   Widget build(BuildContext context) {
     final currentIndex = widget.chrome.currentIndex;
+    final menuIndex = _menuItems.indexWhere((item) => item.$3 == currentIndex);
+    final selectedMenuIndex = menuIndex < 0 ? null : menuIndex;
     final notice = widget.chrome.notice;
     final hasBanner = notice != null;
     final sidebarCollapsed = ref.watch(
@@ -409,8 +419,9 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
           _logoutButton(sidebarCollapsed),
         ],
       ),
-      selectedIndex: currentIndex < _menuItems.length ? currentIndex : null,
-      onDestinationSelected: _navigateToItem,
+      selectedIndex: selectedMenuIndex,
+      onDestinationSelected: (index) =>
+          _navigateToItem(_menuItems[index].$3),
       destinations: List.generate(
         _menuItems.length,
         (index) => NavigationRailDestination(
@@ -502,8 +513,8 @@ class _MainPageState extends ConsumerState<_ClassicShell> {
           inactiveColor: _theme.colorScheme.onPrimary,
           iconSize: _device.isMobile ? 28 : 24,
           height: _device.isMobile ? 56 : 50,
-          currentIndex: min(currentIndex, _menuItems.length - 1),
-          onTap: _navigateToItem,
+          currentIndex: selectedMenuIndex ?? _menuItems.length - 1,
+          onTap: (index) => _navigateToItem(_menuItems[index].$3),
           items: List.generate(
             _menuItems.length,
             (index) => BottomNavigationBarItem(
