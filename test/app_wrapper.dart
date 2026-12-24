@@ -8,11 +8,13 @@ import 'package:jplayer/src/presentation/themes/themes.dart';
 Widget createTestApp({
   required ProviderContainer providerContainer,
   required Widget home,
+  Locale? locale,
 }) {
   return UncontrolledProviderScope(
     container: providerContainer,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
+      locale: locale,
       localizationsDelegates: const [
         DefaultWidgetsLocalizations.delegate,
         DefaultMaterialLocalizations.delegate,

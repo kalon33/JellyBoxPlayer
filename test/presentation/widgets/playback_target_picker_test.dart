@@ -556,45 +556,11 @@ void main() {
     addTearDown(
       () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('native_route_picker'),
-        (call) async {
-          calls.add(call);
-          return true;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          const MethodChannel('native_route_picker'),
-          null,
-        ),
-      );
-      var closed = false;
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            upnpRenderersProvider.overrideWith(
-              (ref) => _FakeRenderersNotifier(const []),
-            ),
-            controlPointHostProvider.overrideWithValue(
-              ControlPointHost.sustained,
-            ),
-          ],
-          child: MaterialApp(
-            localizationsDelegates: const [S.delegate],
-            supportedLocales: S.delegate.supportedLocales,
-            home: Scaffold(
-              body: PlaybackTargetMenu(onDone: () => closed = true),
-            ),
-          ),
-          controlPointHostProvider.overrideWithValue(
-            ControlPointHost.sustained,
-          ),
-        ],
-        child: MaterialApp(
-          home: Scaffold(body: PlaybackTargetMenu(onDone: () => closed = true)),
-        ),
+        null,
       ),
     );
-    await tester.pump();
+    var closed = false;
+    await pumpPicker(tester, renderers: const [], onDone: () => closed = true);
 
     await tester.tap(find.text('AirPlay & Bluetooth'));
     await tester.pump();

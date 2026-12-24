@@ -144,10 +144,12 @@ Future<void> _shot(
   });
 }
 
-Widget _framed(ProviderContainer container, Widget page) => createTestApp(
-  providerContainer: container,
-  home: RepaintBoundary(key: const ValueKey('shot'), child: page),
-);
+Widget _framed(ProviderContainer container, Widget page, {Locale? locale}) =>
+    createTestApp(
+      providerContainer: container,
+      locale: locale,
+      home: RepaintBoundary(key: const ValueKey('shot'), child: page),
+    );
 
 PodcastRepository _repository({required bool withServerApi}) =>
     PodcastRepository(
@@ -351,12 +353,13 @@ void main() {
     ProviderContainer container,
     Widget page, {
     Size size = const Size(430, 932),
+    Locale? locale,
   }) async {
     tester.view
       ..physicalSize = size * 2
       ..devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_framed(container, page));
+    await tester.pumpWidget(_framed(container, page, locale: locale));
     await tester.runAsync(() async {
       final context = tester.element(find.byType(MaterialApp));
       for (final cover in covers) {
@@ -420,7 +423,12 @@ void main() {
     tester,
   ) async {
     final c = container(serverSupported: false, playing: 's1');
-    await pump(tester, c, PodcastChannelPage(channel: localChannels.first));
+    await pump(
+      tester,
+      c,
+      PodcastChannelPage(channel: localChannels.first),
+      locale: const Locale('fr'),
+    );
 
     expect(find.text('Pourquoi les chats ronronnent-ils ?'), findsOneWidget);
     expect(
@@ -641,7 +649,7 @@ void main() {
 
     testWidgets('podcasts tab and statistics are translated', (tester) async {
       final c = container(serverSupported: false, playing: 's1');
-      await pump(tester, c, const PodcastsPage());
+      await pump(tester, c, const PodcastsPage(), locale: const Locale('fr'));
       expect(find.text('Derniers épisodes'), findsOneWidget);
       expect(find.text('Abonnements'), findsOneWidget);
       expect(find.textContaining('Les flux ajoutés ici'), findsOneWidget);
@@ -651,7 +659,12 @@ void main() {
 
     testWidgets('episodes show French dates and durations', (tester) async {
       final c = container(serverSupported: false, playing: 's1');
-      await pump(tester, c, PodcastChannelPage(channel: localChannels.first));
+      await pump(
+        tester,
+        c,
+        PodcastChannelPage(channel: localChannels.first),
+        locale: const Locale('fr'),
+      );
       expect(
         find.text('4 épisodes · 3 non écouté(s) · Sur cet appareil'),
         findsOneWidget,
@@ -666,6 +679,7 @@ void main() {
         statsContainer(stats),
         const PodcastStatsPage(),
         size: const Size(430, 3400),
+        locale: const Locale('fr'),
       );
       expect(find.text('Statistiques des podcasts'), findsOneWidget);
       expect(find.text('Temps d’écoute'), findsOneWidget);
@@ -688,7 +702,12 @@ void main() {
 
     testWidgets('podcasts page', (tester) async {
       final c = container(serverSupported: false, playing: 's1');
-      await pump(tester, c, tvPage(const TvPodcastsPage()), size: tvSize);
+      await pump(
+        tester,
+        c,
+        tvPage(const TvPodcastsPage()),
+        size: tvSize,
+      );
       expect(find.text('Podcasts'), findsOneWidget);
       expect(find.text('Your podcasts'), findsOneWidget);
       expect(find.text('Jazz Sessions'), findsOneWidget);
@@ -703,7 +722,13 @@ void main() {
         await S.load(const Locale('en'));
       });
       final c = container(serverSupported: false, playing: 's1');
-      await pump(tester, c, tvPage(const TvPodcastsPage()), size: tvSize);
+      await pump(
+        tester,
+        c,
+        tvPage(const TvPodcastsPage()),
+        size: tvSize,
+        locale: const Locale('fr'),
+      );
       expect(find.text('Vos podcasts'), findsOneWidget);
       expect(find.text('Ajouter un podcast'), findsOneWidget);
     });
