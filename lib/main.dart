@@ -44,9 +44,8 @@ import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/domain/providers/pending_media_play_provider.dart';
 import 'package:jplayer/src/domain/providers/studio_mode_provider.dart';
-import 'package:jplayer/src/presentation/classic_skin.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
-import 'package:jplayer/src/presentation/tv/tv_skin.dart';
+import 'package:jplayer/src/presentation/skins.dart';
 import 'package:jplayer/src/presentation/utils/smooth_wheel_scroll.dart';
 import 'package:jplayer/src/presentation/widgets/landscape_player.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -153,9 +152,8 @@ Future<void> main() async {
 
   final container = ProviderContainer(
     overrides: [
-      activeSkinProvider.overrideWith(
-        (ref) => TvMode.isTv ? const TvSkin() : const ClassicSkin(),
-      ),
+      activeSkinProvider.overrideWith(chosenSkin),
+      skinChoicesProvider.overrideWithValue(skinChoices()),
       if (Platform.isIOS || Platform.isAndroid)
         pendingMediaPlayProvider.overrideWithValue(
           JustAudioBackground.takePendingPlay,
@@ -167,7 +165,7 @@ Future<void> main() async {
   if (Platform.isIOS) CarPlayHandler.initialize(container, carContent);
   SiriHandler.initialize(container, carContent);
   if (Platform.isAndroid) AndroidAutoHandler.initialize(container, carContent);
-  RemoteOutputSession.initialize(container);
+  if (Platform.isAndroid) RemoteOutputSession.initialize(container);
   AndroidOutputRoute.initialize(container);
   NowPlayingWidgetSync.initialize(container);
   WidgetCommands.initialize(container, carContent);
@@ -236,6 +234,9 @@ Future<void> main() async {
   if (Platform.isWindows) await SmtcHandler.initialize(container);
 
   container.read(cloudProvider.notifier);
+  if (Platform.isMacOS || Platform.isLinux) {
+    RemoteOutputSession.initialize(container);
+  }
 
   DiscordPresenceHandler.initialize(container);
   ScrobbleHandler.initialize(

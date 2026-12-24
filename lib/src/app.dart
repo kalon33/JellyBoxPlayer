@@ -27,15 +27,14 @@ import 'package:jplayer/src/domain/providers/download_sync_provider.dart';
 import 'package:jplayer/src/domain/providers/forward_cache_provider.dart';
 import 'package:jplayer/src/domain/providers/infinite_play_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
-import 'package:jplayer/src/domain/providers/player_bar_provider.dart';
 import 'package:jplayer/src/domain/providers/smart_playlists_provider.dart';
 import 'package:jplayer/src/domain/providers/studio_mode_provider.dart';
 import 'package:jplayer/src/domain/providers/system_volume_provider.dart';
 import 'package:jplayer/src/presentation/setup/setup_routes.dart';
+import 'package:jplayer/src/presentation/shell/companion_drop_target.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
 import 'package:jplayer/src/presentation/tv/widgets/tv_design_scale.dart';
 import 'package:jplayer/src/presentation/widgets/back_input.dart';
-import 'package:jplayer/src/presentation/widgets/companion_drop_target.dart';
 import 'package:jplayer/src/presentation/widgets/keep_screen_awake.dart';
 import 'package:jplayer/src/presentation/widgets/playback_keyboard_shortcuts.dart';
 import 'package:jplayer/src/providers/auth_provider.dart';
@@ -43,25 +42,6 @@ import 'package:jplayer/src/providers/base_url_provider.dart';
 import 'package:jplayer/src/providers/player_provider.dart';
 import 'package:jplayer/src/providers/profile_gate_provider.dart';
 import 'package:window_manager/window_manager.dart';
-
-class MediaKeyHandler {
-  static const MethodChannel _channel = MethodChannel('mediakeys_proxy');
-
-  static void initialize(WidgetRef ref) {
-    _channel.setMethodCallHandler((MethodCall call) async {
-      if (call.method == 'mediaKeyPressed') {
-        _handleMediaKey(call.arguments as String, ref);
-      }
-    });
-  }
-
-  static void _handleMediaKey(String event, WidgetRef ref) => switch (event) {
-    'playPause' => ref.read(barControlsProvider).togglePlay(),
-    'next' => ref.read(barControlsProvider).next(),
-    'prev' => ref.read(barControlsProvider).previous(),
-    _ => debugPrint('Unknown event: $event'),
-  };
-}
 
 class App extends ConsumerStatefulWidget {
   const App({this.initialRoute, super.key});
@@ -91,7 +71,6 @@ class _AppState extends ConsumerState<App>
   @override
   void initState() {
     super.initState();
-    MediaKeyHandler.initialize(ref);
     final auth = ref.read(authProvider);
     _authState.value = auth.hasError ? false : auth.valueOrNull;
     _profilePending.value = ref.read(profilePickerPendingProvider);
@@ -337,6 +316,7 @@ class _AppState extends ConsumerState<App>
         final content = PlaybackKeyboardShortcuts(
           child: _skin.wrapApp(child!),
         );
+        final companionUi = _skin.companionUi;
         final body = switch (Platform.operatingSystem) {
           'linux' || 'macos' || 'windows' => BackInput(
             onBack: () => unawaited(_router.routerDelegate.popRoute()),
@@ -344,10 +324,11 @@ class _AppState extends ConsumerState<App>
             buttons: TvMode.isTv
                 ? BackInput.tvButtons
                 : BackInput.desktopButtons,
-            child: TvMode.isTv
+            child: TvMode.isTv || companionUi == null
                 ? content
                 : CompanionDropTarget(
                     dialogContext: () => _rootNavigatorKey.currentContext,
+                    ui: companionUi,
                     child: content,
                   ),
           ),
