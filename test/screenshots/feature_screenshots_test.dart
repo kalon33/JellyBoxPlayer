@@ -144,7 +144,11 @@ Future<void> _shot(
   });
 }
 
-Widget _framed(ProviderContainer container, Widget page, {Locale? locale}) =>
+Widget _framed(
+  ProviderContainer container,
+  Widget page, {
+  Locale locale = const Locale('en'),
+}) =>
     createTestApp(
       providerContainer: container,
       locale: locale,
@@ -353,7 +357,7 @@ void main() {
     ProviderContainer container,
     Widget page, {
     Size size = const Size(430, 932),
-    Locale? locale,
+    Locale locale = const Locale('en'),
   }) async {
     tester.view
       ..physicalSize = size * 2
