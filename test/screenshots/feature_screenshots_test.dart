@@ -431,7 +431,6 @@ void main() {
       tester,
       c,
       PodcastChannelPage(channel: localChannels.first),
-      locale: const Locale('fr'),
     );
 
     expect(find.text('Pourquoi les chats ronronnent-ils ?'), findsOneWidget);
