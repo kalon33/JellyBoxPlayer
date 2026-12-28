@@ -367,7 +367,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> with PlaylistData {
 
   Widget _downloadAlbumButton() => CollectionDownloadButton(
     item: widget.playlist,
-    songs: () async => songs,
+    songs: completeSongs,
     canDownload: canDownload,
   );
 

@@ -121,6 +121,7 @@ mixin ArtistData<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 
   void onTopSongUpdated(LibraryItem updated) {
+    if (!mounted) return;
     setState(() {
       topSongs = [
         for (final song in topSongs)
