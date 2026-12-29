@@ -120,7 +120,7 @@ enum AppSetting {
   tvRememberLyrics('tv_remember_lyrics'),
   tvLyricsShown('tv_lyrics_shown'),
   tvMode('tv_mode', defaultValue: 'auto'),
-  closeAction('close_action', defaultValue: 'hide'),
+  closeAction('close_action', defaultValue: 'hideToTray'),
   discordRichPresence('discord_rich_presence'),
   discordAlbumArt('discord_album_art', defaultValue: true),
   keepScreenOn('keep_screen_on', defaultValue: 'never'),
@@ -417,7 +417,7 @@ final closeActionProvider = Provider<CloseAction>(
               ref.watch(appSettingsProvider)[AppSetting.closeAction],
               AppSetting.closeAction,
             )] ??
-            CloseAction.hide,
+            CloseAction.hideToTray,
 );
 
 final keepScreenOnProvider = Provider<KeepScreenOn>(
