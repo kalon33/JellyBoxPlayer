@@ -11,6 +11,25 @@ import 'package:jplayer/src/domain/models/models.dart';
 
 enum SessionStatus { valid, invalid, unreachable }
 
+/// The account's play queue as kept on the server (Subsonic `getPlayQueue`),
+/// so playback can follow the user across devices and clients.
+class ServerPlayQueue {
+  const ServerPlayQueue({
+    required this.songs,
+    required this.currentId,
+    required this.positionMs,
+  });
+
+  final List<LibraryItem> songs;
+
+  /// The queue song playing when the queue was saved, if it is part of
+  /// [songs].
+  final String? currentId;
+
+  /// Where the user was inside the current song, in milliseconds.
+  final int positionMs;
+}
+
 abstract class MediaServerClient {
   MediaServerCapabilities get capabilities;
 
@@ -131,6 +150,18 @@ abstract class MediaServerClient {
   Future<void> reportPlaybackSuspended(PlaybackReport report);
 
   Future<void> reportPlaybackStopped(PlaybackReport report);
+
+  /// Reads the account's play queue saved on the server, or null when the
+  /// account never saved one.
+  Future<ServerPlayQueue?> getServerPlayQueue();
+
+  /// Saves the play queue server-side so other devices can resume it. Only
+  /// server-library song ids are worth sending; callers filter the rest.
+  Future<void> saveServerPlayQueue({
+    required List<String> songIds,
+    required String? currentId,
+    required int positionMs,
+  });
 
   Future<void> submitPlays(List<SubmittedPlay> plays);
 

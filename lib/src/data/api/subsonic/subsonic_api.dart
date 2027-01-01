@@ -323,6 +323,25 @@ class SubsonicApi {
     'ignoreScrobble': ignoreScrobble ? true : null,
   });
 
+  // --- Play queue (Subsonic API 1.12.0): the account's saved queue ---------
+
+  /// `getPlayQueue`: the `playQueue` section as raw JSON (empty when the
+  /// account never saved one).
+  Future<Map<String, dynamic>> getPlayQueue() async =>
+      _section(await call('getPlayQueue'), 'playQueue');
+
+  /// `savePlayQueue`: stores the queue server-side, so other clients of the
+  /// same account can resume it.
+  Future<void> savePlayQueue({
+    required List<String> ids,
+    required String? current,
+    required int positionMs,
+  }) => call('savePlayQueue', {
+    'id': ids,
+    if (current != null) 'current': current,
+    'position': positionMs,
+  });
+
   // --- Podcasts (Subsonic API 1.6.0) and bookmarks (1.9.0) -----------------
 
   /// `getPodcasts`: the `podcasts` section as raw JSON. Raises

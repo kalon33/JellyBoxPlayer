@@ -1231,6 +1231,51 @@ class SubsonicClient implements MediaServerClient {
   }
 
   @override
+  Future<ServerPlayQueue?> getServerPlayQueue() async {
+    try {
+      final section = await _api.getPlayQueue();
+      final entries = section['entry'];
+      final songs = [
+        if (entries is List)
+          for (final entry in entries)
+            if (entry is Map<String, dynamic>)
+              SubsonicChildDTO.fromJson(entry).toLibraryItem(),
+      ];
+      if (songs.isEmpty) return null;
+      final currentId = section['current'];
+      final position = section['position'];
+      return ServerPlayQueue(
+        songs: songs,
+        currentId: currentId is String && songs.any((s) => s.id == currentId)
+            ? currentId
+            : null,
+        positionMs: position is num ? position.round() : 0,
+      );
+    } on DioException {
+      // Servers without the endpoint leave the local queue alone.
+      return null;
+    }
+  }
+
+  @override
+  Future<void> saveServerPlayQueue({
+    required List<String> songIds,
+    required String? currentId,
+    required int positionMs,
+  }) async {
+    if (songIds.isEmpty) return;
+    try {
+      await _api.savePlayQueue(
+        ids: songIds,
+        current: currentId,
+        positionMs: positionMs,
+      );
+    } on DioException {
+      // Best effort: the local queue is the fallback.
+    }
+  }
+
+  @override
   Future<SessionStatus> validateSession() async {
     if (_api.credentials == null) return SessionStatus.invalid;
     try {

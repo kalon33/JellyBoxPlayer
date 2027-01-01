@@ -123,6 +123,8 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
   var _leftSet = false;
   DateTime? _lastResumePointSave;
   static const _resumePointInterval = Duration(seconds: 15);
+  DateTime? _lastServerQueueSave;
+  static const _serverQueueSaveInterval = Duration(seconds: 15);
   int? _reportedIndex;
   var _reportedPositionMs = 0;
   var _startReported = false;
@@ -1975,6 +1977,14 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     }
     final (:serverId, :userId) = account;
     final accountKey = '$serverId\n$userId';
+    unawaited(
+      _saveServerPlayQueue(
+        songId: songId,
+        positionMs: positionMs,
+        songs: effectiveSongs,
+        periodic: periodic,
+      ),
+    );
     if (resume) {
       unawaited(
         _saveResumePoint(
@@ -2093,6 +2103,94 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     }
   }
 
+  /// Resumes the account's play queue kept on the server (Subsonic
+  /// `getPlayQueue`) when nothing is stored on this device, so playback
+  /// follows the user across devices and clients.
+  Future<bool> _restoreServerQueue(int generation) async {
+    if (_ref.read(isOfflineProvider)) return false;
+    final ServerPlayQueue? queue;
+    try {
+      queue = await _ref.read(mediaServerClientProvider).getServerPlayQueue();
+    } on Object {
+      return false;
+    }
+    if (queue == null ||
+        queue.songs.isEmpty ||
+        generation != _queueGeneration) {
+      return false;
+    }
+    final restored = queue;
+    final song = restored.songs.firstWhere(
+      (s) => s.id == restored.currentId,
+      orElse: () => restored.songs.first,
+    );
+    debugPrint(
+      '[Playback] restore: server queue with ${queue.songs.length} songs, '
+      '"${song.name}" at ${queue.positionMs ~/ 1000}s',
+    );
+    await play(
+      song,
+      queue.songs,
+      _serverQueueAlbum(song),
+      initialPosition: Duration(milliseconds: queue.positionMs),
+      autoPlay: false,
+      reshuffle: false,
+      keepStreamsOffline: true,
+    );
+    final pendingPress = _ref.read(pendingMediaPlayProvider)();
+    if (_queueGeneration != generation + 1) return false;
+    if (pendingPress || _targetState.status.isPlaying) {
+      await resume();
+    }
+    return true;
+  }
+
+  /// A stand-in album for a queue restored from the server, which stores the
+  /// songs but not the context they were played from.
+  LibraryItem _serverQueueAlbum(LibraryItem song) => LibraryItem(
+    id: song.albumId ?? 'server-queue',
+    name: song.albumName ?? song.name,
+    kind: ItemKind.album,
+    albumName: song.albumName,
+    images: ImageRefs(
+      primary: song.images.primary,
+      albumPrimary: song.images.albumPrimary,
+    ),
+  );
+
+  /// Mirrors the local queue to the server's play queue (Subsonic
+  /// `savePlayQueue`), so other devices of the same account can resume it.
+  /// Podcast episodes are not library media files, so they stay local.
+  Future<void> _saveServerPlayQueue({
+    required String songId,
+    required int positionMs,
+    required List<LibraryItem> songs,
+    required bool periodic,
+  }) async {
+    final songIds = [
+      for (final song in songs)
+        if (!song.id.startsWith('ep-') && !song.id.startsWith('podcast-local:'))
+          song.id,
+    ];
+    if (songIds.isEmpty) return;
+    final currentId = songIds.contains(songId) ? songId : songIds.first;
+    final now = DateTime.now();
+    final last = _lastServerQueueSave;
+    if (periodic &&
+        last != null &&
+        now.difference(last) < _serverQueueSaveInterval) {
+      return;
+    }
+    _lastServerQueueSave = now;
+    _report(
+      (client) => client.saveServerPlayQueue(
+        songIds: songIds,
+        currentId: currentId,
+        positionMs: positionMs,
+      ),
+    );
+  }
+
   Future<bool> tryRestore() async {
     final generation = _queueGeneration;
     final account = _account;
@@ -2104,6 +2202,9 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
             adoptLegacy: _onlyAccountOn(account.serverId),
           );
     if (snapshot == null || generation != _queueGeneration) {
+      if (snapshot == null && await _restoreServerQueue(generation)) {
+        return true;
+      }
       debugPrint(
         '[Playback] restore: ${snapshot == null ? 'nothing saved' : 'a queue '
                   'was started meanwhile'}',

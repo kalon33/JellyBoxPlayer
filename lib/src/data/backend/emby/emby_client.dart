@@ -690,6 +690,17 @@ class EmbyClient implements MediaServerClient {
   @override
   Future<void> submitPlays(List<SubmittedPlay> plays) async {}
 
+
+  @override
+  Future<ServerPlayQueue?> getServerPlayQueue() async => null;
+
+  @override
+  Future<void> saveServerPlayQueue({
+    required List<String> songIds,
+    required String? currentId,
+    required int positionMs,
+  }) async {}
+
   @override
   Future<void> reportPlaybackStopped(PlaybackReport report) async {
     await _api.playbackStopped(values: _toPlaystateData(report));
