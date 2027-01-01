@@ -59,6 +59,16 @@ static void my_application_activate(GApplication* application) {
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
 
+  // Impeller became the Linux desktop default in Flutter 3.47 and is still
+  // markedly slower than Skia on Mesa drivers (raster thread ~2x, jank on
+  // hover/scroll repaints; flutter/flutter#194433), which made the whole UI
+  // stutter in the flatpak and deb packages. Opt back into Skia until the
+  // engine catches up, keeping JELLYBOX_ENABLE_IMPELLER=1 as the escape
+  // hatch to try it again. Works for debug and release builds.
+  if (g_getenv("JELLYBOX_ENABLE_IMPELLER") == nullptr) {
+    fl_dart_project_set_enable_impeller(project, FALSE);
+  }
+
   FlView* view = fl_view_new(project);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
