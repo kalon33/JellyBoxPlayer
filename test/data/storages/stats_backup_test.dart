@@ -22,8 +22,13 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
-  Future<Database> emptyDatabase() async {
-    final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+  Future<Database> emptyDatabase([String? path]) async {
+    // A file, not in-memory: sqflite_common_ffi hands every open of
+    // inMemoryDatabasePath the same database, which already holds the rows
+    // the import is supposed to bring back.
+    final db = await databaseFactoryFfi.openDatabase(
+      path ?? p.join(tmp.path, 'db.db'),
+    );
     for (final file in const [
       'song_plays_v11.sql',
       'played_songs_v12.sql',
@@ -46,7 +51,7 @@ void main() {
 
   test('exports statistics and restores them into an empty database',
       () async {
-    final db = await emptyDatabase();
+    final db = await emptyDatabase('first.db');
     addTearDown(db.close);
     await db.insert('SongPlays', {
       'ServerId': 's',
@@ -73,7 +78,7 @@ void main() {
     final backup = File(p.join(tmp.path, StatsBackupStore.fileName));
     expect(await backup.exists(), isTrue);
 
-    final restored = await emptyDatabase();
+    final restored = await emptyDatabase('restored.db');
     addTearDown(restored.close);
     final empty = StatsBackupStore(ownerOf(restored));
     expect(await empty.importIfEmpty(), isTrue);
@@ -82,7 +87,7 @@ void main() {
   });
 
   test('does not import when the database already has statistics', () async {
-    final db = await emptyDatabase();
+    final db = await emptyDatabase('already-has.db');
     addTearDown(db.close);
     await db.insert('SongPlays', {
       'ServerId': 's',
