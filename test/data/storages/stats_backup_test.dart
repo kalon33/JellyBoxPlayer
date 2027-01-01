@@ -39,6 +39,11 @@ void main() {
   DownloadDatabase ownerOf(Database db) =>
       DownloadDatabase(serverId: 's', userId: 'u', db: db);
 
+  Future<int> countOf(Database db, String table) async {
+    final rows = await db.rawQuery('SELECT COUNT(*) FROM $table');
+    return rows.first.values.first as int;
+  }
+
   test('exports statistics and restores them into an empty database',
       () async {
     final db = await emptyDatabase();
@@ -72,14 +77,8 @@ void main() {
     addTearDown(restored.close);
     final empty = StatsBackupStore(ownerOf(restored));
     expect(await empty.importIfEmpty(), isTrue);
-    final plays = Sqflite.firstIntValue(
-      await restored.rawQuery('SELECT COUNT(*) FROM SongPlays'),
-    );
-    final listens = Sqflite.firstIntValue(
-      await restored.rawQuery('SELECT COUNT(*) FROM PodcastListens'),
-    );
-    expect(plays, 1);
-    expect(listens, 1);
+    expect(await countOf(restored, 'SongPlays'), 1);
+    expect(await countOf(restored, 'PodcastListens'), 1);
   });
 
   test('does not import when the database already has statistics', () async {
