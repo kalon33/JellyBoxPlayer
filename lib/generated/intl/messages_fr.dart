@@ -2922,5 +2922,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRuntimeMessage0227": m386,
     "zzRuntimeMessage0228": m387,
     "zzRuntimeMessage0229": m388,
+    "zzRuntimeMessage0230": MessageLookupByLibrary.simpleMessage("Vérifier les nouveaux épisodes"),
+    "zzRuntimeMessage0231": MessageLookupByLibrary.simpleMessage("Toutes les 6 heures"),
+    "zzRuntimeMessage0232": MessageLookupByLibrary.simpleMessage("Tous les jours"),
+    "zzRuntimeMessage0233": MessageLookupByLibrary.simpleMessage("Toutes les heures"),
+    "zzRuntimeMessage0234": MessageLookupByLibrary.simpleMessage("Télécharger automatiquement les nouveaux épisodes"),
+    "zzRuntimeMessage0235": MessageLookupByLibrary.simpleMessage("Télécharger sur cet appareil"),
+    "zzRuntimeMessage0236": MessageLookupByLibrary.simpleMessage("Supprimer de cet appareil"),
+    "zzRuntimeMessage0237": MessageLookupByLibrary.simpleMessage("Afficher l\'onglet Podcasts"),
+    "zzRuntimeMessage0238": MessageLookupByLibrary.simpleMessage("Affiche l\'onglet Podcasts même quand le serveur ne gère pas les podcasts. Les flux que vous ajoutez sont alors conservés sur cet appareil."),
+    "zzRuntimeMessage0239": MessageLookupByLibrary.simpleMessage("Toutes les 12 heures"),
   };
 }

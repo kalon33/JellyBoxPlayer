@@ -247,4 +247,18 @@ class PodcastRepository {
       // Best effort.
     }
   }
+
+  /// Records on the server that the episode was listened to, so its played
+  /// state follows the account instead of this device.
+  Future<void> markPlayedOnServer(PodcastEpisode episode) async {
+    final server = _server;
+    final streamId = episode.streamId;
+    if (server == null || streamId == null) return;
+    if (!await serverSupported()) return;
+    try {
+      await server.scrobble(streamId);
+    } on DioException {
+      // Best effort: the local flag still marks it played.
+    }
+  }
 }

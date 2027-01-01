@@ -54,6 +54,44 @@ class DownloadService {
 
   Future<String> getDownloadDirectory() => DownloadPaths.init();
 
+  /// The address of a file fetched straight from its publisher, such as a
+  /// podcast enclosure, rather than through the server.
+  static Uri? directDownloadUrl(LibraryItem song) {
+    final path = song.path;
+    if (path == null ||
+        (!path.startsWith('http://') && !path.startsWith('https://'))) {
+      return null;
+    }
+    return Uri.tryParse(path);
+  }
+
+  static String _urlExtension(Uri url) {
+    final segment = url.pathSegments.isEmpty ? '' : url.pathSegments.last;
+    final dot = segment.indexOf('.');
+    final extension = dot >= 0 ? segment.substring(dot + 1) : '';
+    return extension;
+  }
+
+  /// The file type of a direct download: the episode's own container, then the
+  /// one its address ends in, then mp3.
+  static String directContainer(LibraryItem song, Uri url) {
+    final candidates = [
+      song.audioSources.firstOrNull?.container,
+      _urlExtension(url),
+      'mp3',
+    ];
+    for (final candidate in candidates) {
+      if (candidate == null || candidate.isEmpty) continue;
+      try {
+        DownloadPaths.fileName(song.id, candidate);
+        return candidate;
+      } on ArgumentError {
+        continue;
+      }
+    }
+    return 'mp3';
+  }
+
   Future<DownloadTask> downloadSong(
     LibraryItem song,
     MediaServerClient client, {
@@ -72,13 +110,18 @@ class DownloadService {
     // original. The file extension must match the container that endpoint
     // actually returns. See [AudioStreamProfile].
     final target = StreamTargetProfile.download().withPreference(preference);
-    final resolved = await client.resolveStreamSource(
-      song,
-      playSessionId: 'download-$deviceId-${song.id}',
-      target: target,
-    );
+    final directUrl = directDownloadUrl(song);
+    final resolved = directUrl == null
+        ? await client.resolveStreamSource(
+            song,
+            playSessionId: 'download-$deviceId-${song.id}',
+            target: target,
+          )
+        : null;
 
-    final fileName = DownloadPaths.fileName(song.id, resolved.outputContainer);
+    final container = resolved?.outputContainer ??
+        directContainer(song, directUrl!);
+    final fileName = DownloadPaths.fileName(song.id, container);
     final destination = DownloadPaths.songPath(albumSubdir, fileName)!;
     final albumDirectory = Directory(destination).parent;
     await albumDirectory.create(recursive: true);
@@ -89,11 +132,14 @@ class DownloadService {
     final task = DownloadTask(
       id: song.id,
       name: song.name,
-      url: resolved.uri.toString(),
+      url: (directUrl ?? resolved!.uri).toString(),
       destination: destination,
     );
-    if (resolved.requiresTranscode) task.delivered = resolved.delivered;
+    if (resolved != null && resolved.requiresTranscode) {
+      task.delivered = resolved.delivered;
+    }
     task.rewrapsOpusToCaf =
+        resolved != null &&
         target.rewrapsOpusToCaf &&
         isOggOpus(
           container: resolved.outputContainer,

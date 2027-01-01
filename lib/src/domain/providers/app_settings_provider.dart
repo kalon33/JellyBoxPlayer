@@ -150,7 +150,9 @@ enum AppSetting {
   lastFmUser('lastfm_user', defaultValue: ''),
   telemetryOptOut('telemetry_opt_out'),
   multiUser('multi_user'),
-  forcePodcasts('force_podcasts'),
+  forcePodcasts('force_podcasts', syncs: true),
+  podcastAutoRefresh('podcast_auto_refresh', defaultValue: '12h', syncs: true),
+  podcastAutoDownload('podcast_auto_download'),
   loginToLastProfile('login_to_last_profile', defaultValue: true),
   linkSync('link_sync', defaultValue: true);
 

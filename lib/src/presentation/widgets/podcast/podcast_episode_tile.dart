@@ -6,7 +6,14 @@ import 'package:jplayer/src/presentation/themes/app_colors.dart';
 import 'package:jplayer/src/presentation/widgets/podcast/podcast_cover.dart';
 import 'package:jplayer/src/presentation/widgets/podcast/podcast_format.dart';
 
-enum PodcastEpisodeAction { markPlayed, markUnplayed, download, deleteDownload }
+enum PodcastEpisodeAction {
+  markPlayed,
+  markUnplayed,
+  download,
+  deleteDownload,
+  downloadToDevice,
+  deleteFromDevice,
+}
 
 class PodcastEpisodeTile extends StatelessWidget {
   const PodcastEpisodeTile({
@@ -18,6 +25,7 @@ class PodcastEpisodeTile extends StatelessWidget {
     this.showDescription = true,
     this.isPlaying = false,
     this.canManageServer = true,
+    this.downloaded = false,
     super.key,
   });
 
@@ -32,6 +40,9 @@ class PodcastEpisodeTile extends StatelessWidget {
   /// Offer the server-side download / delete entries.
   final bool canManageServer;
 
+  /// Whether the episode's audio is saved on this device.
+  final bool downloaded;
+
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.from(context);
@@ -44,6 +55,9 @@ class PodcastEpisodeTile extends StatelessWidget {
     final server = episode.origin == PodcastOrigin.server;
     final status = episode.status;
     final pending = server && !episode.isPlayable;
+    final downloadable = episode.origin == PodcastOrigin.local
+        ? episode.audioUrl != null
+        : episode.streamId != null;
 
     final meta = [
       if (showCover && episode.channelTitle != null) episode.channelTitle!,
@@ -148,6 +162,15 @@ class PodcastEpisodeTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
+            if (downloaded && !pending)
+              Padding(
+                padding: const EdgeInsets.only(right: 2),
+                child: Icon(
+                  Icons.download_done,
+                  size: 20,
+                  color: colors.muted,
+                ),
+              ),
             if (!pending)
               IconButton(
                 tooltip: progress?.resumable ?? false
@@ -191,6 +214,16 @@ class PodcastEpisodeTile extends StatelessWidget {
                   PopupMenuItem(
                     value: PodcastEpisodeAction.deleteDownload,
                     child: Text(context.tr('Delete from server')),
+                  ),
+                if (downloadable && !downloaded)
+                  PopupMenuItem(
+                    value: PodcastEpisodeAction.downloadToDevice,
+                    child: Text(context.tr('Download to this device')),
+                  ),
+                if (downloadable && downloaded)
+                  PopupMenuItem(
+                    value: PodcastEpisodeAction.deleteFromDevice,
+                    child: Text(context.tr('Remove from this device')),
                   ),
               ],
             ),

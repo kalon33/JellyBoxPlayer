@@ -104,4 +104,8 @@ class SubsonicPodcasts {
       .createBookmark(id: streamId, position: position, comment: 'JellyBox');
 
   Future<void> clearBookmark(String streamId) => _api.deleteBookmark(streamId);
+
+  /// Marks the episode played on the server, where other clients read it.
+  Future<void> scrobble(String streamId) =>
+      _api.scrobble(ids: [streamId], submission: true);
 }

@@ -3,12 +3,36 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/data/backend/subsonic/subsonic_client.dart';
 import 'package:jplayer/src/data/podcasts/podcast_repository.dart';
+import 'package:jplayer/src/data/providers/download_database_provider.dart';
 import 'package:jplayer/src/data/providers/media_server_client_provider.dart';
 import 'package:jplayer/src/data/providers/podcast_database_provider.dart';
 import 'package:jplayer/src/domain/models/models.dart';
 import 'package:jplayer/src/core/enums/enums.dart';
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
+import 'package:jplayer/src/domain/providers/downloads_revision_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
+
+/// The id a downloaded episode is kept under on this device; the same one
+/// [PodcastEpisode.toLibraryItem] hands to the player, so offline playback
+/// finds the file.
+String podcastEpisodeDeviceId(PodcastEpisode episode) =>
+    episode.origin == PodcastOrigin.local
+    ? 'podcast-local:${episode.channelId}:${episode.id}'
+    : (episode.streamId ?? episode.id);
+
+/// Whether an episode can be saved on this device: it must have audio to
+/// fetch, either an enclosure (local feeds) or a stream id (server).
+bool podcastEpisodeDownloadable(PodcastEpisode episode) =>
+    episode.origin == PodcastOrigin.local
+    ? episode.audioUrl != null
+    : episode.streamId != null;
+
+/// Whether the episode's audio is saved on this device.
+final podcastEpisodeDownloadedProvider = FutureProvider.autoDispose
+    .family<bool, String>((ref, songId) async {
+      ref.watch(downloadsRevisionProvider);
+      return ref.watch(downloadDatabaseProvider).isSongDownloaded(songId);
+    });
 
 final podcastFeedFetcherProvider = Provider<PodcastFeedFetcher>(
   (ref) => PodcastFeedFetcher(),
@@ -106,6 +130,7 @@ class PodcastProgressNotifier
     final streamId = episode.streamId;
     if (played && streamId != null) {
       unawaited(_repository.clearServerBookmark(streamId));
+      unawaited(_repository.markPlayedOnServer(episode));
     }
   }
 }

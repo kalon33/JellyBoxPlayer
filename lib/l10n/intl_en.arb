@@ -5778,5 +5778,15 @@
   "zzRuntimeMessage0226": "{user} on {server}",
   "zzRuntimeMessage0227": "· Updates: {refresh}",
   "zzRuntimeMessage0228": "“{title}” and its downloaded episodes will be deleted from the server.",
-  "zzRuntimeMessage0229": "“{title}” and your saved positions for it will be removed from this device."
+  "zzRuntimeMessage0229": "“{title}” and your saved positions for it will be removed from this device.",
+  "zzRuntimeMessage0230": "Check for new episodes",
+  "zzRuntimeMessage0231": "Every 6 hours",
+  "zzRuntimeMessage0232": "Every day",
+  "zzRuntimeMessage0233": "Every hour",
+  "zzRuntimeMessage0234": "Download new episodes automatically",
+  "zzRuntimeMessage0235": "Download to this device",
+  "zzRuntimeMessage0236": "Remove from this device",
+  "zzRuntimeMessage0237": "Show the Podcasts tab",
+  "zzRuntimeMessage0238": "Shows the Podcasts tab even when the server does not manage podcasts. Feeds you add are then kept on this device.",
+  "zzRuntimeMessage0239": "Every 12 hours"
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jplayer/src/data/podcasts/podcast_rss_parser.dart';
 import 'package:jplayer/src/domain/models/models.dart';
+import 'package:jplayer/src/domain/providers/download_manager_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
 import 'package:jplayer/src/domain/providers/podcast_provider.dart';
 import 'package:jplayer/src/presentation/widgets/podcast/podcast_episode_tile.dart';
@@ -75,6 +76,16 @@ Future<void> handlePodcastEpisodeAction(
         onChanged?.call();
       case PodcastEpisodeAction.deleteDownload:
         await repository.deleteDownload(episode);
+        onChanged?.call();
+      case PodcastEpisodeAction.downloadToDevice:
+        await ref
+            .read(downloadManagerProvider)
+            .downloadSong(episode.toLibraryItem());
+        onChanged?.call();
+      case PodcastEpisodeAction.deleteFromDevice:
+        await ref
+            .read(downloadManagerProvider)
+            .deleteSong(podcastEpisodeDeviceId(episode));
         onChanged?.call();
     }
   } on Object catch (error) {

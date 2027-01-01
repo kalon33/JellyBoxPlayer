@@ -27,7 +27,9 @@ import 'package:jplayer/src/domain/providers/download_sync_provider.dart';
 import 'package:jplayer/src/domain/providers/forward_cache_provider.dart';
 import 'package:jplayer/src/domain/providers/infinite_play_provider.dart';
 import 'package:jplayer/src/domain/providers/playback_provider.dart';
+import 'package:jplayer/src/domain/providers/podcast_provider.dart';
 import 'package:jplayer/src/domain/providers/smart_playlists_provider.dart';
+import 'package:jplayer/src/domain/providers/stats_backup_provider.dart';
 import 'package:jplayer/src/domain/providers/studio_mode_provider.dart';
 import 'package:jplayer/src/domain/providers/system_volume_provider.dart';
 import 'package:jplayer/src/presentation/setup/setup_routes.dart';
@@ -272,6 +274,8 @@ class _AppState extends ConsumerState<App>
       ..listen(infinitePlayProvider, (_, _) {})
       ..listen(downloadSyncProvider, (_, _) {})
       ..listen(smartPlaylistPrefetchProvider, (_, _) {})
+      ..listen(podcastProgressRecorderProvider, (_, _) {})
+      ..listen(statsBackupSyncProvider, (_, _) {})
       ..listen(castFailureProvider, (previous, next) {
         if (next == null) return;
         _scaffoldMessengerKey.currentState?.showSnackBar(

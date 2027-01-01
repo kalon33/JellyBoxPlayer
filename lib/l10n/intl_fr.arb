@@ -1402,5 +1402,15 @@
   "zzRuntimeMessage0226": "{user} sur {server}",
   "zzRuntimeMessage0227": "· Mise à jour : {refresh}",
   "zzRuntimeMessage0228": "« {title} » et ses épisodes téléchargés seront supprimés du serveur.",
-  "zzRuntimeMessage0229": "« {title} » et vos positions enregistrées seront supprimées de cet appareil."
+  "zzRuntimeMessage0229": "« {title} » et vos positions enregistrées seront supprimées de cet appareil.",
+  "zzRuntimeMessage0230": "Vérifier les nouveaux épisodes",
+  "zzRuntimeMessage0231": "Toutes les 6 heures",
+  "zzRuntimeMessage0232": "Tous les jours",
+  "zzRuntimeMessage0233": "Toutes les heures",
+  "zzRuntimeMessage0234": "Télécharger automatiquement les nouveaux épisodes",
+  "zzRuntimeMessage0235": "Télécharger sur cet appareil",
+  "zzRuntimeMessage0236": "Supprimer de cet appareil",
+  "zzRuntimeMessage0237": "Afficher l'onglet Podcasts",
+  "zzRuntimeMessage0238": "Affiche l'onglet Podcasts même quand le serveur ne gère pas les podcasts. Les flux que vous ajoutez sont alors conservés sur cet appareil.",
+  "zzRuntimeMessage0239": "Toutes les 12 heures"
 }

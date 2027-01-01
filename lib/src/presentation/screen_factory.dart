@@ -7,6 +7,7 @@ import 'package:jplayer/src/domain/models/models.dart' hide LibraryPage;
 import 'package:jplayer/src/domain/providers/app_settings_provider.dart';
 import 'package:jplayer/src/presentation/pages/pages.dart';
 import 'package:jplayer/src/presentation/shell/home_auto_refresh.dart';
+import 'package:jplayer/src/presentation/shell/podcast_auto_refresh.dart';
 import 'package:jplayer/src/presentation/themes/themes.dart';
 import 'package:jplayer/src/presentation/tv/pages/tv_now_playing_page.dart';
 import 'package:optional_features/catalog.dart';
@@ -196,7 +197,9 @@ class ScreenFactory {
     GoRouterState router,
     StatefulNavigationShell shell,
   ) {
-    return pushedPage(child: MainPage(shell: shell));
+    return pushedPage(
+      child: PodcastAutoRefresh(child: MainPage(shell: shell)),
+    );
   }
 
   Page<void> queueCachePage(BuildContext context, GoRouterState router) {

@@ -2889,5 +2889,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "zzRuntimeMessage0227": m386,
     "zzRuntimeMessage0228": m387,
     "zzRuntimeMessage0229": m388,
+    "zzRuntimeMessage0230": MessageLookupByLibrary.simpleMessage("Check for new episodes"),
+    "zzRuntimeMessage0231": MessageLookupByLibrary.simpleMessage("Every 6 hours"),
+    "zzRuntimeMessage0232": MessageLookupByLibrary.simpleMessage("Every day"),
+    "zzRuntimeMessage0233": MessageLookupByLibrary.simpleMessage("Every hour"),
+    "zzRuntimeMessage0234": MessageLookupByLibrary.simpleMessage("Download new episodes automatically"),
+    "zzRuntimeMessage0235": MessageLookupByLibrary.simpleMessage("Download to this device"),
+    "zzRuntimeMessage0236": MessageLookupByLibrary.simpleMessage("Remove from this device"),
+    "zzRuntimeMessage0237": MessageLookupByLibrary.simpleMessage("Show the Podcasts tab"),
+    "zzRuntimeMessage0238": MessageLookupByLibrary.simpleMessage("Shows the Podcasts tab even when the server does not manage podcasts. Feeds you add are then kept on this device."),
+    "zzRuntimeMessage0239": MessageLookupByLibrary.simpleMessage("Every 12 hours"),
   };
 }

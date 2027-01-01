@@ -255,6 +255,15 @@ class PodcastsPage extends ConsumerWidget {
                               showDescription: false,
                               isPlaying: playingId == episode.id,
                               canManageServer: canManage,
+                              downloaded:
+                                  ref
+                                      .watch(
+                                        podcastEpisodeDownloadedProvider(
+                                          podcastEpisodeDeviceId(episode),
+                                        ),
+                                      )
+                                      .valueOrNull ??
+                                  false,
                               onPlay: () =>
                                   playPodcastEpisode(context, ref, episode),
                               onAction: (action) => handlePodcastEpisodeAction(

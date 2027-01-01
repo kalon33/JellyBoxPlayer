@@ -14,6 +14,7 @@ import 'package:jplayer/src/core/window/close_behavior.dart';
 import 'package:jplayer/src/data/services/artwork_cache.dart';
 import 'package:jplayer/src/domain/providers/cloud_provider.dart';
 import 'package:jplayer/src/domain/providers/providers.dart';
+import 'package:jplayer/src/l10n/intl_message.dart';
 import 'package:jplayer/src/presentation/shell/settings/setting_entry.dart';
 import 'package:jplayer/src/presentation/shell/settings/settings_section.dart';
 import 'package:jplayer/src/presentation/skin/skin.dart';
@@ -204,7 +205,44 @@ List<SettingEntry> _general(Watch watch) => [
   SettingsNote(
     S.current.manualDlnaDevicesNote,
   ),
+  SettingsHeader(tr('Podcasts')),
+  settingToggle(
+    watch,
+    AppSetting.forcePodcasts,
+    tr('Show the Podcasts tab'),
+  ),
+  SettingsNote(
+    tr(
+      'Shows the Podcasts tab even when the server does not manage podcasts. '
+      'Feeds you add are then kept on this device.',
+    ),
+  ),
+  settingToggle(
+    watch,
+    AppSetting.podcastAutoDownload,
+    tr('Download new episodes automatically'),
+  ),
+  ChoiceEntry<String>(
+    label: tr('Check for new episodes'),
+    value: _selectedPodcastAutoRefresh(watch),
+    options: {
+      'off': S.current.off,
+      '1h': tr('Every hour'),
+      '6h': tr('Every 6 hours'),
+      '12h': tr('Every 12 hours'),
+      '24h': tr('Every day'),
+    },
+    onPicked: (ref, value) => ref
+        .read(appSettingsProvider.notifier)
+        .setValue(AppSetting.podcastAutoRefresh, value),
+  ),
 ];
+
+String _selectedPodcastAutoRefresh(Watch watch) {
+  final value = watch(settingProvider(AppSetting.podcastAutoRefresh));
+  const known = {'off', '1h', '6h', '12h', '24h'};
+  return value is String && known.contains(value) ? value : '12h';
+}
 
 List<SettingEntry> _servers(Watch watch, SettingsScope scope) => [
   SettingsHeader(S.current.accounts),
