@@ -58,6 +58,8 @@ class PodcastEpisode {
     this.publishedAt,
     this.duration = Duration.zero,
     this.status = PodcastEpisodeStatus.completed,
+    this.position,
+    this.played = false,
     this.imageUrl,
     this.channelTitle,
     this.container,
@@ -81,6 +83,11 @@ class PodcastEpisode {
   final DateTime? publishedAt;
   final Duration duration;
   final PodcastEpisodeStatus status;
+
+  /// Server-side listen state (Navidrome podcast extension): where the
+  /// account last stopped, and whether the episode was finished.
+  final Duration? position;
+  final bool played;
   final Uri? imageUrl;
   final String? channelTitle;
   final String? container;
@@ -95,24 +102,30 @@ class PodcastEpisode {
             status != PodcastEpisodeStatus.deleted &&
             status != PodcastEpisodeStatus.skipped;
 
-  PodcastEpisode copyWith({PodcastEpisodeStatus? status, String? streamId}) =>
-      PodcastEpisode(
-        id: id,
-        channelId: channelId,
-        title: title,
-        origin: origin,
-        streamId: streamId ?? this.streamId,
-        audioUrl: audioUrl,
-        description: description,
-        publishedAt: publishedAt,
-        duration: duration,
-        status: status ?? this.status,
-        imageUrl: imageUrl,
-        channelTitle: channelTitle,
-        container: container,
-        codec: codec,
-        errorMessage: errorMessage,
-      );
+  PodcastEpisode copyWith({
+    PodcastEpisodeStatus? status,
+    String? streamId,
+    Duration? position,
+    bool? played,
+  }) => PodcastEpisode(
+    id: id,
+    channelId: channelId,
+    title: title,
+    origin: origin,
+    streamId: streamId ?? this.streamId,
+    audioUrl: audioUrl,
+    description: description,
+    publishedAt: publishedAt,
+    duration: duration,
+    status: status ?? this.status,
+    position: position ?? this.position,
+    played: played ?? this.played,
+    imageUrl: imageUrl,
+    channelTitle: channelTitle,
+    container: container,
+    codec: codec,
+    errorMessage: errorMessage,
+  );
 
   /// The playable form handed to the player.
   LibraryItem toLibraryItem() {

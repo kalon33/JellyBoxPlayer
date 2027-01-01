@@ -1172,11 +1172,17 @@ class SubsonicClient implements MediaServerClient {
     return uri.replace(queryParameters: {...params, 'size': '$size'});
   }
 
+  /// OpenSubsonic reportPlayback mediaType: podcast episodes are `ep-` ids,
+  /// everything else is a library song.
+  String _reportMediaType(PlaybackReport report) =>
+      report.itemId.startsWith('ep-') ? 'podcast' : 'song';
+
   @override
   Future<void> reportPlaybackStarted(PlaybackReport report) async {
     if (await _supports(playbackReportExtension)) {
       await _api.reportPlayback(
         mediaId: report.itemId,
+        mediaType: _reportMediaType(report),
         state: 'starting',
         position: report.position,
         ignoreScrobble: true,
@@ -1191,6 +1197,7 @@ class SubsonicClient implements MediaServerClient {
     if (!await _supports(playbackReportExtension)) return;
     await _api.reportPlayback(
       mediaId: report.itemId,
+      mediaType: _reportMediaType(report),
       state: report.isPaused ?? false ? 'paused' : 'playing',
       position: report.position,
       ignoreScrobble: true,
@@ -1206,6 +1213,7 @@ class SubsonicClient implements MediaServerClient {
     if (!await _supports(playbackReportExtension)) return;
     await _api.reportPlayback(
       mediaId: report.itemId,
+      mediaType: _reportMediaType(report),
       state: 'stopped',
       position: report.position,
       ignoreScrobble: true,

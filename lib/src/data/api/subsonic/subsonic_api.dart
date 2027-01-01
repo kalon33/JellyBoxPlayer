@@ -313,10 +313,11 @@ class SubsonicApi {
     required String mediaId,
     required String state,
     Duration? position,
+    String mediaType = 'song',
     bool ignoreScrobble = false,
   }) => call('reportPlayback', {
     'mediaId': mediaId,
-    'mediaType': 'song',
+    'mediaType': mediaType,
     'state': state,
     'positionMs': position?.inMilliseconds,
     'ignoreScrobble': ignoreScrobble ? true : null,

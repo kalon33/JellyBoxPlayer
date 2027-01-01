@@ -43,6 +43,7 @@ PodcastEpisode subsonicPodcastEpisode(
   final id = _string(json['id']) ?? '';
   final suffix = _string(json['suffix']);
   final seconds = json['duration'];
+  final positionMs = json['positionMs'];
   return PodcastEpisode(
     id: id,
     channelId: _string(json['channelId']) ?? '',
@@ -53,6 +54,12 @@ PodcastEpisode subsonicPodcastEpisode(
     publishedAt: DateTime.tryParse(_string(json['publishDate']) ?? '')?.toUtc(),
     duration: Duration(seconds: seconds is num ? seconds.round() : 0),
     status: PodcastEpisodeStatus.parse(_string(json['status'])),
+    // Navidrome extension: the account's listen state, so lu/non-lu follows
+    // the user across devices.
+    position: positionMs is num && positionMs > 0
+        ? Duration(milliseconds: positionMs.round())
+        : null,
+    played: json['played'] == true,
     imageUrl: _imageOf(json, image) ?? channelImage,
     channelTitle: channelTitle,
     container: suffix,

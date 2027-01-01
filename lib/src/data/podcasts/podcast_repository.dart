@@ -261,4 +261,18 @@ class PodcastRepository {
       // Best effort: the local flag still marks it played.
     }
   }
+
+  /// Clears the server-side played flag, so the unmarked state follows the
+  /// account like the played one.
+  Future<void> markUnplayedOnServer(PodcastEpisode episode) async {
+    final server = _server;
+    final streamId = episode.streamId;
+    if (server == null || streamId == null) return;
+    if (!await serverSupported()) return;
+    try {
+      await server.markUnplayed(streamId);
+    } on DioException {
+      // Best effort: the local flag still marks it unplayed.
+    }
+  }
 }

@@ -108,4 +108,14 @@ class SubsonicPodcasts {
   /// Marks the episode played on the server, where other clients read it.
   Future<void> scrobble(String streamId) =>
       _api.scrobble(ids: [streamId], submission: true);
+
+  /// Marks the episode back unplayed on the server. OpenSubsonic has no
+  /// dedicated endpoint for this, but a reportPlayback stop at position 0
+  /// is how the server derives the listen state, so it clears the flag.
+  Future<void> markUnplayed(String streamId) => _api.reportPlayback(
+    mediaId: streamId,
+    mediaType: 'podcast',
+    state: 'stopped',
+    position: Duration.zero,
+  );
 }

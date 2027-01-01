@@ -72,7 +72,11 @@ final podcastSubscriptionsProvider =
     );
 
 final podcastNewestProvider = FutureProvider.autoDispose<List<PodcastEpisode>>(
-  (ref) => ref.watch(podcastRepositoryProvider).newest(),
+  (ref) async {
+    final episodes = await ref.watch(podcastRepositoryProvider).newest();
+    await ref.read(podcastProgressProvider.notifier).syncServerState(episodes);
+    return episodes;
+  },
 );
 
 typedef PodcastKey = ({PodcastOrigin origin, String id});
@@ -86,7 +90,13 @@ final podcastChannelProvider = FutureProvider.autoDispose
       final summary = subscriptions.firstWhere(
         (channel) => channel.origin == key.origin && channel.id == key.id,
       );
-      return ref.watch(podcastRepositoryProvider).withEpisodes(summary);
+      final loaded = await ref
+          .watch(podcastRepositoryProvider)
+          .withEpisodes(summary);
+      await ref
+          .read(podcastProgressProvider.notifier)
+          .syncServerState(loaded.episodes);
+      return loaded;
     });
 
 /// Saved listening positions by episode id.
@@ -112,6 +122,28 @@ class PodcastProgressNotifier
     await _repository.saveProgress(progress);
   }
 
+  /// Imports the server-side listen state of episodes (Navidrome podcast
+  /// extension): an episode the account finished on another device becomes
+  /// played here too. Episodes without server state keep their local one.
+  Future<void> syncServerState(Iterable<PodcastEpisode> episodes) async {
+    for (final episode in episodes) {
+      if (episode.origin != PodcastOrigin.server || !episode.played) continue;
+      final local = state[episode.id];
+      if (local == null || !local.played) {
+        await record(
+          PodcastProgress(
+            episodeId: episode.id,
+            channelId: episode.channelId,
+            position: local?.position ?? (episode.position ?? Duration.zero),
+            duration: local?.duration ?? episode.duration,
+            played: true,
+            updatedAt: DateTime.now(),
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> markPlayed(
     PodcastEpisode episode, {
     required bool played,
@@ -128,9 +160,13 @@ class PodcastProgressNotifier
       ),
     );
     final streamId = episode.streamId;
-    if (played && streamId != null) {
-      unawaited(_repository.clearServerBookmark(streamId));
-      unawaited(_repository.markPlayedOnServer(episode));
+    if (streamId != null) {
+      if (played) {
+        unawaited(_repository.clearServerBookmark(streamId));
+        unawaited(_repository.markPlayedOnServer(episode));
+      } else {
+        unawaited(_repository.markUnplayedOnServer(episode));
+      }
     }
   }
 }
