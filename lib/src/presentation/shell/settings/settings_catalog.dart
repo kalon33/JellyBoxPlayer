@@ -239,7 +239,7 @@ List<SettingEntry> _general(Watch watch) => [
 ];
 
 String _selectedPodcastAutoRefresh(Watch watch) {
-  final value = watch(settingProvider(AppSetting.podcastAutoRefresh));
+  final value = watch(appSettingsProvider)[AppSetting.podcastAutoRefresh];
   if (value is String &&
       const {'off', '1h', '6h', '12h', '24h'}.contains(value)) {
     return value;

@@ -35,7 +35,9 @@ class _PodcastAutoRefreshState extends ConsumerState<PodcastAutoRefresh> {
   void initState() {
     super.initState();
     ref.listenManual(
-      settingProvider(AppSetting.podcastAutoRefresh),
+      appSettingsProvider.select(
+        (settings) => settings[AppSetting.podcastAutoRefresh],
+      ),
       (_, value) => _schedule(value),
       fireImmediately: true,
     );
